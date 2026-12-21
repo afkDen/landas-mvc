@@ -15,7 +15,7 @@ public class StationServiceTests : DatabaseTest
     private IStationService Stations => Get<IStationService>();
 
     [Test]
-    public async Task Say_ByAWalker_ShowsForOneDay()
+    public async Task Say_by_a_walker_shows_for_one_day()
     {
         // Arrange
         var walker = await AddWalkerAsync();
@@ -33,15 +33,17 @@ public class StationServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task Say_AboutSomethingThatIsNotThere_IsNotFound()
+    public async Task Say_about_something_that_is_not_there_is_not_found()
     {
+        // Act
         var result = await Stations.SayAsync((await AddWalkerAsync()).Id, "lrt1-monumento", "elevator-99", working: true);
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.NotFound));
     }
 
     [Test]
-    public async Task Say_AfterTheStaff_IsRefusedForAsLongAsTheirNewsLasts()
+    public async Task Say_after_the_staff_is_refused_for_as_long_as_their_news_lasts()
     {
         // Arrange
         var manager = await AddStaffAsync(StaffRole.VenueManager, Manila);
@@ -65,19 +67,22 @@ public class StationServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task Say_ByAnAccountMadeToday_IsThankedButNotSaved()
+    public async Task Say_by_an_account_made_today_is_thanked_but_not_saved()
     {
+        // Arrange
         var elevator = await ElevatorInAsync(Manila);
         var (slug, id) = Split(elevator.Key);
 
+        // Act
         var result = await Stations.SayAsync((await AddUserAsync()).Id, slug, id, working: false);
 
+        // Assert
         Assert.That(result.Succeeded, Is.True);
         Assert.That((await Reload().Facilities.SingleAsync(f => f.Id == elevator.Id)).UpdatedAt, Is.Null);
     }
 
     [Test]
-    public async Task UpdateStatus_InTheirOwnCity_IsSavedAndRecorded()
+    public async Task UpdateStatus_in_their_own_city_is_saved_and_recorded()
     {
         // Arrange
         var manager = await AddStaffAsync(StaffRole.VenueManager, Manila);
@@ -94,7 +99,7 @@ public class StationServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task UpdateStatus_InAnotherCityOrWithoutTheRole_IsRefused()
+    public async Task UpdateStatus_in_another_city_or_without_the_role_is_refused()
     {
         // Arrange
         var manager = await AddStaffAsync(StaffRole.VenueManager, Makati);
@@ -112,7 +117,7 @@ public class StationServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task UpdateStatus_WithRepairDays_ClosesFromTheFirstMorningToTheLastNight()
+    public async Task UpdateStatus_with_repair_days_closes_from_the_first_morning_to_the_last_night()
     {
         // Arrange
         var manager = await AddStaffAsync(StaffRole.VenueManager, Manila);
@@ -134,7 +139,7 @@ public class StationServiceTests : DatabaseTest
     [TestCase(0, 400, Description = "longer than a year")]
     [TestCase(1, null, Description = "no last day")]
     [TestCase(-400, 1, Description = "started more than a year ago")]
-    public async Task UpdateStatus_WithDaysThatMakeNoSense_IsRefused(int from, int? until)
+    public async Task UpdateStatus_with_days_that_make_no_sense_is_refused(int from, int? until)
     {
         // Arrange
         var manager = await AddStaffAsync(StaffRole.VenueManager, Manila);
@@ -150,7 +155,7 @@ public class StationServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task UpdateStatus_AfterSomeoneElseChangedIt_SaysSo()
+    public async Task UpdateStatus_after_someone_else_changed_it_says_so()
     {
         // Arrange
         var manager = await AddStaffAsync(StaffRole.VenueManager, Manila);
@@ -166,7 +171,7 @@ public class StationServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task AddEditAndDelete_AreForAdminsOnly()
+    public async Task AddEditAndDelete_are_for_admins_only()
     {
         // Arrange
         var admin = await AddStaffAsync(StaffRole.Admin, null);

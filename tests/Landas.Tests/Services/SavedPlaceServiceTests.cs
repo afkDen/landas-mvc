@@ -34,10 +34,13 @@ public class SavedPlaceServiceTests : DatabaseTest
     [Test]
     public async Task Create_without_a_spot_is_refused_on_the_spot_field()
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         var result = await Places.CreateAsync(user.Id, new SavedPlaceInput("No spot", null, null, null, null, null, null));
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.Invalid));
         Assert.That(result.FieldErrors, Contains.Key("Latitude"));
     }
@@ -48,10 +51,13 @@ public class SavedPlaceServiceTests : DatabaseTest
     [TestCase(3.9, 121.0)]
     public async Task Create_outside_the_philippines_is_refused(double latitude, double longitude)
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         var result = await Places.CreateAsync(user.Id, Spot("Far away", latitude, longitude));
 
+        // Assert
         Assert.That(result.MessageKey, Is.EqualTo("saved_error_outside"));
     }
 
@@ -59,20 +65,26 @@ public class SavedPlaceServiceTests : DatabaseTest
     [TestCase("   ")]
     public async Task Create_without_a_name_is_refused(string name)
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         var result = await Places.CreateAsync(user.Id, Spot(name));
 
+        // Assert
         Assert.That(result.FieldErrors, Contains.Key("Name"));
     }
 
     [Test]
     public async Task Create_with_a_name_over_200_characters_is_refused()
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         var result = await Places.CreateAsync(user.Id, Spot(new string('a', 201)));
 
+        // Assert
         Assert.That(result.MessageKey, Is.EqualTo("saved_error_name_long"));
     }
 
@@ -96,10 +108,13 @@ public class SavedPlaceServiceTests : DatabaseTest
     [Test]
     public async Task Create_from_an_unknown_station_is_refused()
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         var result = await Places.CreateAsync(user.Id, new SavedPlaceInput("Nowhere", null, null, null, null, "no-such-station", null));
 
+        // Assert
         Assert.That(result.FieldErrors, Contains.Key("StationSlug"));
     }
 

@@ -7,7 +7,7 @@ namespace Landas.Tests.Pages;
 public class HatidApiTests : DatabaseTest
 {
     [Test]
-    public async Task AWalk_FromStartToArrival_IsSeenThroughTheLinkOnly()
+    public async Task AWalk_from_start_to_arrival_is_seen_through_the_link_only()
     {
         // Arrange
         var walker = await AddUserAsync();
@@ -39,39 +39,48 @@ public class HatidApiTests : DatabaseTest
     }
 
     [Test]
-    public async Task Start_SignedOut_IsRefusedWithoutARedirect()
+    public async Task Start_signed_out_is_refused_without_a_redirect()
     {
+        // Arrange
         using var browser = App.CreateBrowser();
 
+        // Act
         using var response = await browser.SendJsonAsync(
             HttpMethod.Post, "/api/hatid", StartBody(SealedBox.RandomText(16), SealedBox.RandomText(32)), "/account/login");
 
+        // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
     }
 
     [Test]
-    public async Task Start_WithoutTheAntiforgeryHeader_IsRefused()
+    public async Task Start_without_the_antiforgery_header_is_refused()
     {
+        // Arrange
         var walker = await AddUserAsync();
         using var browser = await App.SignInAsync(walker.UserName!, Password);
 
+        // Act
         using var response = await browser.PostAsync("/api/hatid", System.Net.Http.Json.JsonContent.Create(
             StartBody(SealedBox.RandomText(16), SealedBox.RandomText(32))));
 
+        // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
     }
 
     [Test]
-    public async Task Start_WithAnIdOrRouteOfTheWrongShape_IsRefused()
+    public async Task Start_with_an_id_or_route_of_the_wrong_shape_is_refused()
     {
+        // Arrange
         var walker = await AddUserAsync();
         using var browser = await App.SignInAsync(walker.UserName!, Password);
 
+        // Act
         using var response = await browser.SendJsonAsync(HttpMethod.Post, "/api/hatid", new
         {
             id = "short", arrive_by = App.Clock.GetUtcNow().AddHours(1).ToUnixTimeMilliseconds(), route = new { iv = "x", ct = "120.98, 14.58" }
         });
 
+        // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
     }
 

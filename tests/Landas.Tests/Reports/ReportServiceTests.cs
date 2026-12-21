@@ -15,7 +15,7 @@ public class ReportServiceTests : ReportDatabaseTest
     // ---------- sending ----------
 
     [Test]
-    public async Task Create_KeepsTheSpotTheAreaTheNoteAndThePhoto()
+    public async Task Create_keeps_the_spot_the_area_the_note_and_the_photo()
     {
         // Arrange
         var walker = await AddWalkerAsync();
@@ -40,20 +40,23 @@ public class ReportServiceTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task Create_TwiceWithTheSameKey_MakesOneReport()
+    public async Task Create_twice_with_the_same_key_makes_one_report()
     {
+        // Arrange
         var walker = await AddWalkerAsync();
         var form = Form(NewSpot());
 
+        // Act
         var first = await Reports.CreateAsync(walker.Id, form);
         var second = await Reports.CreateAsync(walker.Id, form);
 
+        // Assert
         Assert.That(second.Value, Is.EqualTo(first.Value));
         Assert.That(await Reload().Reports.CountAsync(r => r.ReporterId == walker.Id), Is.EqualTo(1));
     }
 
     [Test]
-    public async Task Create_NextToTheSameProblem_JoinsItAndCountsAsStillThere()
+    public async Task Create_next_to_the_same_problem_joins_it_and_counts_as_still_there()
     {
         // Arrange
         var first = await AddWalkerAsync();
@@ -74,7 +77,7 @@ public class ReportServiceTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task Photo_SentWithAJoinedReport_BelongsToWhoSentIt()
+    public async Task Photo_sent_with_a_joined_report_belongs_to_who_sent_it()
     {
         // Arrange
         var (first, second) = (await AddWalkerAsync(), await AddWalkerAsync());
@@ -100,29 +103,35 @@ public class ReportServiceTests : ReportDatabaseTest
     [TestCase("blocked_sidewalk", 26, false)]
     [TestCase("no_curb_ramp", 14, true)]
     [TestCase("no_curb_ramp", 16, false)]
-    public async Task Create_JoinsOnlyWithinTheDistanceOfItsKind(string kind, double meters, bool joins)
+    public async Task Create_joins_only_within_the_distance_of_its_kind(string kind, double meters, bool joins)
     {
+        // Arrange
         var spot = NewSpot();
         await AddReportAsync((await AddWalkerAsync()).Id, kind == "no_curb_ramp" ? ReportStatus.Pending : ReportStatus.Open, kind, spot);
 
+        // Act
         var form = Form((spot.Latitude + meters / 111_195, spot.Longitude), kind);
         var result = await Reports.CreateAsync((await AddWalkerAsync()).Id, form);
 
+        // Assert
         Assert.That(result.Value.HasJoined, Is.EqualTo(joins));
     }
 
     [Test]
-    public async Task Create_ByANewAccount_WaitsForSomeoneElseToConfirm()
+    public async Task Create_by_a_new_account_waits_for_someone_else_to_confirm()
     {
+        // Arrange
         var newcomer = await AddWalkerAsync(trust: 0, accountDays: 0);
 
+        // Act
         var result = await Reports.CreateAsync(newcomer.Id, Form(NewSpot()));
 
+        // Assert
         Assert.That((await Db.Reports.FindAsync(result.Value.Id))!.Status, Is.EqualTo(ReportStatus.Unconfirmed));
     }
 
     [Test]
-    public async Task Create_WhenManyUncheckedReportsArriveInOnePlace_IsHeld()
+    public async Task Create_when_many_unchecked_reports_arrive_in_one_place_is_held()
     {
         // Arrange: ten unchecked reports, too far apart to join, all in the last ten minutes.
         var (latitude, longitude) = (14.62, 121.0);
@@ -145,50 +154,61 @@ public class ReportServiceTests : ReportDatabaseTest
 
     [TestCase(0, 5, "report_error_daily")]
     [TestCase(30, 20, "report_error_daily")]
-    public async Task Create_AfterTheDailyLimit_IsRefused(double accountDays, int limit, string message)
+    public async Task Create_after_the_daily_limit_is_refused(double accountDays, int limit, string message)
     {
+        // Arrange
         var walker = await AddWalkerAsync(accountDays: accountDays);
         for (var i = 0; i < limit; i++)
         {
             await AddReportAsync(walker.Id, ReportStatus.Cleared);
         }
 
+        // Act
         var result = await Reports.CreateAsync(walker.Id, Form(NewSpot()));
 
+        // Assert
         Assert.That((result.Succeeded, result.MessageKey), Is.EqualTo((false, message)));
     }
 
     [Test]
-    public async Task Create_FiveTimesInTenMinutes_AsksToWait()
+    public async Task Create_five_times_in_ten_minutes_asks_to_wait()
     {
+        // Arrange
         var walker = await AddWalkerAsync();
         for (var i = 0; i < 5; i++)
         {
             Assert.That((await Reports.CreateAsync(walker.Id, Form(NewSpot()))).Succeeded, Is.True);
         }
 
+        // Act
         var result = await Reports.CreateAsync(walker.Id, Form(NewSpot()));
 
+        // Assert
         Assert.That(result.MessageKey, Is.EqualTo("report_error_busy"));
     }
 
     [Test]
-    public async Task Create_OutsideThePhilippines_IsRefusedAtTheSpot()
+    public async Task Create_outside_the_philippines_is_refused_at_the_spot()
     {
+        // Act
         var result = await Reports.CreateAsync((await AddWalkerAsync()).Id, Form((51.5, 0)));
 
+        // Assert
         Assert.That(result.FieldErrors, Contains.Key(nameof(ReportForm.Latitude)));
     }
 
     [Test]
-    public async Task Create_WithAFileThatIsNoPicture_StoresNothing()
+    public async Task Create_with_a_file_that_is_no_picture_stores_nothing()
     {
+        // Arrange
         var walker = await AddWalkerAsync();
         var form = Form(NewSpot());
         form.Photo = Upload("not a picture"u8.ToArray());
 
+        // Act
         var result = await Reports.CreateAsync(walker.Id, form);
 
+        // Assert
         Assert.That(result.FieldErrors, Contains.Key(nameof(ReportForm.Photo)));
         Assert.That(await Db.Reports.AnyAsync(r => r.ReporterId == walker.Id), Is.False);
     }
@@ -196,14 +216,17 @@ public class ReportServiceTests : ReportDatabaseTest
     // ---------- who sees what ----------
 
     [Test]
-    public async Task Details_ForOthers_HideTheNoteTheTimeAndTheExactSpot()
+    public async Task Details_for_others_hide_the_note_the_time_and_the_exact_spot()
     {
+        // Arrange
         var reporter = await AddWalkerAsync();
         var report = await AddReportAsync(reporter.Id, spot: (14.601234, 120.991234));
 
+        // Act
         var forOthers = await Reports.GetDetailsAsync(report.Id, (await AddWalkerAsync()).Id);
         var forReporter = await Reports.GetDetailsAsync(report.Id, reporter.Id);
 
+        // Assert
         Assert.Multiple(() =>
         {
             Assert.That(forOthers, Has.Property("Note").Null.And.Property("SentAt").Null.And.Property("Latitude").EqualTo(14.6012));
@@ -213,17 +236,19 @@ public class ReportServiceTests : ReportDatabaseTest
 
     [TestCase(ReportStatus.Held)]
     [TestCase(ReportStatus.Rejected)]
-    public async Task Details_OfAHiddenReport_AreForItsReporterOnly(ReportStatus status)
+    public async Task Details_of_a_hidden_report_are_for_its_reporter_only(ReportStatus status)
     {
+        // Act
         var reporter = await AddWalkerAsync();
         var report = await AddReportAsync(reporter.Id, status);
 
+        // Assert
         Assert.That(await Reports.GetDetailsAsync(report.Id, (await AddWalkerAsync()).Id), Is.Null);
         Assert.That(await Reports.GetDetailsAsync(report.Id, reporter.Id), Is.Not.Null);
     }
 
     [Test]
-    public async Task List_IsTheSameFromEverySpotInsideOneRoundedSquare()
+    public async Task List_is_the_same_from_every_spot_inside_one_rounded_square()
     {
         // Arrange: reports a few meters apart, right where the list ends 2 km north of the visitor.
         var square = (Latitude: 14.5, Longitude: 121.03);
@@ -252,7 +277,7 @@ public class ReportServiceTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task List_FiltersByKindAreaStateAndDistance()
+    public async Task List_filters_by_kind_area_state_and_distance()
     {
         // Arrange: no other test here lists floods.
         var spot = NewSpot();
@@ -285,32 +310,38 @@ public class ReportServiceTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task List_HasPages_AndAPageBeyondTheEndShowsTheLastOne()
+    public async Task List_has_pages_and_a_page_beyond_the_end_shows_the_last_one()
     {
+        // Arrange
         for (var i = 0; i < 21; i++)
         {
             await AddReportAsync(null, kind: "broken_surface", status: ReportStatus.Pending);
         }
 
+        // Act
         var first = await Reports.GetListAsync(new ReportFilter { Kind = "broken_surface" });
         var beyond = await Reports.GetListAsync(new ReportFilter { Kind = "broken_surface", Page = 99 });
 
+        // Assert
         Assert.That(first.Reports, Has.Count.EqualTo(20));
         Assert.That(beyond.Reports, Has.Count.EqualTo(1));
     }
 
     [Test]
-    public async Task Mine_ShowsAnUpdateOnce()
+    public async Task Mine_shows_an_update_once()
     {
+        // Arrange
         var walker = await AddWalkerAsync();
         var report = await AddReportAsync(walker.Id);
         report.HasUnseenUpdate = true;
         await Db.SaveChangesAsync();
         await AddReportAsync((await AddWalkerAsync()).Id);
 
+        // Act
         var first = await Reports.GetMineAsync(walker.Id, 1);
         var second = await Reports.GetMineAsync(walker.Id, 1);
 
+        // Assert
         Assert.That(first.Reports.Single().HasUpdate, Is.True);
         Assert.That(second.Reports.Single().HasUpdate, Is.False);
     }
@@ -318,7 +349,7 @@ public class ReportServiceTests : ReportDatabaseTest
     // ---------- changing and deleting ----------
 
     [Test]
-    public async Task Edit_ByTheReporter_ChangesTheReport()
+    public async Task Edit_by_the_reporter_changes_the_report()
     {
         // Arrange
         var walker = await AddWalkerAsync();
@@ -338,7 +369,7 @@ public class ReportServiceTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task Edit_FromAnOldPage_IsRefusedBeforeThePhotoIsOpened()
+    public async Task Edit_from_an_old_page_is_refused_before_the_photo_is_opened()
     {
         // Arrange
         var walker = await AddWalkerAsync();
@@ -357,7 +388,7 @@ public class ReportServiceTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task PhotosOfOneDay_AreLimited_AlsoWhenAReportIsOnlyChanged()
+    public async Task PhotosOfOneDay_are_limited_also_when_a_report_is_only_changed()
     {
         // Arrange: everything but the last photo of the day is used up.
         var (walker, neighbor) = (await AddWalkerAsync(), await AddWalkerAsync());
@@ -386,8 +417,9 @@ public class ReportServiceTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task Edit_FromAnOldPage_IsRefusedInsteadOfOverwriting()
+    public async Task Edit_from_an_old_page_is_refused_instead_of_overwriting()
     {
+        // Arrange
         var walker = await AddWalkerAsync();
         var report = await AddReportAsync(walker.Id);
         var oldPage = (await Reports.GetForEditAsync(walker.Id, report.Id)).Value;
@@ -395,50 +427,61 @@ public class ReportServiceTests : ReportDatabaseTest
         await Db.SaveChangesAsync();
         Reload();
 
+        // Act
         var result = await Reports.UpdateAsync(walker.Id, report.Id, oldPage);
 
+        // Assert
         Assert.That((result.Error, result.MessageKey), Is.EqualTo((ServiceError.Conflict, "report_error_changed")));
         Assert.That((await Reload().Reports.FindAsync(report.Id))!.Note, Is.EqualTo("from another tab"));
     }
 
     [Test]
-    public async Task EditAndDelete_ByAnotherUser_DoNotFindTheReport()
+    public async Task EditAndDelete_by_another_user_do_not_find_the_report()
     {
+        // Arrange
         var report = await AddReportAsync((await AddWalkerAsync()).Id);
         var other = await AddWalkerAsync();
 
+        // Act
         var edit = await Reports.GetForEditAsync(other.Id, report.Id);
         var delete = await Reports.DeleteAsync(other.Id, report.Id, report.RowVersion);
 
+        // Assert
         Assert.That((edit.Error, delete.Error), Is.EqualTo((ServiceError.NotFound, ServiceError.NotFound)));
         Assert.That(await Reload().Reports.AnyAsync(r => r.Id == report.Id), Is.True);
     }
 
     [Test]
-    public async Task EditAndDelete_AfterSomeoneAnswered_AreRefused()
+    public async Task EditAndDelete_after_someone_answered_are_refused()
     {
+        // Arrange
         var walker = await AddWalkerAsync();
         var report = await AddReportAsync(walker.Id);
         await Get<IReportVoteService>().CastAsync(
             (await AddWalkerAsync()).Id, report.Id, VoteKind.StillThere, report.Location.Y, report.Location.X);
 
+        // Act
         var edit = await Reports.GetForEditAsync(walker.Id, report.Id);
         var delete = await Reports.DeleteAsync(walker.Id, report.Id, report.RowVersion);
 
+        // Assert
         Assert.That((edit.MessageKey, delete.MessageKey), Is.EqualTo(("report_error_checked", "report_error_checked")));
     }
 
     [Test]
-    public async Task Delete_ByTheReporter_RemovesTheReportAndItsPhoto()
+    public async Task Delete_by_the_reporter_removes_the_report_and_its_photo()
     {
+        // Arrange
         var walker = await AddWalkerAsync();
         var report = await AddReportAsync(walker.Id);
         var photo = await AddPhotoAsync(report);
         Reload();
         var page = (await Reports.GetForDeleteAsync(walker.Id, report.Id)).Value;
 
+        // Act
         var result = await Reports.DeleteAsync(walker.Id, report.Id, page.RowVersion);
 
+        // Assert
         Assert.That(result.Succeeded, Is.True);
         Assert.That(await Reload().Reports.AnyAsync(r => r.Id == report.Id), Is.False);
         Assert.That(await Db.ReportPhotos.AnyAsync(p => p.Id == photo.Id), Is.False);
@@ -447,7 +490,7 @@ public class ReportServiceTests : ReportDatabaseTest
     // ---------- expiry ----------
 
     [Test]
-    public async Task Expiry_ClosesATemporaryReport_OnlyWhenItsTimeIsUp()
+    public async Task Expiry_closes_a_temporary_report_only_when_its_time_is_up()
     {
         // Arrange
         var walker = await AddWalkerAsync();
@@ -472,17 +515,20 @@ public class ReportServiceTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task Map_ShowsLiveReportsOfTheSquare_AndOnlyConfirmedFloods()
+    public async Task Map_shows_live_reports_of_the_square_and_only_confirmed_floods()
     {
+        // Arrange
         var spot = NewSpot();
         var flood = await AddReportAsync(null, kind: "flooding", spot: spot);
         var doubtful = await AddReportAsync(null, ReportStatus.Unconfirmed, "flooding", (spot.Latitude + 60 * Meter, spot.Longitude));
         var held = await AddReportAsync(null, ReportStatus.Held, spot: spot);
         var cell = MapCell.At(spot.Latitude, spot.Longitude)!;
 
+        // Act
         var reports = await Reports.GetForMapAsync(cell);
         var floods = await Reports.GetFloodsAsync(cell);
 
+        // Assert
         Assert.That(reports.Select(r => r.Id), Does.Contain(flood.Id).And.Contain(doubtful.Id).And.Not.Contain(held.Id));
         Assert.That(floods, Does.Contain(new MapFlood(ReportRules.SnapTo(spot.Longitude, 0.0004), ReportRules.SnapTo(spot.Latitude, 0.0004))));
         Assert.That(floods.Any(f => Math.Abs(f.Lat - doubtful.Location.Y) < 0.0002 && f.Lon == ReportRules.SnapTo(spot.Longitude, 0.0004)

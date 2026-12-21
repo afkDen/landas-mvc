@@ -18,7 +18,7 @@ public partial class StaffPageTests : StaffDatabaseTest
             "/admin/kinds/flooding", "/admin/kinds/flooding/edit", "/admin/kinds/flooding/delete", "/admin/log"];
 
     [Test]
-    public async Task ConsolePages_OpenForTheOfficer_AndAreHiddenFromEveryoneElse()
+    public async Task ConsolePages_open_for_the_officer_and_are_hidden_from_everyone_else()
     {
         // Arrange
         var officer = await AddOfficerAsync();
@@ -45,7 +45,7 @@ public partial class StaffPageTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task ConsoleForms_SentByAWrongAreaOfficer_ChangeNothing()
+    public async Task ConsoleForms_sent_by_a_wrong_area_officer_change_nothing()
     {
         // Arrange
         var repair = await AddPlanAsync(await AddOfficerAsync());
@@ -75,11 +75,13 @@ public partial class StaffPageTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task AdminPages_OpenOnlyForAnAdmin()
+    public async Task AdminPages_open_only_for_an_admin()
     {
+        // Arrange
         var admin = await App.CreateBrowserForAsync(await AddAdminAsync());
         var officer = await App.CreateBrowserForAsync(await AddOfficerAsync());
 
+        // Act and assert
         foreach (var page in AdminPages)
         {
             Assert.That((await admin.GetAsync(page)).StatusCode, Is.EqualTo(HttpStatusCode.OK), page);
@@ -88,10 +90,12 @@ public partial class StaffPageTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task Forms_WithoutAToken_AreRefused()
+    public async Task Forms_without_a_token_are_refused()
     {
+        // Arrange
         var browser = await App.CreateBrowserForAsync(await AddAdminAsync());
 
+        // Act and assert
         foreach (var action in new[] { "/console/evidence/csv", "/admin/roles/give", "/admin/areas/create", "/admin/kinds/create" })
         {
             var response = await browser.PostAsync(action, new FormUrlEncodedContent([]));
@@ -100,7 +104,7 @@ public partial class StaffPageTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task ARepair_IsPlannedEditedAndMarkedDone_WithOneMessageEachTime()
+    public async Task ARepair_is_planned_edited_and_marked_done_with_one_message_each_time()
     {
         // Arrange
         var browser = await App.CreateBrowserForAsync(await AddOfficerAsync());
@@ -131,19 +135,22 @@ public partial class StaffPageTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task ARepairPlan_WithANoteThatIsTooLong_ShowsTheFormAgain()
+    public async Task ARepairPlan_with_a_note_that_is_too_long_shows_the_form_again()
     {
+        // Arrange
         var browser = await App.CreateBrowserForAsync(await AddOfficerAsync());
         var create = $"/console/repairs/create/{(await AddReportAsync()).Id}";
 
+        // Act
         var response = await browser.PostFormAsync(create, create, ("Note", new string('x', 2000)));
 
+        // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(await response.Content.ReadAsStringAsync(), Does.Contain("field-validation-error"));
     }
 
     [Test]
-    public async Task Evidence_ComesAsACsvFile_AndAsAPageToPrint()
+    public async Task Evidence_comes_as_a_csv_file_and_as_a_page_to_print()
     {
         // Arrange
         var officer = await AddOfficerAsync();
@@ -162,7 +169,7 @@ public partial class StaffPageTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task ARole_IsGivenAndRemoved_ThroughTheForms()
+    public async Task ARole_is_given_and_removed_through_the_forms()
     {
         // Arrange
         var browser = await App.CreateBrowserForAsync(await AddAdminAsync());
@@ -183,7 +190,7 @@ public partial class StaffPageTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task AnAreaAndAProblemKind_AreAddedThroughTheForms()
+    public async Task AnAreaAndAProblemKind_are_added_through_the_forms()
     {
         // Arrange
         var browser = await App.CreateBrowserForAsync(await AddAdminAsync());
@@ -203,25 +210,30 @@ public partial class StaffPageTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task AShortProblemWithoutHours_AndAnUnknownIcon_AreRefused()
+    public async Task AShortProblemWithoutHours_and_an_unknown_icon_are_refused()
     {
+        // Arrange
         var browser = await App.CreateBrowserForAsync(await AddAdminAsync());
 
+        // Act
         var response = await browser.PostFormAsync("/admin/kinds/create", "/admin/kinds/create",
             ("Code", "short_kind"), ("NameEn", "Short"), ("NameFil", "Maikli"), ("HintEn", "Hint"), ("HintFil", "Paliwanag"),
             ("Icon", "not-an-icon"), ("Tier", "Temporary"), ("SortOrder", "9"));
         var html = await response.Content.ReadAsStringAsync();
 
+        // Assert
         Assert.That(html, Does.Contain("Say how many hours it stays on the map.").And.Contain("Choose one of the icons."));
         Assert.That(await Db.ProblemKinds.AnyAsync(k => k.Code == "short_kind"), Is.False);
     }
 
     [Test]
-    public async Task ThePageYou_ShowsStaffToolsOnlyToStaff()
+    public async Task ThePageYou_shows_staff_tools_only_to_staff()
     {
+        // Act
         var officer = await App.CreateBrowserForAsync(await AddOfficerAsync());
         var walker = await App.CreateBrowserForAsync(await AddUserAsync());
 
+        // Assert
         Assert.That(await officer.GetStringAsync("/you"), Does.Contain("href=\"/console\"").And.Not.Contain("href=\"/admin\""));
         Assert.That(await walker.GetStringAsync("/you"), Does.Not.Contain("href=\"/console\""));
     }

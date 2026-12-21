@@ -13,7 +13,7 @@ public class RepairServiceTests : StaffDatabaseTest
     private IRepairService Repairs => Get<IRepairService>();
 
     [Test]
-    public async Task Create_SavesThePlan_ItsFirstStep_AndALogLine()
+    public async Task Create_saves_the_plan_its_first_step_and_a_log_line()
     {
         // Arrange
         var officer = await AddOfficerAsync();
@@ -31,13 +31,16 @@ public class RepairServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task Create_WithADateThatPassed_SaysSoBesideTheField()
+    public async Task Create_with_a_date_that_passed_says_so_beside_the_field()
     {
+        // Arrange
         var officer = await AddOfficerAsync();
         var report = await AddReportAsync();
 
+        // Act
         var result = await Repairs.CreateAsync(officer.Id, report.Id, new RepairForm { PlannedFor = Today.AddDays(-1) });
 
+        // Assert
         Assert.That(result.FieldErrors.Keys, Is.EqualTo(new[] { nameof(RepairForm.PlannedFor) }));
         Assert.That(await Db.Repairs.AnyAsync(r => r.ReportId == report.Id), Is.False);
     }
@@ -45,29 +48,35 @@ public class RepairServiceTests : StaffDatabaseTest
     [TestCase(ReportStatus.Pending, "broken_surface")]
     [TestCase(ReportStatus.Rejected, "broken_surface")]
     [TestCase(ReportStatus.Open, "flooding")]
-    public async Task Create_NeedsAConfirmedLastingProblem(ReportStatus status, string kind)
+    public async Task Create_needs_a_confirmed_lasting_problem(ReportStatus status, string kind)
     {
+        // Arrange
         var officer = await AddOfficerAsync();
         var report = await AddReportAsync(status: status, kind: kind);
 
+        // Act
         var result = await Repairs.CreateAsync(officer.Id, report.Id, new RepairForm());
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.Conflict));
     }
 
     [Test]
-    public async Task Create_ForABarrierSomeonePlannedAlready_IsAConflict()
+    public async Task Create_for_a_barrier_someone_planned_already_is_a_conflict()
     {
+        // Arrange
         var officer = await AddOfficerAsync();
         var repair = await AddPlanAsync(officer);
 
+        // Act
         var result = await Repairs.CreateAsync(officer.Id, repair.ReportId, new RepairForm());
 
+        // Assert
         Assert.That(result.MessageKey, Is.EqualTo("console_error_changed"));
     }
 
     [Test]
-    public async Task Edit_AfterAnotherOfficerSaved_KeepsTheirChange()
+    public async Task Edit_after_another_officer_saved_keeps_their_change()
     {
         // Arrange: both open the form, the first one saves
         var officer = await AddOfficerAsync();
@@ -85,8 +94,9 @@ public class RepairServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task Edit_MayKeepAPlannedDateThatHasPassed()
+    public async Task Edit_may_keep_a_planned_date_that_has_passed()
     {
+        // Arrange
         var officer = await AddOfficerAsync();
         var repair = await AddPlanAsync(officer, plannedFor: Today);
         var passed = Today.AddDays(-9);
@@ -94,13 +104,15 @@ public class RepairServiceTests : StaffDatabaseTest
         var form = (await Repairs.GetFormAsync(officer.Id, repair.Id)).Value;
         form.Note = "still waiting";
 
+        // Act
         var result = await Repairs.EditAsync(officer.Id, repair.Id, form);
 
+        // Assert
         Assert.That(result.Succeeded, Is.True);
     }
 
     [Test]
-    public async Task MarkDone_AsksWalkers_AndTellsTheReporter_ButIsNotFixedYet()
+    public async Task MarkDone_asks_walkers_and_tells_the_reporter_but_is_not_fixed_yet()
     {
         // Arrange
         var officer = await AddOfficerAsync();
@@ -120,20 +132,22 @@ public class RepairServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task WhileWalkersCheck_NothingAboutThePlanCanChange()
+    public async Task WhileWalkersCheck_nothing_about_the_plan_can_change()
     {
+        // Act
         var officer = await AddOfficerAsync();
         var repair = await AddPlanAsync(officer);
         await Repairs.MarkDoneAsync(officer.Id, repair.Id, repair.RowVersion);
         var version = (await StoredRepairAsync(repair.ReportId)).RowVersion;
 
+        // Assert
         Assert.That((await Repairs.EditAsync(officer.Id, repair.Id, new RepairForm { RowVersion = version })).Succeeded, Is.False);
         Assert.That((await Repairs.MarkDoneAsync(officer.Id, repair.Id, version)).Succeeded, Is.False);
         Assert.That((await Repairs.DeleteAsync(officer.Id, repair.Id, version)).Succeeded, Is.False);
     }
 
     [Test]
-    public async Task WhenWalkersSayItIsGone_TheConsoleShowsFixed_WithTheirAnswerLast()
+    public async Task WhenWalkersSayItIsGone_the_console_shows_fixed_with_their_answer_last()
     {
         // Arrange
         var officer = await AddOfficerAsync();
@@ -150,19 +164,22 @@ public class RepairServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task OneAnswer_IsNotEnoughToCallItFixed()
+    public async Task OneAnswer_is_not_enough_to_call_it_fixed()
     {
+        // Arrange
         var officer = await AddOfficerAsync();
         var repair = await AddPlanAsync(officer);
         await Repairs.MarkDoneAsync(officer.Id, repair.Id, repair.RowVersion);
 
+        // Act
         await AnswerAsync(repair, VoteKind.Cleared, people: 1);
 
+        // Assert
         Assert.That((await Get<IBarrierService>().FindAsync(officer.Id, repair.ReportId))!.Barrier.Stage, Is.EqualTo(BarrierStage.Checking));
     }
 
     [Test]
-    public async Task WhenWalkersSayItIsStillThere_TheOfficeSeesTheirAnswer_AndCanWorkOnItAgain_ButNotDeleteIt()
+    public async Task WhenWalkersSayItIsStillThere_the_office_sees_their_answer_and_can_work_on_it_again_but_not_delete_it()
     {
         // Arrange
         var officer = await AddOfficerAsync();
@@ -185,16 +202,19 @@ public class RepairServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task WhileWalkersCheck_AModeratorCannotAnswerForThem()
+    public async Task WhileWalkersCheck_a_moderator_cannot_answer_for_them()
     {
+        // Arrange
         var officer = await AddOfficerAsync();
         var moderator = await AddStaffAsync(StaffRole.Moderator, Manila);
         var repair = await AddPlanAsync(officer);
         await Repairs.MarkDoneAsync(officer.Id, repair.Id, repair.RowVersion);
         Reload();
 
+        // Act
         var result = await Get<IModerationService>().ApproveReportAsync(moderator.Id, repair.ReportId);
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.Conflict));
     }
 
@@ -217,20 +237,23 @@ public class RepairServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task Delete_RemovesAPlanThatNeverStarted()
+    public async Task Delete_removes_a_plan_that_never_started()
     {
+        // Arrange
         var officer = await AddOfficerAsync();
         var repair = await AddPlanAsync(officer);
 
+        // Act
         var result = await Repairs.DeleteAsync(officer.Id, repair.Id, repair.RowVersion);
 
+        // Assert
         Assert.That(result.Succeeded, Is.True);
         Assert.That(await Reload().Repairs.AnyAsync(r => r.Id == repair.Id), Is.False);
         Assert.That((await Get<IBarrierService>().FindAsync(officer.Id, repair.ReportId))!.Barrier.Stage, Is.EqualTo(BarrierStage.NeedsPlan));
     }
 
     [Test]
-    public async Task AnOfficerOfAnotherCity_CannotReadOrChangeAnything()
+    public async Task AnOfficerOfAnotherCity_cannot_read_or_change_anything()
     {
         // Arrange
         var officer = await AddOfficerAsync();

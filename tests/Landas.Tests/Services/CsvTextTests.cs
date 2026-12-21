@@ -20,12 +20,14 @@ public class CsvTextTests
     [TestCase("1=1", "1=1")]
     public void A_field_is_quoted_and_made_safe_for_a_spreadsheet(string? value, string expected)
     {
+        // Act and assert
         Assert.That(CsvText.Field(value), Is.EqualTo(expected));
     }
 
     [Test]
     public void A_row_joins_its_fields_with_commas()
     {
+        // Act and assert
         Assert.That(CsvText.Row(["a", null, "b,c"]), Is.EqualTo("a,,\"b,c\""));
     }
 }

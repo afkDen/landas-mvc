@@ -20,7 +20,7 @@ public class ReportPageTests : ReportDatabaseTest
             ("SubmissionKey", Guid.NewGuid().ToString())];
 
     [Test]
-    public async Task ReportForm_SendsAReport_ThenShowsItWithOneMessage()
+    public async Task ReportForm_sends_a_report_then_shows_it_with_one_message()
     {
         // Arrange
         var walker = await AddWalkerAsync();
@@ -38,8 +38,9 @@ public class ReportPageTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task ReportForm_WithAPhotoFile_StoresThePhoto()
+    public async Task ReportForm_with_a_photo_file_stores_the_photo()
     {
+        // Arrange
         var walker = await AddWalkerAsync();
         var browser = await App.CreateBrowserForAsync(walker);
         var form = new MultipartFormDataContent { { new StringContent(await browser.GetTokenAsync("/reports/create")), "__RequestVerificationToken" } };
@@ -50,20 +51,25 @@ public class ReportPageTests : ReportDatabaseTest
 
         form.Add(new ByteArrayContent(MakePicture(120, 90)), "Photo", "street.jpg");
 
+        // Act
         var response = await browser.PostAsync("/reports/create", form);
 
+        // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         Assert.That(await Db.ReportPhotos.AnyAsync(p => p.Report!.ReporterId == walker.Id), Is.True);
     }
 
     [Test]
-    public async Task ReportForm_LeftEmpty_ShowsWhatIsMissing()
+    public async Task ReportForm_left_empty_shows_what_is_missing()
     {
+        // Arrange
         var walker = await AddWalkerAsync();
         var browser = await App.CreateBrowserForAsync(walker);
 
+        // Act
         var response = await browser.PostFormAsync("/reports/create", "/reports/create");
 
+        // Assert
         var page = await response.Content.ReadAsStringAsync();
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(page, Does.Contain("field-validation-error"));
@@ -71,28 +77,33 @@ public class ReportPageTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task ReportForm_WithoutTheFormToken_IsRefused()
+    public async Task ReportForm_without_the_form_token_is_refused()
     {
+        // Arrange
         var browser = await App.CreateBrowserForAsync(await AddWalkerAsync());
 
+        // Act
         var response = await browser.PostAsync("/reports/create", new FormUrlEncodedContent([]));
 
+        // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
     }
 
     [TestCase("/reports/create")]
     [TestCase("/reports/mine")]
     [TestCase("/moderation")]
-    public async Task PrivatePages_WhenSignedOut_LeadToSignIn(string page)
+    public async Task PrivatePages_when_signed_out_lead_to_sign_in(string page)
     {
+        // Act
         var response = await App.CreateBrowser().GetAsync(page);
 
+        // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         Assert.That(response.Headers.Location!.ToString(), Does.Contain("/account/login"));
     }
 
     [Test]
-    public async Task EditThenDelete_WorkFromTheReportersPages()
+    public async Task EditThenDelete_work_from_the_reporters_pages()
     {
         // Arrange
         var walker = await AddWalkerAsync();
@@ -113,29 +124,34 @@ public class ReportPageTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task EditPage_OfAnotherPersonsReport_IsNotFound()
+    public async Task EditPage_of_another_persons_report_is_not_found()
     {
+        // Act
         var report = await AddReportAsync((await AddWalkerAsync()).Id);
         var browser = await App.CreateBrowserForAsync(await AddWalkerAsync());
 
+        // Assert
         Assert.That((await browser.GetAsync($"/reports/edit/{report.Id}")).StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
     }
 
     [Test]
-    public async Task AnswerForm_Gone_ClosesTheReport()
+    public async Task AnswerForm_gone_closes_the_report()
     {
+        // Arrange
         var report = await AddReportAsync((await AddWalkerAsync()).Id);
         var browser = await App.CreateBrowserForAsync(await AddWalkerAsync());
 
+        // Act
         var response = await browser.PostFormAsync($"/reports/details/{report.Id}", $"/reports/answer/{report.Id}",
             ("Answer", "Cleared"), ("Latitude", Text(report.Location.Y)), ("Longitude", Text(report.Location.X)));
 
+        // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         Assert.That((await Reload().Reports.FindAsync(report.Id))!.Status, Is.EqualTo(ReportStatus.Cleared));
     }
 
     [Test]
-    public async Task ReviewPage_ApprovesAHeldReport_AndIsClosedToWalkers()
+    public async Task ReviewPage_approves_a_held_report_and_is_closed_to_walkers()
     {
         // Arrange
         var report = await AddReportAsync((await AddWalkerAsync()).Id, ReportStatus.Held);
@@ -153,7 +169,7 @@ public class ReportPageTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task ReviewPages_ForPhotosAndDuplicates_LeadThroughTheirQuestions()
+    public async Task ReviewPages_for_photos_and_duplicates_lead_through_their_questions()
     {
         // Arrange
         var keep = await AddReportAsync(null);
@@ -177,16 +193,19 @@ public class ReportPageTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task PhotoAddress_ServesOnlyAPicture_AndKeepsAPrivateOneOutOfCaches()
+    public async Task PhotoAddress_serves_only_a_picture_and_keeps_a_private_one_out_of_caches()
     {
+        // Arrange
         var reporter = await AddWalkerAsync();
         var waiting = await AddPhotoAsync(await AddReportAsync(reporter.Id));
         var approved = await AddPhotoAsync(await AddReportAsync(reporter.Id), PhotoStatus.Approved);
 
+        // Act
         var hidden = await App.CreateBrowser().GetAsync($"/reports/photos/{waiting.Id}");
         var own = await (await App.CreateBrowserForAsync(reporter)).GetAsync($"/reports/photos/{waiting.Id}");
         var shown = await App.CreateBrowser().GetAsync($"/reports/photos/{approved.Id}");
 
+        // Assert
         Assert.Multiple(() =>
         {
             Assert.That(hidden.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
@@ -199,14 +218,17 @@ public class ReportPageTests : ReportDatabaseTest
     // ---------- JSON for the map ----------
 
     [Test]
-    public async Task Api_ForASquare_ListsReportsWithoutReporterOrTime()
+    public async Task Api_for_a_square_lists_reports_without_reporter_or_time()
     {
+        // Arrange
         var reporter = await AddWalkerAsync();
         var spot = NewSpot();
         var report = await AddReportAsync(reporter.Id, spot: spot);
 
+        // Act
         var answer = await App.CreateBrowser().GetStringAsync($"/api/reports?cell={MapCell.At(spot.Latitude, spot.Longitude)!.Id}");
 
+        // Assert
         var row = JsonDocument.Parse(answer).RootElement.GetProperty("reports").EnumerateArray()
             .Single(r => r.GetProperty("id").GetGuid() == report.Id);
         Assert.That(row.EnumerateObject().Select(p => p.Name), Is.EqualTo(new[] { "id", "hazard", "lasting", "confirmed", "lon", "lat" }));
@@ -214,14 +236,17 @@ public class ReportPageTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task Api_ForOneReport_SaysWhatTheMapNeedsAndNothingElse()
+    public async Task Api_for_one_report_says_what_the_map_needs_and_nothing_else()
     {
+        // Arrange
         var reporter = await AddWalkerAsync();
         var report = await AddReportAsync(reporter.Id);
         await AddPhotoAsync(report);
 
+        // Act
         var answer = await App.CreateBrowser().GetFromJsonAsync<JsonElement>($"/api/reports/{report.Id}");
 
+        // Assert
         Assert.That(answer.EnumerateObject().Select(p => p.Name),
             Is.EqualTo(new[] { "id", "hazard", "lasting", "state", "lon", "lat", "photo", "yours" }));
         Assert.That(answer.GetProperty("state").GetString(), Is.EqualTo("confirmed"));
@@ -229,16 +254,18 @@ public class ReportPageTests : ReportDatabaseTest
     }
 
     [Test]
-    public async Task Api_WithABadSquareOrAHiddenReport_GivesAnError()
+    public async Task Api_with_a_bad_square_or_a_hidden_report_gives_an_error()
     {
+        // Act
         var held = await AddReportAsync(null, ReportStatus.Held);
 
+        // Assert
         Assert.That((await App.CreateBrowser().GetAsync("/api/reports?cell=nowhere")).StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
         Assert.That((await App.CreateBrowser().GetAsync($"/api/reports/{held.Id}")).StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
     }
 
     [Test]
-    public async Task ApiVote_NeedsASessionAndAToken_AndNeverSaysWhyItDidNotCount()
+    public async Task ApiVote_needs_a_session_and_a_token_and_never_says_why_it_did_not_count()
     {
         // Arrange
         var reporter = await AddWalkerAsync();

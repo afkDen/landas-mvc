@@ -12,8 +12,10 @@ public class DeviceCopyTests
     [TestCase("\"text\"")]
     public void Nothing_usable_gives_an_empty_copy(string? json)
     {
+        // Act
         var copy = DeviceCopy.Read(json);
 
+        // Assert
         Assert.That((copy.Places.Count, copy.Needs.Count, copy.Home, copy.Work), Is.EqualTo((0, 0, (DevicePlace?)null, (DevicePlace?)null)));
     }
 
@@ -59,10 +61,13 @@ public class DeviceCopyTests
     [Test]
     public void No_more_than_fifty_of_each_are_read()
     {
+        // Arrange
         var places = string.Join(",", Enumerable.Range(0, 80).Select(i => $$"""{"id":"n{{i}}","name":"P{{i}}","lon":121,"lat":14.5}"""));
 
+        // Act
         var copy = DeviceCopy.Read($$"""{"places":[{{places}}]}""");
 
+        // Assert
         Assert.That(copy.Places, Has.Count.EqualTo(DeviceCopy.MaxItems));
     }
 }

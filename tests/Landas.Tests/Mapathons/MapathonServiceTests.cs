@@ -36,10 +36,13 @@ public class MapathonServiceTests : MapathonTest
     [Test]
     public async Task A_walker_cannot_make_a_mapathon()
     {
+        // Arrange
         var walker = await AddUserAsync();
 
+        // Act
         var result = await Mapathons.CreateAsync(walker.Id, Input("Not allowed"));
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.Forbidden));
         Assert.That(await Db.Mapathons.AnyAsync(m => m.Name == "Not allowed"), Is.False);
     }
@@ -47,10 +50,13 @@ public class MapathonServiceTests : MapathonTest
     [Test]
     public async Task An_organizer_of_another_city_cannot_make_one_here()
     {
+        // Arrange
         var elsewhere = await AddStaffAsync(StaffRole.Organizer, Cebu);
 
+        // Act
         var result = await Mapathons.CreateAsync(elsewhere.Id, Input("Wrong city"));
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.Forbidden));
         Assert.That(await Db.Mapathons.AnyAsync(m => m.Name == "Wrong city"), Is.False);
     }
@@ -58,20 +64,26 @@ public class MapathonServiceTests : MapathonTest
     [Test]
     public async Task A_role_in_the_city_above_covers_the_place_inside_it()
     {
+        // Arrange
         var cityOrganizer = await AddStaffAsync(StaffRole.Organizer, Manila);
 
+        // Act
         var result = await Mapathons.CreateAsync(cityOrganizer.Id, Input("City walk"));
 
+        // Assert
         Assert.That(result.Succeeded, Is.True, result.MessageKey);
     }
 
     [Test]
     public async Task A_moderator_is_not_an_organizer()
     {
+        // Arrange
         var moderator = await AddStaffAsync(StaffRole.Moderator, Malate);
 
+        // Act
         var result = await Mapathons.CreateAsync(moderator.Id, Input("Wrong role"));
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.Forbidden));
     }
 
@@ -79,10 +91,13 @@ public class MapathonServiceTests : MapathonTest
     [TestCase("  ab ")]
     public async Task A_name_needs_three_letters(string name)
     {
+        // Arrange
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
 
+        // Act
         var result = await Mapathons.CreateAsync(organizer.Id, Input(name));
 
+        // Assert
         Assert.That(result.FieldErrors, Contains.Key("Name"));
     }
 
@@ -90,20 +105,26 @@ public class MapathonServiceTests : MapathonTest
     [TestCase(90)]
     public async Task The_last_day_is_today_or_up_to_89_days_away(int days)
     {
+        // Arrange
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
 
+        // Act
         var result = await Mapathons.CreateAsync(organizer.Id, Input(days: days));
 
+        // Assert
         Assert.That(result.FieldErrors["LastDay"], Is.EqualTo("mapathon_error_day"));
     }
 
     [Test]
     public async Task Today_is_a_good_last_day_and_the_mapathon_stays_open_until_the_day_ends()
     {
+        // Arrange
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
 
+        // Act
         var result = await Mapathons.CreateAsync(organizer.Id, Input(days: 0));
 
+        // Assert
         Assert.That(result.Succeeded, Is.True);
         Assert.That((await Mapathons.GetAsync(result.Value, null))!.IsEnded, Is.False);
     }
@@ -111,22 +132,28 @@ public class MapathonServiceTests : MapathonTest
     [Test]
     public async Task An_area_drawn_outside_the_chosen_place_is_refused()
     {
+        // Arrange
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
         var inCebu = new MapathonPlace(Malate, """{"type":"Polygon","coordinates":[[[123.89,10.29],[123.893,10.29],[123.893,10.293],[123.89,10.293]]]}""", null, null, null, null);
 
+        // Act
         var result = await Mapathons.CreateAsync(organizer.Id, Input(place: inCebu));
 
+        // Assert
         Assert.That(result.FieldErrors["Shape"], Is.EqualTo("mapathon_error_shape_elsewhere"));
     }
 
     [Test]
     public async Task A_drawn_polygon_is_used_as_the_area()
     {
+        // Arrange
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
         var drawn = new MapathonPlace(Malate, """{"type":"Polygon","coordinates":[[[120.983,14.5695],[120.987,14.5695],[120.987,14.573],[120.983,14.573]]]}""", null, null, null, null);
 
+        // Act
         var result = await Mapathons.CreateAsync(organizer.Id, Input(place: drawn));
 
+        // Assert
         Assert.That(result.Succeeded, Is.True, result.MessageKey);
     }
 
@@ -150,11 +177,14 @@ public class MapathonServiceTests : MapathonTest
     [Test]
     public async Task A_region_or_an_unknown_place_cannot_be_picked()
     {
+        // Arrange
         var admin = await AddStaffAsync(StaffRole.Admin, null);
 
+        // Act
         var region = await Mapathons.CheckPlaceAsync(admin.Id, MalatePlace("1300000000"));
         var unknown = await Mapathons.CheckPlaceAsync(admin.Id, MalatePlace("0000000000"));
 
+        // Assert
         Assert.That(region.FieldErrors["AreaCode"], Is.EqualTo("mapathon_error_area_pick"));
         Assert.That(unknown.FieldErrors["AreaCode"], Is.EqualTo("mapathon_error_area_pick"));
     }
@@ -162,11 +192,14 @@ public class MapathonServiceTests : MapathonTest
     [Test]
     public async Task A_street_list_with_a_street_outside_the_area_stores_nothing()
     {
+        // Arrange
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
         var far = """[{"key":"w1:0-1","name":"Far","line":[[121.2,14.9],[121.201,14.9]]}]""";
 
+        // Act
         var result = await Mapathons.CreateAsync(organizer.Id, Input("Far streets", streets: far));
 
+        // Assert
         Assert.That(result.FieldErrors["StreetsJson"], Is.EqualTo("mapathon_error_streets_outside"));
         Assert.That(await Db.Mapathons.AnyAsync(m => m.Name == "Far streets"), Is.False);
     }
@@ -174,10 +207,13 @@ public class MapathonServiceTests : MapathonTest
     [Test]
     public async Task Words_are_cleaned_before_they_are_stored()
     {
+        // Arrange
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
 
+        // Act
         var result = await Mapathons.CreateAsync(organizer.Id, Input("  Malate\u202e   walk \n") with { Description = "  Streets \u200b around   Mabini.  " });
 
+        // Assert
         var saved = await Reload().Mapathons.SingleAsync(m => m.Id == result.Value);
         Assert.That(saved.Name, Is.EqualTo("Malate walk"));
         Assert.That(saved.Description, Is.EqualTo("Streets around Mabini."));
@@ -229,14 +265,17 @@ public class MapathonServiceTests : MapathonTest
     [Test]
     public async Task An_organizer_who_lost_the_role_can_no_longer_change_their_mapathon()
     {
+        // Arrange
         var owner = await AddStaffAsync(StaffRole.Organizer, Malate);
         var id = await AddMapathonAsync(owner);
         var grant = await Db.RoleGrants.SingleAsync(g => g.UserId == owner.Id);
         var admin = await AddStaffAsync(StaffRole.Admin, null);
         await Get<Landas.Web.Services.Accounts.IRoleGrantService>().RevokeAsync(admin.Id, grant.Id);
 
+        // Act
         var result = await Mapathons.CloseAsync(owner.Id, id, (await Mapathons.GetAsync(id, null))!.RowVersion);
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.Forbidden));
     }
 
@@ -307,10 +346,13 @@ public class MapathonServiceTests : MapathonTest
     [Test]
     public async Task Changing_or_deleting_one_that_is_gone_says_it_is_missing()
     {
+        // Arrange
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
 
+        // Act
         var result = await Mapathons.DeleteAsync(organizer.Id, Guid.NewGuid(), [1]);
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.NotFound));
     }
 
@@ -341,15 +383,18 @@ public class MapathonServiceTests : MapathonTest
     [Test]
     public async Task The_list_searches_by_name_or_place_and_a_page_past_the_end_shows_the_last_one()
     {
+        // Arrange
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
         for (var i = 1; i <= 12; i++)
         {
             await AddMapathonAsync(organizer, name: $"Paged walk {i}");
         }
 
+        // Act
         var byName = await Mapathons.ListAsync(new MapathonFilter("paged walk 12"), null);
         var byPlace = await Mapathons.ListAsync(new MapathonFilter("test malate", Page: 99), null);
 
+        // Assert
         Assert.That(byName.Items.Select(m => m.Name), Is.EqualTo(new[] { "Paged walk 12" }));
         Assert.That(byPlace.Page, Is.EqualTo(byPlace.PageCount));
         Assert.That(byPlace.Items, Is.Not.Empty);
@@ -408,10 +453,12 @@ public class MapathonServiceTests : MapathonTest
     [Test]
     public async Task An_ended_mapathon_has_no_next_street()
     {
+        // Arrange
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
         var id = await AddMapathonAsync(organizer);
         await Mapathons.CloseAsync(organizer.Id, id, (await Mapathons.GetAsync(id, organizer.Id))!.RowVersion);
 
+        // Act and assert
         Assert.That((await Mapathons.GetAsync(id, null))!.NextStreetId, Is.Null);
     }
 
@@ -441,13 +488,16 @@ public class MapathonServiceTests : MapathonTest
     [Test]
     public async Task A_point_that_repeats_the_one_before_is_left_out_of_the_kept_line()
     {
+        // Arrange
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
         var first = MalateStreets.All[0];
         var json = System.Text.Json.JsonSerializer.Serialize(new[] { new { key = first.Key, name = first.Name, line = new[] { first.Line[0], first.Line[0], first.Line[1] } } });
 
+        // Act
         var result = await Mapathons.CreateAsync(organizer.Id, new NewMapathon(
             "Repeated point walk", null, PhilippineTime.Today(App.Clock).AddDays(5), MalatePlace(), json));
 
+        // Assert
         var street = (await Mapathons.GetAsync(result.Value, null))!.Streets.Single();
         Assert.That(street.Line!.NumPoints, Is.EqualTo(2));
     }
@@ -455,13 +505,16 @@ public class MapathonServiceTests : MapathonTest
     [Test]
     public async Task An_ended_mapathon_cannot_be_edited()
     {
+        // Arrange
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
         var id = await AddMapathonAsync(organizer, name: "Too late to edit");
         await Mapathons.CloseAsync(organizer.Id, id, (await Mapathons.GetAsync(id, organizer.Id))!.RowVersion);
         var ended = (await Mapathons.GetAsync(id, organizer.Id))!;
 
+        // Act
         var result = await Mapathons.UpdateAsync(organizer.Id, id, new MapathonChanges("New name", null, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(3), ended.RowVersion));
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.Conflict));
         Assert.That(result.MessageKey, Is.EqualTo("mapathon_error_ended"));
         Assert.That((await Mapathons.GetAsync(id, null))!.Name, Is.EqualTo("Too late to edit"));
@@ -470,14 +523,17 @@ public class MapathonServiceTests : MapathonTest
     [Test]
     public async Task An_organizer_is_offered_only_the_places_of_their_role_and_places_inside_them()
     {
+        // Arrange
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
         var cityOrganizer = await AddStaffAsync(StaffRole.Organizer, Manila);
         var walker = await AddUserAsync();
 
+        // Act
         var own = await Mapathons.AreaChoicesAsync(organizer.Id);
         var city = await Mapathons.AreaChoicesAsync(cityOrganizer.Id);
         var none = await Mapathons.AreaChoicesAsync(walker.Id);
 
+        // Assert
         Assert.That(own.Select(a => a.Code), Is.EqualTo(new[] { Malate }));
         Assert.That(city.Select(a => a.Code), Is.EquivalentTo(new[] { Manila, Malate }));
         Assert.That(none, Is.Empty);
