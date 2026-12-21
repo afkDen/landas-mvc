@@ -1,0 +1,40 @@
+@model SavedPlaceItem
+@{
+    ViewData["Title"] = Model.Name;
+    var kind = T[PlaceKinds.TextKey(Model.Kind)].ResourceNotFound ? T["search_kind_place"].Value : T[PlaceKinds.TextKey(Model.Kind)].Value;
+    var map = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        items = new[] { new { id = Model.MapId, lat = Model.Latitude, lng = Model.Longitude, tone = "ok" } }
+    });
+}
+@section Head { <link rel="stylesheet" href="~/css/saved.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" asp-action="Index"><icon name="back" kind="bold" />@T["shell_saved_title"]</a>
+            <h1>@Model.Name</h1>
+            <p>@(Model.Shortcut switch { PlaceShortcut.Home => T["shell_saved_home"].Value, PlaceShortcut.Work => T["shell_saved_work"].Value, _ => kind })@(Model.AreaName is null ? "" : " · " + Model.AreaName)</p>
+        </div>
+        <a class="btn btn-primary" href="~@PlaceKinds.DirectionsLink(Model)"><icon name="navigate" kind="bold" />@T["find_directions"]</a>
+    </header>
+    <div class="ls-grid ls-grid-2">
+        <section class="ls-section" aria-labelledby="where-title">
+            <h2 id="where-title">@T["saved_details_where"]</h2>
+            <div class="ls-card ls-card-pad vstack gap-3">
+                <div class="saved-map" data-landas-screen="view" data-props="@map" role="img" aria-label="@T["saved_map_label"]"></div>
+                <p class="ls-sub">@T["saved_spot_line", new { lat = Model.Latitude.ToString("0.00000", System.Globalization.CultureInfo.InvariantCulture), lng = Model.Longitude.ToString("0.00000", System.Globalization.CultureInfo.InvariantCulture) }]</p>
+            </div>
+        </section>
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="actions-title">
+                <h2 id="actions-title">@T["saved_side_title"]</h2>
+                <ul class="ls-card ls-rows">
+                    <row-link href="~@PlaceKinds.MapLink(Model)" icon="map" tone="ok" title="@T["saved_open_map"]" />
+                    <row-link href="@Url.Action("Edit", new { id = Model.Id })" icon="settings" tone="ok" title="@T["saved_edit"]" />
+                    <row-link href="@Url.Action("Delete", new { id = Model.Id })" icon="close" tone="warn" title="@T["ui_delete"]" />
+                </ul>
+            </section>
+        </div>
+    </div>
+</div>
+@section Scripts { <script type="module" src="~/app/screens.js"></script> }

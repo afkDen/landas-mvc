@@ -1,0 +1,39 @@
+@model SavedPlaceForm
+@{
+    var kinds = PlaceKinds.All.Select(k => new SelectListItem(T[PlaceKinds.TextKey(k)], k)).ToList();
+    var useAs = new[]
+    {
+        new SelectListItem(T["saved_use_none"], ""),
+        new SelectListItem(T["shell_saved_home"], "home"),
+        new SelectListItem(T["shell_saved_work"], "work")
+    };
+    var pick = System.Text.Json.JsonSerializer.Serialize(new { lat = nameof(SavedPlaceForm.Latitude), lng = nameof(SavedPlaceForm.Longitude) });
+}
+@using Microsoft.AspNetCore.Mvc.Rendering
+<form method="post" class="form-page">
+    <div asp-validation-summary="ModelOnly"></div>
+    <input type="hidden" asp-for="RowVersion" />
+    <section class="ls-card ls-card-pad vstack gap-3" aria-labelledby="where-title">
+        <div>
+            <h2 id="where-title">@T["saved_where_title"]</h2>
+            <p class="ls-sub">@T["saved_where_hint"]</p>
+        </div>
+        <div class="saved-map" data-landas-screen="pick" data-props="@pick"></div>
+        <field asp-for="StationSlug" items="Model.StationItems" placeholder="@T["saved_station_none"]" />
+        <div class="saved-spot">
+            <field asp-for="Latitude" step="any" inputmode="decimal" autocomplete="off" />
+            <field asp-for="Longitude" step="any" inputmode="decimal" autocomplete="off" />
+        </div>
+    </section>
+    <section class="ls-card ls-card-pad vstack gap-3" aria-labelledby="about-title">
+        <h2 id="about-title">@T["saved_about_title"]</h2>
+        <field asp-for="Name" hint="@T["saved_name_hint"]" maxlength="200" autocomplete="off" />
+        <field asp-for="AreaName" hint="@T["saved_area_hint"]" maxlength="200" autocomplete="off" />
+        <field asp-for="Kind" items="kinds" />
+        <field asp-for="UseAs" items="useAs" />
+    </section>
+    <div class="d-flex flex-wrap gap-3">
+        <button type="submit" class="btn btn-primary">@T["ui_save"]</button>
+        <a class="btn btn-secondary" asp-action="Index">@T["needs_cancel"]</a>
+    </div>
+</form>

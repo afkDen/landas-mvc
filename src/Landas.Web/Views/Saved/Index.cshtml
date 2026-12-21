@@ -1,0 +1,106 @@
+@model SavedPlacePage?
+@{
+    ViewData["Title"] = T["shell_saved_title"].Value;
+    var signedIn = Model is not null;
+    var hasAnything = Model is { Total: > 0 } or { Home: not null } or { Work: not null } || Model?.Search is not null;
+    string KindWords(string kind) => T[PlaceKinds.TextKey(kind)].ResourceNotFound ? T["search_kind_place"].Value : T[PlaceKinds.TextKey(kind)].Value;
+}
+@section Head { <link rel="stylesheet" href="~/css/saved.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <h1>@T["shell_saved_title"]</h1>
+            <p>@T["shell_saved_lead"]</p>
+        </div>
+        @if (hasAnything)
+        {
+            <a class="btn btn-primary" asp-action="Create"><icon name="save" kind="bold" />@T["saved_add"]</a>
+        }
+    </header>
+    @if (!signedIn)
+    {
+        <div class="ls-card">
+            <empty-state title="@T["saved_signin_title"]" object="saved">
+                <p>@T["saved_signin_body"]</p>
+                <div class="ls-actions">
+                    <a class="btn btn-primary" href="~/account/login?returnUrl=%2Fsaved">@T["settings_signin_title"]</a>
+                    <a class="btn btn-link" href="~/account/register">@T["settings_signin_new_button"]</a>
+                </div>
+            </empty-state>
+        </div>
+    }
+    else
+    {
+        <partial name="_KeepQuestion" />
+        if (!hasAnything)
+        {
+            <div class="ls-card">
+                <empty-state large title="@T["shell_saved_empty_title"]" object="saved">
+                    <p>@T["shell_saved_empty_body"]</p>
+                    <div class="ls-actions">
+                        <a class="btn btn-primary" asp-action="Create"><icon name="save" kind="bold" />@T["saved_add"]</a>
+                    </div>
+                </empty-state>
+            </div>
+        }
+        else
+        {
+            <div class="ls-grid ls-grid-2">
+                <div class="ls-col">
+                    <section class="ls-section" aria-labelledby="places-title">
+                        <h2 id="places-title">@T["shell_saved_places"]</h2>
+                        <ul class="ls-card ls-rows">
+                            @if (Model!.Home is { } home)
+                            {
+                                <row-link href="@Url.Action("Details", new { id = home.Id })" icon="home" tone="ok" title="@T["shell_saved_home"]" sub="@home.Name" />
+                            }
+                            else
+                            {
+                                <row-link href="@Url.Action("Create", new { use = "home" })" icon="home" tone="ok" title="@T["shell_saved_home"]" sub="@T["saved_home_unset"]" />
+                            }
+                            @if (Model.Work is { } work)
+                            {
+                                <row-link href="@Url.Action("Details", new { id = work.Id })" icon="place" tone="ok" title="@T["shell_saved_work"]" sub="@work.Name" />
+                            }
+                            else
+                            {
+                                <row-link href="@Url.Action("Create", new { use = "work" })" icon="place" tone="ok" title="@T["shell_saved_work"]" sub="@T["saved_work_unset"]" />
+                            }
+                        </ul>
+                        @if (Model.Total > 5 || Model.Search is not null)
+                        {
+                            <form method="get" role="search" class="saved-search">
+                                <label class="visually-hidden" for="q">@T["saved_search_label"]</label>
+                                <input class="form-control" id="q" name="q" value="@Model.Search" maxlength="100" autocomplete="off" placeholder="@T["saved_search_label"]" />
+                                <button type="submit" class="btn btn-secondary">@T["saved_search_button"]</button>
+                            </form>
+                        }
+                        @if (Model.Others.Count > 0)
+                        {
+                            <ul class="ls-card ls-rows">
+                                @foreach (var place in Model.Others)
+                                {
+                                    <row-link href="@Url.Action("Details", new { id = place.Id })" icon="@PlaceKinds.Icon(place.Kind)" tone="jade" title="@place.Name" sub="@(place.AreaName ?? KindWords(place.Kind))" />
+                                }
+                            </ul>
+                            <partial name="_Pager" model="new PagerPage(Model.Page, Model.PageCount)" />
+                        }
+                        else if (Model.Search is not null)
+                        {
+                            <p class="ls-sub">@T["saved_search_none"]</p>
+                        }
+                    </section>
+                </div>
+                <div class="ls-col">
+                    <section class="ls-section" aria-labelledby="side-title">
+                        <h2 id="side-title">@T["saved_side_title"]</h2>
+                        <ul class="ls-card ls-rows">
+                            <row-link href="~/needs" icon="profile-standard" tone="ok" title="@T["ui_needs_choose"]" sub="@T["ui_needs_choose_sub"]" />
+                            <row-link href="~/account/manage" icon="you" tone="ok" title="@T["saved_side_data"]" sub="@T["ui_privacy_places_sub"]" />
+                        </ul>
+                    </section>
+                </div>
+            </div>
+        }
+    }
+</div>
