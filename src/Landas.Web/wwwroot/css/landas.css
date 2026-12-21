@@ -28,7 +28,6 @@ h3, h4, .h3, .h4 { font-size: var(--fs-row); }
 p { margin: 0; text-wrap: pretty; }
 a { color: var(--tayum); text-underline-offset: .2em; text-decoration-thickness: 2px; }
 :focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 calc(var(--focus-w) + 2px) var(--focus-halo); }
-.t-brand { font-family: var(--font-brand); font-weight: var(--wt-brand); letter-spacing: var(--tr-brand); line-height: var(--lh-title); }
 .icon { width: var(--icon); height: var(--icon); flex: none; }
 .icon-sm { --icon: 1.25rem; }
 .icon-lg { --icon: 2rem; }
