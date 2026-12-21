@@ -46,3 +46,11 @@ TestResults/
 
 # shipped with the app, not build output
 !src/Landas.Web/wwwroot/lib/**/dist/
+
+# Map data build
+pipeline/.venv/
+pipeline/tools/
+data/raw/
+data/build/
+_site/
+__pycache__/

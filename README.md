@@ -44,6 +44,9 @@ The tests need SQL Server too. In Visual Studio they appear in Test Explorer.
 | `src/Landas.Web` | The ASP.NET Core MVC app |
 | `tests/Landas.Tests` | NUnit tests |
 | `client` | TypeScript source of the map screens |
+| `pipeline` | Python that turns OpenStreetMap into the map tiles, walking graph and search files |
+
+The map data is rebuilt every week by the "Map data" workflow and served from GitHub Pages, so you never need to build it yourself. [Map data](docs/map-data.md) describes the layers and [data credits](docs/data-credits.md) lists the sources.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) explains how the parts fit together. [CONTRIBUTING.md](CONTRIBUTING.md) covers branches, commits and pull requests.
 
