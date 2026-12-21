@@ -14,7 +14,7 @@
     </header>
     <div class="ls-grid ls-grid-2">
         <section class="ls-section" aria-labelledby="stations-title">
-            <h2 id="stations-title">@T["venue_stations_title"]</h2>
+            <div class="ls-section-head stations-head"><h2 id="stations-title">@T["venue_stations_title"]</h2></div>
             @if (stations.PageCount > 1 || stations.Search is not null)
             {
                 <partial name="_Search" model="@(new SearchBox(stations.Search, "venue_search_station"))" />

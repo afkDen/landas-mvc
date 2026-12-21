@@ -29,13 +29,13 @@
             {
                 <div class="building-map" data-landas-screen="view" data-props="@spot"></div>
                 <ul class="ls-card ls-rows">
-                    <row-link icon="entrance-step-free" tone="ok" title="@T["venue_entrance_title"]" sub="@(string.Create(CultureInfo.InvariantCulture, $"{Model.Latitude:0.00000}, {Model.Longitude:0.00000}"))" />
+                    <row-link icon="entrance-step-free" tone="ok" title="@T["venue_entrance_spot"]" sub="@(string.Create(CultureInfo.InvariantCulture, $"{Model.Latitude:0.00000}, {Model.Longitude:0.00000}"))" />
                 </ul>
             }
         </section>
         <div class="ls-card ls-card-pad">
             <dl class="facts">
-                <div><dt>@T["venue_hours_label"]</dt><dd>@(Model.Hours ?? T["venue_hours_unknown"].Value)</dd></div>
+                <div><dt>@T["venue_hours_title"]</dt><dd>@(Model.Hours ?? T["venue_hours_unknown"].Value)</dd></div>
                 <div><dt>@T["venue_area"]</dt><dd>@Model.AreaName</dd></div>
                 <div><dt>@T["venue_osm_label"]</dt><dd>@Model.OsmRef</dd></div>
             </dl>

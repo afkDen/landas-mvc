@@ -8,3 +8,7 @@
 .facts { display: grid; gap: var(--s4); margin: 0; }
 .facts dt { color: var(--ink-2); font-size: var(--fs-sub); font-weight: 400; }
 .facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+/* As tall as the heading beside it, which has a link. */
+.stations-head { min-height: var(--tap); align-items: center; }
+.building-pick { height: 20rem; border-radius: var(--r-ctl); overflow: hidden; }
+.building-pick:empty { display: none; }

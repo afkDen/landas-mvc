@@ -13,10 +13,12 @@ public class FacilityNewsForm
     [RegularExpression("^(working|not_working)$")]
     public string? Status { get; set; }
 
-    [Display(Name = "station_staff_repair_from_label")]
+    [Display(Name = "station_staff_repair_from_label"), DataType(DataType.Date)]
+    [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
     public DateOnly? RepairsFrom { get; set; }
 
-    [Display(Name = "station_staff_repair_until_label")]
+    [Display(Name = "station_staff_repair_until_label"), DataType(DataType.Date)]
+    [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
     public DateOnly? RepairsUntil { get; set; }
     public byte[] RowVersion { get; set; } = [];
 
