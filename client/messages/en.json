@@ -54,7 +54,7 @@
   "settings_haptic": "Vibration",
   "settings_sample": "This is a sample walking alert.",
   "settings_no_buzz": "This device could not vibrate.",
-  "atlas_needs_pin_error": "Couldn’t save your pin. Check your free space and try again.",
+  "atlas_needs_pin_error": "Couldn’t save your report. Check your free space and try again.",
   "atlas_home_manila": "Manila",
   "atlas_home_baguio": "Baguio",
   "atlas_home_cebu": "Cebu City",
@@ -637,7 +637,7 @@
   "guide_volume": "Volume",
   "guide_rate": "Voice speed",
   "guide_lock": "Screen locked for touch",
-  "guide_pin_button": "Pin a problem",
+  "guide_pin_button": "Report a problem",
   "guide_pin_saved": [
     {
       "declarations": [
@@ -648,8 +648,8 @@
         "countPlural"
       ],
       "match": {
-        "countPlural=one": "Pinned. Finish it after you arrive.",
-        "countPlural=other": "{count} pins saved. Finish them after you arrive."
+        "countPlural=one": "Reported. Finish it after you arrive.",
+        "countPlural=other": "{count} reports saved. Finish them after you arrive."
       }
     }
   ],
@@ -732,7 +732,7 @@
   "walk_then_stile": "Then a step over a fence",
   "walk_then_bike_barrier": "Then a barrier that slows bikes",
   "walk_after": "After that",
-  "walk_pin": "Pin",
+  "walk_pin": "Report",
   "walk_pocket": "Lock",
   "walk_voice": "Voice",
   "walk_voice_aria": "Turn on Voice",
@@ -762,7 +762,7 @@
   "walk_arrived_left": "{place} is about {distance} from here.",
   "walk_arrived_next": "Before you go",
   "walk_arrived_problem": "Was anything in the way?",
-  "walk_arrived_problem_sub": "Pin it for the next person",
+  "walk_arrived_problem_sub": "Report it for the next person",
   "walk_arrived_save": "Save {place}",
   "walk_arrived_save_sub": "Find it again under Saved",
   "walk_arrived_saved": "{place} is saved",
@@ -789,8 +789,8 @@
         "countPlural"
       ],
       "match": {
-        "countPlural=one": "You pinned a problem on the way.",
-        "countPlural=other": "You pinned {count} problems on the way."
+        "countPlural=one": "You reported a problem on the way.",
+        "countPlural=other": "You reported {count} problems on the way."
       }
     }
   ],

@@ -54,7 +54,7 @@
   "settings_haptic": "Panginginig",
   "settings_sample": "Ito ay halimbawa ng gabay sa paglakad.",
   "settings_no_buzz": "Hindi makapanginig ang device na ito.",
-  "atlas_needs_pin_error": "Hindi nai-save ang pin mo. Tingnan ang bakanteng espasyo at subukan ulit.",
+  "atlas_needs_pin_error": "Hindi nai-save ang ulat mo. Tingnan ang bakanteng espasyo at subukan ulit.",
   "atlas_home_manila": "Manila",
   "atlas_home_baguio": "Baguio",
   "atlas_home_cebu": "Cebu City",
@@ -637,7 +637,7 @@
   "guide_volume": "Lakas",
   "guide_rate": "Bilis ng boses",
   "guide_lock": "Naka-lock ang screen sa pindot",
-  "guide_pin_button": "Mag-pin ng problema",
+  "guide_pin_button": "Mag-ulat ng problema",
   "guide_pin_saved": [
     {
       "declarations": [
@@ -648,8 +648,8 @@
         "countExact"
       ],
       "match": {
-        "countExact=1": "Na-pin. Tapusin ito pagdating mo.",
-        "countExact=*": "Na-save ang {count} pin. Tapusin pagdating mo."
+        "countExact=1": "Naiulat. Tapusin ito pagdating mo.",
+        "countExact=*": "Na-save ang {count} ulat. Tapusin pagdating mo."
       }
     }
   ],
@@ -732,7 +732,7 @@
   "walk_then_stile": "Pagkatapos, hakbang sa ibabaw ng bakod",
   "walk_then_bike_barrier": "Pagkatapos, harang na pampabagal ng bisikleta",
   "walk_after": "Kasunod nito",
-  "walk_pin": "Pin",
+  "walk_pin": "Mag-ulat",
   "walk_pocket": "I‑lock",
   "walk_voice": "Boses",
   "walk_voice_aria": "I-on ang Boses",
@@ -762,7 +762,7 @@
   "walk_arrived_left": "Mga {distance} pa ang layo ng {place}.",
   "walk_arrived_next": "Bago ka umalis",
   "walk_arrived_problem": "May nakaharang ba sa daan?",
-  "walk_arrived_problem_sub": "I-pin para sa susunod na dadaan",
+  "walk_arrived_problem_sub": "Iulat para sa susunod na dadaan",
   "walk_arrived_save": "I-save ang {place}",
   "walk_arrived_save_sub": "Makikita ulit sa Naka-save",
   "walk_arrived_saved": "Naka-save na ang {place}",
@@ -789,8 +789,8 @@
         "countExact"
       ],
       "match": {
-        "countExact=1": "May na-pin kang problema sa daan.",
-        "countExact=*": "Nag-pin ka ng {count} problema sa daan."
+        "countExact=1": "May iniulat kang problema sa daan.",
+        "countExact=*": "Nag-ulat ka ng {count} problema sa daan."
       }
     }
   ],
