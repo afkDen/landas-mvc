@@ -1,0 +1,9 @@
+@model IReadOnlyList<Landas.Web.Services.Mapathons.ReportedProblem>
+<ul class="ls-card ls-rows">
+    @foreach (var problem in Model)
+    {
+        <row-link href="~/reports" icon="report" tone="warn" title="@problem.KindName"
+                  sub="@(problem.AreaName is null ? problem.CreatedAt.ToPhilippineDate() : $"{problem.AreaName} · {problem.CreatedAt.ToPhilippineDate()}")" />
+    }
+    <row-link href="~/reports" icon="report-open" tone="warn" title="@T["ui_reported_problems_open"]" sub="@T["ui_reported_problems_open_sub"]" />
+</ul>
