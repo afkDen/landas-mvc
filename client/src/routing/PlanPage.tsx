@@ -5,7 +5,7 @@ import { activeProfileName, activeProfile } from '../app/active-profile';
 import { pages } from '../app/nav';
 import { readyAlerts } from '../guidance/ready';
 import { m } from '../i18n';
-import { formatClock, formatDayMonth, formatWalkTime } from '../i18n/format';
+import { formatClock, formatDayMonth, formatDistance, formatWalkTime } from '../i18n/format';
 import { WalkModeNote } from '../modes/WalkModeNote';
 import { placeFromQuery } from '../places/links';
 import { recordRecentTrip } from '../places/saved-places';
@@ -24,6 +24,7 @@ import { StopEditor } from './StopEditor';
 import type { Target } from './Street';
 import { WhyRoute } from './WhyRoute';
 import { nameFor } from './compare';
+import { stillLeftM } from './still-left';
 import { message, pin, trip, type Places } from './trip';
 import type { LngLat, Profile } from './types';
 import { usePlan, type Plan } from './use-plan';
@@ -101,6 +102,7 @@ function Planner({ profile }: { profile: Profile }) {
     if (keepWalk()) void navigate(pages.hatid);
   };
 
+  const left = route && end ? stillLeftM(route, end) : 0;
   const title = m.walk_to({ place: to?.name ?? '' });
   usePageTitle(to && title);
   const body = editing ? (
@@ -125,6 +127,7 @@ function Planner({ profile }: { profile: Profile }) {
       <Conditions plan={plan} profile={profile} />
       <WalkModeNote modes={plan.modes} />
       <Outcome plan={plan} profile={profile} target={target} inspect={inspect} />
+      {left > 0 && end && <p className="ls-sub">{m.planner_path_ends({ place: end.name, distance: formatDistance(left) })}</p>}
       {route && (
         <>
           <button ref={why} type="button" className="ls-link walk-start" onClick={() => show('why')}>
