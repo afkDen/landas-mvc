@@ -1,0 +1,10 @@
+@model WalkingProfileItem
+@{
+    ViewData["Title"] = T["needs_delete_title", new { name = Model.Name }].Value;
+    ViewData["HideNav"] = true;
+}
+<div class="ls-focus">
+    <confirm-delete title="@T["needs_delete_title", new { name = Model.Name }]" body="@T[Model.IsActive ? "needs_default" : "needs_delete_body"]" action="@Url.Action("Delete", new { id = Model.Id })" keep-href="@Url.Action("Details", new { id = Model.Id })">
+        <input type="hidden" asp-for="RowVersion" />
+    </confirm-delete>
+</div>

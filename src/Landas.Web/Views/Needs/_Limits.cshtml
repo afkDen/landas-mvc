@@ -1,0 +1,20 @@
+@* Every limit in words, and behind "Where these come from" the source of each one. *@
+@model IReadOnlyList<LimitLine>
+<ul class="ls-card ls-rows">
+    @foreach (var line in Model)
+    {
+        <row-link icon="@line.Icon" tone="ok" title="@line.Title" sub="@line.Value" />
+    }
+</ul>
+<details class="needs-facts">
+    <summary>@T["walk_needs_why"]</summary>
+    <dl>
+        @foreach (var line in Model)
+        {
+            <div>
+                <dt>@line.Title</dt>
+                <dd>@line.Source</dd>
+            </div>
+        }
+    </dl>
+</details>

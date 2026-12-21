@@ -1,0 +1,13 @@
+@* Asked once per phone, only when the phone holds places or needs from before the account. The script shows it. *@
+<section class="ls-card ls-card-pad vstack gap-3" data-keep-places hidden aria-labelledby="keep-title">
+    <div>
+        <h2 id="keep-title">@T["saved_keep_title"]</h2>
+        <p>@T["saved_keep_body"]</p>
+    </div>
+    <form method="post" asp-controller="Saved" asp-action="Keep" class="d-flex flex-wrap gap-3">
+        <input type="hidden" name="Copy" />
+        <button type="submit" class="btn btn-secondary">@T["saved_keep_yes"]</button>
+        <button type="button" class="btn btn-link" data-keep-no>@T["saved_keep_no"]</button>
+    </form>
+</section>
+<script src="~/js/keep-places.js" asp-append-version="true"></script>
