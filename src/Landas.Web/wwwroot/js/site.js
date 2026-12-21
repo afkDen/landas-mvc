@@ -14,6 +14,10 @@
   var wrong = document.querySelector('form [aria-invalid="true"]');
   if (wrong) wrong.focus();
 
+  // On a phone the tabs of the console and admin pages scroll sideways. Bring the open one into view.
+  var tab = document.querySelector('.area-tabs [aria-current]');
+  if (tab) tab.scrollIntoView({ inline: 'center', block: 'nearest' });
+
   // Settings: show a choice at once. "Save" keeps it.
   var look = document.querySelector('form[data-look]');
   if (look) {

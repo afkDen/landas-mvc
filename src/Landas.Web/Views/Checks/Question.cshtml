@@ -13,7 +13,7 @@
         </div>
         <form method="post" asp-action="Question" asp-route-id="@Model.Street.TaskId" asp-route-step="@Model.Step" class="form-page">
             <fieldset class="check-choices" aria-describedby="Answer-message">
-                <legend id="question-title"><icon name="@CheckText.Icon(Model.Question)" kind="tint" />@T[CheckText.Ask(Model.Question)]</legend>
+                <legend><icon name="@CheckText.Icon(Model.Question)" kind="tint" /><h1 id="question-title">@T[CheckText.Ask(Model.Question)]</h1></legend>
                 @foreach (var answer in CheckQuestions.AnswersFor(Model.Question))
                 {
                     <label class="check-choice">

@@ -24,6 +24,13 @@ public class SettleController(IStreetCheckService checks, ICurrentUser currentUs
     public async Task<IActionResult> Decide(Guid taskId, CancellationToken cancellationToken)
     {
         var street = await checks.GetDisputedAsync(currentUser.RequireId(), taskId, cancellationToken);
+        if (street.Error == ServiceError.Conflict)
+        {
+            // Another moderator was faster.
+            TempData["Info"] = street.MessageKey;
+            return RedirectToAction(nameof(Index));
+        }
+
         return street.Succeeded ? View(street.Value) : this.ToErrorPage(street);
     }
 
