@@ -113,7 +113,7 @@
   "needs_default": "Standard will become your active profile.",
   "needs_based": "Based on {profile}",
   "needs_source_none": "No limit set here",
-  "needs_source_landas": "LANDAS proposal",
+  "needs_source_landas": "LANDAS default",
   "needs_source_mutcd": "US traffic signal walking speeds (MUTCD)",
   "needs_based_on": "Starts from",
   "needs_ready_made": "Ready-made: {value}. Source: {source}.",
