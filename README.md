@@ -4,7 +4,25 @@ LANDAS is a walking navigation web app for the Philippines. It plans walks aroun
 
 Walkers can report problems on the street, and others who pass by confirm them. City officers see the confirmed problems in their area and plan repairs.
 
-[SPEC.md](SPEC.md) lists every feature. A ticked box means someone has tried it in a browser.
+LANDAS is finished for the course. [SPEC.md](SPEC.md) lists every feature, and a ticked box means someone has tried it in a browser.
+
+## What it looks like
+
+On a phone, from the left: the map home, a planned walk to Quiapo Church with its choices, and the form for reporting a problem.
+
+| Map home | Planned walk | Report a problem |
+|---|---|---|
+| ![The map home on a phone, centred on the walker in Manila, with a search box and the nearest stations below](docs/pictures/phone-map.jpg) | ![A planned walk from Ermita to Quiapo Church on a phone, with the easiest route in blue and the balanced route listed below](docs/pictures/phone-route.jpg) | ![The report form on a phone with Flooding chosen and a pin on the map near General Malvar Street](docs/pictures/phone-report.jpg) |
+
+The same map turns dark at night and marks the streets that have lights.
+
+![The map home on a phone at night, with a dark map and dots on the lit streets](docs/pictures/phone-night.jpg)
+
+On a computer the route planner sits beside the map. City officers get a console for their area.
+
+| Route planner | City officer console |
+|---|---|
+| ![The route planner on a desktop, with three ways to Quiapo Church listed beside a map of Manila](docs/pictures/desktop-plan.jpg) | ![The city officer console for Demo City, with counts of barriers and repairs and a list of areas with reports](docs/pictures/desktop-console.jpg) |
 
 ## What you need
 
