@@ -17,7 +17,7 @@ public class StreetCheckService(
             .Where(t => t.Id == taskId)
             .Select(t => new
             {
-                t.Id, t.MapathonId, MapathonName = t.Mapathon!.Name, t.StreetKey, t.StreetName, t.Mapathon.Boundary, t.Mapathon.EndsAt,
+                t.Id, t.MapathonId, MapathonName = t.Mapathon!.Name, t.StreetKey, t.StreetName, t.Line, t.Mapathon.Boundary, t.Mapathon.EndsAt,
                 Checks = t.Checks.Where(c => c.Kind == StreetCheckKind.Check).Select(c => c.UserId).ToList()
             })
             .SingleOrDefaultAsync(cancellationToken);
@@ -31,7 +31,7 @@ public class StreetCheckService(
             IsOpen: street.EndsAt is null || street.EndsAt > time.GetUtcNow(),
             IsFull: street.Checks.Count >= AnswerAgreement.PeoplePerStreet,
             CheckedByMe: userId is not null && street.Checks.Contains(userId),
-            street.Boundary);
+            street.Boundary, street.Line);
     }
 
     public async Task<ServiceResult> SubmitAsync(

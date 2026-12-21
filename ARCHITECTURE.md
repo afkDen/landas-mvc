@@ -99,10 +99,10 @@ The demo area, its reports and the demo accounts are made in Development only. T
 - Services are in `Services/Mapathons` and registered by `AddLandasMapathons`. `MapathonService` makes, changes, closes and deletes; `StreetCheckService` takes the two checks of a street and lets a moderator settle answers that differ; `MapathonResultsService` gives the results page and the CSV.
 - `AnswerAgreement` holds the rules: two people per street, the same answers mean agreed, different answers mean a moderator decides. "I'm not sure" is never counted.
 - A new mapathon is made in three steps. Each step posts its own form and carries the earlier answers in hidden fields. Only the last step saves, and the server checks everything again.
-- The streets come as a list of key, name and line. The server checks each one and saves the key and the name. The line is not stored.
+- The streets come as a list of key, name and line. The server checks each one and saves all three. `StreetTask.Line` is a `geography` line (SRID 4326); the mapathon page and the street check page hand it to the `view` map part.
 - A check in progress waits in TempData, one street at a time, so going back keeps the answers.
 - `/about/coverage` reads `coverage.json` from the address in `Coverage:DataRoot`. The answer is cached for six hours, one minute when loading failed.
-- The Help out page reads the newest problems through `IReportedProblems`, which only gives the kind, the place and the date.
+- The Help out page shows the newest live problems from `IReportService`. It names the kind and the place, never the day.
 
 ## Interfaces
 

@@ -49,7 +49,7 @@ public class MapathonPageTests : MapathonTest
         Assert.That(third.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         Assert.That(third.Headers.Location!.ToString(), Is.EqualTo($"/mapathons/{made.Id}"));
         Assert.That(await Db.StreetTasks.CountAsync(t => t.MapathonId == made.Id), Is.EqualTo(3));
-        Assert.That(await browser.GetStringAsync($"/mapathons/{made.Id}"), Does.Contain("Three step walk").And.Contain("data-landas-screen=\"view\""));
+        Assert.That(await browser.GetStringAsync($"/mapathons/{made.Id}"), Does.Contain("Three step walk").And.Contain("data-landas-screen=\"view\"").And.Contain("LineString"));
     }
 
     [Test]

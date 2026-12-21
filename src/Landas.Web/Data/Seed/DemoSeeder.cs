@@ -22,18 +22,18 @@ public class DemoSeeder(
     /// <summary>Real area codes never start with 99.</summary>
     public const string AreaCode = "9900000001";
 
-    /// <summary>Real streets around the demo reports, so the street check opens on the map.</summary>
-    private static readonly (string Key, string Name)[] Streets =
+    /// <summary>Real streets around the demo reports, with the line each one runs along, so the street check opens on the map.</summary>
+    private static readonly (string Key, string Name, double[][] Line)[] Streets =
     [
-        ("w914968159:5-6", "A. Mabini Street"),
-        ("w904270302:0-2", "General Malvar Street"),
-        ("w923243107:0-1", "M. Adriatico Street"),
-        ("w154835590:0-3", "Jorge Bocobo Street"),
-        ("w914968158:8-9", "M. H. del Pilar Street"),
-        ("w128403262:0-1", "Sinagoga Street"),
-        ("w38744087:0-3", "Alonzo Street"),
-        ("w920644270:4-6", "Nakpil Street"),
-        ("w1288477959:0-2", "Remedios Street")
+        ("w914968159:5-6", "A. Mabini Street", [[120.983904, 14.572015], [120.983635, 14.572658]]),
+        ("w904270302:0-2", "General Malvar Street", [[120.983904, 14.572015], [120.984569, 14.572354], [120.984837, 14.57249]]),
+        ("w923243107:0-1", "M. Adriatico Street", [[120.984837, 14.57249], [120.985132, 14.571956]]),
+        ("w154835590:0-3", "Jorge Bocobo Street", [[120.986648, 14.570644], [120.986002, 14.571813], [120.985733, 14.572295], [120.985575, 14.572585]]),
+        ("w914968158:8-9", "M. H. del Pilar Street", [[120.983383, 14.571009], [120.983755, 14.570184]]),
+        ("w128403262:0-1", "Sinagoga Street", [[120.984167, 14.571364], [120.983371, 14.571036]]),
+        ("w38744087:0-3", "Alonzo Street", [[120.985733, 14.572295], [120.985132, 14.571956], [120.984632, 14.571702], [120.984115, 14.571497]]),
+        ("w920644270:4-6", "Nakpil Street", [[120.986288, 14.571961], [120.986002, 14.571813], [120.985388, 14.571491]]),
+        ("w1288477959:0-2", "Remedios Street", [[120.985905, 14.570702], [120.985211, 14.570396], [120.984562, 14.570118]])
     ];
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
@@ -217,7 +217,7 @@ public class DemoSeeder(
             EndsAt = now.AddDays(30),
             CreatedAt = now.AddDays(-2),
             IsDemo = true,
-            Tasks = [.. Streets.Select(street => new StreetTask { StreetKey = street.Key, StreetName = street.Name })]
+            Tasks = [.. Streets.Select(street => new StreetTask { StreetKey = street.Key, StreetName = street.Name, Line = GeoShapes.Line(street.Line) })]
         });
         await db.SaveChangesAsync(cancellationToken);
     }

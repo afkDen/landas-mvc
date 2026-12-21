@@ -416,6 +416,43 @@ public class MapathonServiceTests : MapathonTest
     }
 
     [Test]
+    public async Task The_line_of_each_street_is_kept_and_comes_back_on_the_mapathon_and_the_street_check()
+    {
+        // Arrange
+        var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
+        var id = await AddMapathonAsync(organizer, streets: 4, name: "Lines kept walk");
+        var sent = MalateStreets.All.Take(4).ToDictionary(s => s.Key, s => s.Line);
+
+        // Act
+        var mapathon = (await Mapathons.GetAsync(id, null))!;
+        var street = mapathon.Streets.Single(s => s.Key == MalateStreets.All[3].Key);
+        var onCheckPage = (await Checks.GetStreetAsync(street.Id, null))!;
+
+        // Assert
+        Assert.That(mapathon.Streets, Has.All.Matches<StreetRow>(s => s.Line != null && s.Line.SRID == 4326));
+        foreach (var row in mapathon.Streets)
+        {
+            Assert.That(row.Line!.Coordinates.Select(c => new[] { c.X, c.Y }), Is.EqualTo(sent[row.Key]).Within(1e-9), row.Key);
+        }
+
+        Assert.That(onCheckPage.Line!.Coordinates, Has.Length.EqualTo(MalateStreets.All[3].Line.Length));
+    }
+
+    [Test]
+    public async Task A_point_that_repeats_the_one_before_is_left_out_of_the_kept_line()
+    {
+        var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
+        var first = MalateStreets.All[0];
+        var json = System.Text.Json.JsonSerializer.Serialize(new[] { new { key = first.Key, name = first.Name, line = new[] { first.Line[0], first.Line[0], first.Line[1] } } });
+
+        var result = await Mapathons.CreateAsync(organizer.Id, new NewMapathon(
+            "Repeated point walk", null, DateOnly.FromDateTime(App.Clock.GetUtcNow().AddHours(8).DateTime).AddDays(5), MalatePlace(), json));
+
+        var street = (await Mapathons.GetAsync(result.Value, null))!.Streets.Single();
+        Assert.That(street.Line!.NumPoints, Is.EqualTo(2));
+    }
+
+    [Test]
     public async Task An_ended_mapathon_cannot_be_edited()
     {
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);

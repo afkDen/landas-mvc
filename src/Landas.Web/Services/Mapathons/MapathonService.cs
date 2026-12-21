@@ -74,7 +74,7 @@ public class MapathonService(
                 .ToListAsync(cancellationToken)).ToHashSet();
         var streets = mapathon.Tasks
             .OrderBy(t => t.StreetName is null).ThenBy(t => t.StreetName, StringComparer.CurrentCultureIgnoreCase).ThenBy(t => t.StreetKey)
-            .Select(t => new StreetRow(t.Id, t.StreetKey, t.StreetName, t.Status, mine.Contains(t.Id)))
+            .Select(t => new StreetRow(t.Id, t.StreetKey, t.StreetName, t.Status, mine.Contains(t.Id), t.Line))
             .ToList();
         var isEnded = IsEnded(mapathon.EndsAt, time.GetUtcNow());
         return new MapathonDetails(
@@ -144,7 +144,7 @@ public class MapathonService(
             StartsAt = now,
             EndsAt = ends,
             CreatedAt = now,
-            Tasks = [.. streets.Value.Select(s => new StreetTask { StreetKey = s.Key, StreetName = s.Name })]
+            Tasks = [.. streets.Value.Select(s => new StreetTask { StreetKey = s.Key, StreetName = s.Name, Line = s.Line })]
         };
         db.Mapathons.Add(mapathon);
         activity.Add(userId, StaffRole.Organizer, "mapathon.create", $"mapathon:{mapathon.Id}", new { streets = mapathon.Tasks.Count });

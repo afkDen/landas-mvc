@@ -31,7 +31,7 @@ public sealed record MapathonFilter(string? Search = null, string Show = "open",
 public sealed record MapathonSummary(Guid Id, string Name, string AreaName, DateTimeOffset? EndsAt, bool IsEnded, int Total, int Done);
 
 /// <summary>One street of a mapathon, as the page lists it.</summary>
-public sealed record StreetRow(Guid Id, string Key, string? Name, StreetTaskStatus Status, bool CheckedByMe);
+public sealed record StreetRow(Guid Id, string Key, string? Name, StreetTaskStatus Status, bool CheckedByMe, LineString? Line);
 
 /// <summary>Everything the page of one mapathon shows.</summary>
 public sealed record MapathonDetails(

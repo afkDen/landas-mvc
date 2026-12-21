@@ -12,7 +12,8 @@ public sealed record StreetToCheck(
     bool IsOpen,
     bool IsFull,
     bool CheckedByMe,
-    MultiPolygon Boundary);
+    MultiPolygon Boundary,
+    LineString? Line);
 
 /// <summary>A question the first two people answered differently.</summary>
 public sealed record Conflict(string Question, string First, string Second);

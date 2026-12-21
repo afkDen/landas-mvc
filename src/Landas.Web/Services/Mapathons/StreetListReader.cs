@@ -6,13 +6,13 @@ using NetTopologySuite.Geometries;
 namespace Landas.Web.Services.Mapathons;
 
 /// <summary>One street to check, as the organizer's phone found it on the map.</summary>
-public sealed record PlannedStreet(string Key, string? Name);
+public sealed record PlannedStreet(string Key, string? Name, LineString Line);
 
 /// <summary>
 /// Reads the street list a phone sends when a mapathon is made: a JSON list of
 /// <c>{ "key": "w914968159:5-6", "name": "A. Mabini Street", "line": [[120.98, 14.57], [120.99, 14.58]] }</c>.
 /// Nothing in it is trusted: keys, names and shapes are checked, and every street must lie inside the area.
-/// The line shapes are used only for these checks. The map draws the street again from its key.
+/// The line of each street is checked, kept, and drawn on the map for volunteers.
 /// </summary>
 public static class StreetListReader
 {
@@ -73,7 +73,7 @@ public static class StreetListReader
             }
 
             var name = PlainText.Clean(street.Name);
-            planned.Add(new PlannedStreet(street.Key!, name is { Length: > MaxNameLength } ? name[..MaxNameLength] : name));
+            planned.Add(new PlannedStreet(street.Key!, name is { Length: > MaxNameLength } ? name[..MaxNameLength] : name, GeoShapes.Line(street.Line!)));
         }
 
         return planned.Select(p => p.Key).Distinct().Count() != planned.Count
