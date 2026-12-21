@@ -6,7 +6,10 @@
         ? System.Text.Json.JsonSerializer.Serialize(new { items = new[] { new { id = Model.Id, lat, lng, tone = "ok" } } })
         : null;
 }
-@section Head { <link rel="stylesheet" href="~/css/stations.css" asp-append-version="true" /> }
+@section Head {
+    <partial name="_MapHead" />
+    <link rel="stylesheet" href="~/css/stations.css" asp-append-version="true" />
+}
 <div class="ls-page-inner">
     <header class="ls-page-head">
         <div>
@@ -42,4 +45,3 @@
         </div>
     </div>
 </div>
-@section Scripts { <script type="module" src="~/app/screens.js"></script> }

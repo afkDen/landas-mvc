@@ -3,12 +3,11 @@
 .list-search .form-control { flex: 1 1 12rem; width: auto; min-width: 0; }
 .days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--s4); }
 .station-now { display: grid; gap: var(--s1); }
-.building-map { height: 16rem; border-radius: var(--r-card); overflow: hidden; }
-.building-map:empty { display: none; }
 .facts { display: grid; gap: var(--s4); margin: 0; }
 .facts dt { color: var(--ink-2); font-size: var(--fs-sub); font-weight: 400; }
 .facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 /* As tall as the heading beside it, which has a link. */
 .stations-head { min-height: var(--tap); align-items: center; }
-.building-pick { height: 20rem; border-radius: var(--r-ctl); overflow: hidden; }
-.building-pick:empty { display: none; }
+/* The map brings its own way to type the numbers. The messages below stay. */
+[data-landas-screen='pick']:not(:empty) ~ .days { gap: 0; }
+[data-landas-screen='pick']:not(:empty) ~ .days :is(label, input) { display: none; }
