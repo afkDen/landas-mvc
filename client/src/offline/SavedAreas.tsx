@@ -3,15 +3,16 @@
  * real data before anything big is fetched.
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useOnline } from '../app/online';
+import { isOnline, useOnline } from '../app/online';
 import { m } from '../i18n';
 import { formatLongDate } from '../i18n/format';
-import { resolveDataSource } from '../map/data-source';
+import { resolveDataSource, type DataSource } from '../map/data-source';
+import { useDataSource } from '../map/local-areas';
 import { Icon } from '../ui/Icon';
 import { Notice, Section } from '../ui/Page';
 import { ErrorState, LoadingRows } from '../ui/States';
 import { AreaTooBigError, type BBox } from './archive-plan';
-import { AREAS_CHANNEL, listAreas, removeArea, type SavedArea } from './areas';
+import { AREAS_CHANNEL, cameFrom, listAreas, removeArea, type SavedArea } from './areas';
 import { startOffline } from './register';
 import { NoSpaceError, planArea, saveArea, type AreaChoice, type AreaPlan } from './save-area';
 import { progressText, sizeText, underOneMb } from './size';
@@ -31,13 +32,13 @@ const sizeWords = (bytes: number) => (underOneMb(bytes) ? m.offline_size_small()
 function problemOf(error: unknown): Problem {
   if (error instanceof AreaTooBigError) return 'big';
   if (error instanceof NoSpaceError) return 'space';
-  return navigator.onLine ? 'failed' : 'signal';
+  return isOnline() ? 'failed' : 'signal';
 }
 
 export default function SavedAreas() {
   const online = useOnline();
   const [areas, setAreas] = useState<SavedArea[] | null>(null);
-  const [newest, setNewest] = useState<number | null>(null);
+  const source = useDataSource();
   const [stage, setStage] = useState<Stage>({ at: 'choose' });
   const running = useRef<AbortController | null>(null);
   const status = useRef<HTMLDivElement>(null);
@@ -45,7 +46,6 @@ export default function SavedAreas() {
   useEffect(() => {
     const read = () => void listAreas().then(setAreas, () => setAreas([]));
     read();
-    void resolveDataSource().then((source) => setNewest(source.dataVersion));
     const channel = new BroadcastChannel(AREAS_CHANNEL);
     channel.onmessage = read;
     return () => {
@@ -101,7 +101,7 @@ export default function SavedAreas() {
   return (
     <div className="ls-col">
       <Section title={m.offline_title()} id="areas-saved">
-        <Stored areas={areas} newest={newest} busy={saving} update={check} />
+        <Stored areas={areas} source={source} busy={saving} update={check} />
       </Section>
       <Section title={m.offline_new_title()} id="areas-new">
         {stage.at === 'choose' ? (
@@ -180,7 +180,7 @@ function Step({ stage, save, other, check, cancel }: {
 }
 
 /** The areas on this phone, with their size and age. */
-function Stored({ areas, newest, busy, update }: { areas: SavedArea[] | null; newest: number | null; busy: boolean; update: (choice: AreaChoice) => void }) {
+function Stored({ areas, source, busy, update }: { areas: SavedArea[] | null; source: DataSource | null; busy: boolean; update: (choice: AreaChoice) => void }) {
   const [asking, setAsking] = useState<SavedArea | null>(null);
   if (!areas) return <LoadingRows count={1} />;
   if (!areas.length) return <p className="ls-sub">{m.offline_empty_body()}</p>;
@@ -188,7 +188,7 @@ function Stored({ areas, newest, busy, update }: { areas: SavedArea[] | null; ne
     <>
       <ul className="ls-card ls-rows">
         {areas.map((area) => {
-          const old = newest !== null && newest > area.dataVersion;
+          const old = !!source?.dataVersion && (source.dataVersion > area.dataVersion || !cameFrom(area, source.root));
           return (
             <li key={area.id} className="area-row">
               <div className="ls-row">

@@ -24,32 +24,41 @@ public class AdminServiceTests : StaffDatabaseTest
     [TestCase("Mani", null)]
     [TestCase("9999999999", null)]
     [TestCase("", null)]
-    public async Task AnAreaField_AcceptsANameOrANumberFromTheList(string typed, string? code) =>
+    public async Task An_area_field_accepts_a_name_or_a_number_from_the_list(string typed, string? code)
+    {
+        // Act and assert
         Assert.That(await Get<IAreaService>().FindCodeAsync(typed), Is.EqualTo(code));
+    }
 
     [Test]
-    public async Task GivingARole_FindsTheAccountAndTheArea()
+    public async Task Giving_a_role_finds_the_account_and_the_area()
     {
+        // Arrange
         var admin = await AddAdminAsync();
         var person = await AddUserAsync();
 
+        // Act
         var result = await Get<IStaffService>().GiveAsync(admin.Id, person.UserName!.ToUpperInvariant(), StaffRole.Officer, "Manila");
 
+        // Assert
         Assert.That(result.Succeeded, Is.True);
         var row = (await Get<IStaffService>().ListAsync(person.UserName, null, 1, 20)).Items.Single();
         Assert.That((row.Role, row.AreaName), Is.EqualTo((StaffRole.Officer, "Manila")));
     }
 
     [Test]
-    public async Task GivingARole_SaysWhichFieldIsWrong()
+    public async Task Giving_a_role_says_which_field_is_wrong()
     {
+        // Arrange
         var admin = await AddAdminAsync();
         var person = await AddUserAsync();
         var staff = Get<IStaffService>();
 
+        // Act
         var noAccount = await staff.GiveAsync(admin.Id, "nobody_here", StaffRole.Officer, "Manila");
         var noArea = await staff.GiveAsync(admin.Id, person.UserName!, StaffRole.Officer, "Nowhere");
 
+        // Assert
         Assert.That(noAccount.FieldErrors.Keys.Single(), Is.EqualTo(nameof(GiveRoleForm.UserName)));
         Assert.That(noArea.FieldErrors.Keys.Single(), Is.EqualTo(nameof(GiveRoleForm.Area)));
     }
@@ -57,27 +66,32 @@ public class AdminServiceTests : StaffDatabaseTest
     [TestCase(StaffRole.Officer, false)]
     [TestCase(StaffRole.Moderator, false)]
     [TestCase(StaffRole.Organizer, true)]
-    public async Task ABarangay_IsTooSmallForRolesThatWorkWithReports(StaffRole role, bool allowed)
+    public async Task A_barangay_is_too_small_for_roles_that_work_with_reports(StaffRole role, bool allowed)
     {
+        // Arrange
         var admin = await AddAdminAsync();
         var person = await AddUserAsync();
         var code = Random.Shared.NextInt64(2_000_000_000, 9_000_000_000).ToString();
         await Get<IAreaService>().CreateAsync(admin.Id, Area(code));
 
+        // Act
         var result = await Get<IStaffService>().GiveAsync(admin.Id, person.UserName!, role, code);
 
+        // Assert
         Assert.That(result.Succeeded, Is.EqualTo(allowed));
         Assert.That(result.FieldErrors.Keys, Is.EqualTo(allowed ? [] : new[] { nameof(GiveRoleForm.Area) }));
     }
 
     [Test]
-    public async Task SomeoneWhoIsNotAnAdmin_CannotChangeAnything()
+    public async Task Someone_who_is_not_an_admin_cannot_change_anything()
     {
+        // Arrange
         var officer = await AddOfficerAsync();
         var person = await AddUserAsync();
         var kind = (await Get<IProblemKindService>().GetFormAsync("flooding"))!;
         var area = (await Get<IAreaService>().GetFormAsync(Makati))!;
 
+        // Act
         ServiceResult[] results =
         [
             await Get<IStaffService>().GiveAsync(officer.Id, person.UserName!, StaffRole.Admin, null),
@@ -89,11 +103,12 @@ public class AdminServiceTests : StaffDatabaseTest
             await Get<IProblemKindService>().RemoveAsync(officer.Id, "flooding", kind.RowVersion)
         ];
 
+        // Assert
         Assert.That(results.Select(r => r.Error), Has.All.EqualTo(ServiceError.Forbidden));
     }
 
     [Test]
-    public async Task AnArea_CanBeAddedEditedAndDeleted_ButNotFromAnOldPage()
+    public async Task An_area_can_be_added_edited_and_deleted_but_not_from_an_old_page()
     {
         // Arrange
         const string code = "1380600902";
@@ -118,36 +133,42 @@ public class AdminServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task AnArea_NeedsAFreeNumber_AndAParentThatIsNotInsideIt()
+    public async Task An_area_needs_a_free_number_and_a_parent_that_is_not_inside_it()
     {
+        // Arrange
         var admin = await AddAdminAsync();
         var city = await AddAreaAsync();
         var barangay = await AddAreaAsync(city);
         var form = (await Get<IAreaService>().GetFormAsync(city))!;
         form.Parent = barangay;
 
+        // Act
         var taken = await Get<IAreaService>().CreateAsync(admin.Id, Area(Manila));
         var circle = await Get<IAreaService>().EditAsync(admin.Id, city, form);
 
+        // Assert
         Assert.That(taken.FieldErrors.Keys.Single(), Is.EqualTo(nameof(AreaForm.Code)));
         Assert.That(circle.FieldErrors.Keys.Single(), Is.EqualTo(nameof(AreaForm.Parent)));
     }
 
     [Test]
-    public async Task AnAreaInUse_CannotBeDeleted()
+    public async Task An_area_in_use_cannot_be_deleted()
     {
+        // Arrange
         var admin = await AddAdminAsync();
         var city = await AddAreaAsync();
         await AddOfficerAsync(city);
         var form = (await Get<IAreaService>().GetFormAsync(city))!;
 
+        // Act
         var result = await Get<IAreaService>().DeleteAsync(admin.Id, city, form.RowVersion);
 
+        // Assert
         Assert.That(result.MessageKey, Is.EqualTo("admin_area_error_used"));
     }
 
     [Test]
-    public async Task AKindNoReportUses_IsDeleted_AndAKindInUse_IsSwitchedOff()
+    public async Task A_kind_no_report_uses_is_deleted_and_a_kind_in_use_is_switched_off()
     {
         // Arrange
         var admin = await AddAdminAsync();
@@ -168,20 +189,23 @@ public class AdminServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task AKindInUse_KeepsHowLongItLasts()
+    public async Task A_kind_in_use_keeps_how_long_it_lasts()
     {
+        // Arrange
         var admin = await AddAdminAsync();
         await AddReportAsync();
         var form = (await Get<IProblemKindService>().GetFormAsync("broken_surface"))!;
         (form.Tier, form.LifespanHours) = (ProblemTier.Temporary, 5);
 
+        // Act
         var result = await Get<IProblemKindService>().EditAsync(admin.Id, "broken_surface", form);
 
+        // Assert
         Assert.That(result.FieldErrors.Keys.Single(), Is.EqualTo(nameof(ProblemKindForm.Tier)));
     }
 
     [Test]
-    public async Task TheLog_NamesPeopleAndAreas_NewestFirst_AndPages()
+    public async Task The_log_names_people_and_areas_newest_first_and_pages()
     {
         // Arrange
         var admin = await AddAdminAsync();
@@ -202,16 +226,19 @@ public class AdminServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task TheLog_KeepsALine_WhenTheAccountIsGone()
+    public async Task The_log_keeps_a_line_when_the_account_is_gone()
     {
+        // Arrange
         Db.ActivityLogs.Add(new ActivityLog
         {
             ActorId = Guid.NewGuid(), Role = StaffRole.Officer, Action = "repair.gone", At = App.Clock.GetUtcNow()
         });
         await Db.SaveChangesAsync();
 
+        // Act
         var row = (await Get<IActivityHistory>().ListAsync("repair", null, 1, 50)).Items.Single(r => r.Action == "repair.gone");
 
+        // Assert
         Assert.That(AdminWords.ActorKey(row), Is.EqualTo("admin_log_account_gone"));
     }
 }

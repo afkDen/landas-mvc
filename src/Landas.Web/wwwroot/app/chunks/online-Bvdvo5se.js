@@ -1,1 +1,0 @@
-import{gt as e,mt as t}from"../screens.js";var n=e(t(),1);function r(e){return window.addEventListener(`online`,e),window.addEventListener(`offline`,e),()=>{window.removeEventListener(`online`,e),window.removeEventListener(`offline`,e)}}function i(){return(0,n.useSyncExternalStore)(r,()=>navigator.onLine,()=>!0)}export{i as t};

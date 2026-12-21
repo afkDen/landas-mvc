@@ -57,3 +57,7 @@ data/raw/
 data/build/
 _site/
 __pycache__/
+
+# A smaller copy of the map data, for use without internet (scripts/cut-map-data.mjs)
+/map-data/
+/map-data.new/

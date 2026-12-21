@@ -36,11 +36,14 @@ public class CoveragePageTests
     [Test]
     public async Task The_page_lists_the_areas_and_when_the_data_is_from()
     {
+        // Arrange
         using var app = AppWith(Published);
         using var browser = BrowserOf(app);
 
+        // Act
         var html = WebUtility.HtmlDecode(await browser.GetStringAsync("/about/coverage"));
 
+        // Assert
         Assert.That(html, Does.Contain("Makati").And.Contain("Quezon City").And.Contain("91%"));
         Assert.That(html, Does.Contain("3 found").And.Contain("2026-12-12"));
     }
@@ -48,12 +51,15 @@ public class CoveragePageTests
     [Test]
     public async Task A_search_ignores_accents_and_a_search_with_no_match_says_so()
     {
+        // Arrange
         using var app = AppWith(Published);
         using var browser = BrowserOf(app);
 
+        // Act
         var found = WebUtility.HtmlDecode(await browser.GetStringAsync("/about/coverage?q=paranaque"));
         var none = await browser.GetStringAsync("/about/coverage?q=atlantis");
 
+        // Assert
         Assert.That(found, Does.Contain("Parañaque").And.Not.Contain("Makati"));
         Assert.That(none, Does.Contain("No matching area").And.Not.Contain("Makati"));
     }
@@ -61,11 +67,14 @@ public class CoveragePageTests
     [Test]
     public async Task When_the_list_cannot_be_loaded_the_page_says_so_in_plain_words()
     {
+        // Arrange
         using var app = AppWith(null);
         using var browser = BrowserOf(app);
 
+        // Act
         using var response = await browser.GetAsync("/about/coverage");
 
+        // Assert
         var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(html, Does.Contain("Can't load street coverage").And.Contain("Try again"));

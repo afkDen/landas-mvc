@@ -34,10 +34,13 @@ public class AccountServiceTests : DatabaseTest
     [Test]
     public async Task Register_refuses_a_name_that_is_taken_in_any_case()
     {
+        // Arrange
         await AddUserAsync("ana_cruz");
 
+        // Act
         var result = await Accounts.RegisterAsync("Ana_Cruz", Password, "en");
 
+        // Assert
         Assert.That(result.FieldErrors["UserName"], Is.EqualTo("account_error_username_taken"));
     }
 
@@ -48,8 +51,10 @@ public class AccountServiceTests : DatabaseTest
     [TestCase("same_letters", "aaaaaaaaaaaaaaa", "Password")]
     public async Task Register_refuses_bad_input_and_saves_nothing(string userName, string password, string field)
     {
+        // Act
         var result = await Accounts.RegisterAsync(userName, password, "en");
 
+        // Assert
         Assert.That(result.FieldErrors, Contains.Key(field));
         Assert.That(await Reload().Users.AnyAsync(u => u.UserName == userName), Is.False);
     }
@@ -108,24 +113,30 @@ public class AccountServiceTests : DatabaseTest
     [Test]
     public async Task Wrong_passwords_while_signed_in_do_not_stop_a_later_sign_in()
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         for (var i = 0; i < 8; i++)
         {
             await Accounts.CheckPasswordAsync(user.Id, "wrong password");
         }
 
+        // Assert
         Assert.That((await Accounts.SignInAsync(user.UserName!, Password, false)).Succeeded, Is.True);
     }
 
     [Test]
     public async Task A_wrong_password_and_an_unknown_name_get_the_same_answer()
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         var wrongPassword = await Accounts.SignInAsync(user.UserName!, "wrong password", false);
         var unknownName = await Accounts.SignInAsync("nobody_here", Password, false);
 
+        // Assert
         Assert.That(wrongPassword.MessageKey, Is.EqualTo("account_error_signin"));
         Assert.That(unknownName.MessageKey, Is.EqualTo(wrongPassword.MessageKey));
     }
@@ -189,10 +200,13 @@ public class AccountServiceTests : DatabaseTest
     [Test]
     public async Task Changing_the_password_needs_the_current_one()
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         var result = await Accounts.ChangePasswordAsync(user.Id, "wrong password", "a brand new password");
 
+        // Assert
         Assert.That(result.FieldErrors, Contains.Key("CurrentPassword"));
         Assert.That((await Accounts.SignInAsync(user.UserName!, Password, false)).Succeeded, Is.True);
     }

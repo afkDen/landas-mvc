@@ -4,7 +4,24 @@ LANDAS is a walking navigation web app for the Philippines. It plans walks aroun
 
 Walkers can report problems on the street, and others who pass by confirm them. City officers see the confirmed problems in their area and plan repairs.
 
-[SPEC.md](SPEC.md) lists every feature. A ticked box means someone has tried it in a browser.
+LANDAS is finished for the course. [SPEC.md](SPEC.md) lists every feature, and a ticked box means someone has tried it in a browser.
+
+## What it looks like
+
+On a phone, from the left: the map home, a planned walk to Quiapo Church, the form for reporting a problem, and the map at night, which marks the streets that have lights.
+
+<p>
+  <img src="docs/pictures/phone-map.jpg" width="200" alt="The map home on a phone, centred on the walker in Manila, with a search box and the nearest stations below">
+  <img src="docs/pictures/phone-route.jpg" width="200" alt="A planned walk from Ermita to Quiapo Church on a phone, with the easiest route in blue and the balanced route listed below">
+  <img src="docs/pictures/phone-report.jpg" width="200" alt="The report form on a phone with Flooding chosen and a pin on the map near General Malvar Street">
+  <img src="docs/pictures/phone-night.jpg" width="200" alt="The map home on a phone at night, with a dark map and dots on the lit streets">
+</p>
+
+On a computer the route planner sits beside the map. City officers get a console for their area.
+
+| Route planner | City officer console |
+|---|---|
+| ![The route planner on a desktop, with three ways to Quiapo Church listed beside a map of Manila](docs/pictures/desktop-plan.jpg) | ![The city officer console for Demo City, with counts of barriers and repairs and a list of areas with reports](docs/pictures/desktop-console.jpg) |
 
 ## What you need
 
@@ -40,6 +57,12 @@ The app answers only on `localhost`. To host it somewhere else, change these set
 | `AllowedHosts` | The host name of the site |
 | `Passkeys__Domain` | The same name. Passkeys made for another name stop working |
 | `ForwardedHeaders__KnownProxies__0` | The address of the proxy in front of the app, if there is one. Without it all visitors count as one address |
+
+## Without internet
+
+The full ZIP of a release has a folder `map-data` with the map, search and walking routes of Metro Manila and Cebu City. LANDAS finds that folder when it starts and then takes the map from it, so nothing has to be downloaded. The rest of the country shows only from far away, and the app says so when you look at a place it does not have. The weather still needs internet.
+
+To make the folder yourself, run `npm ci` in `client`, then `node scripts/cut-map-data.mjs` in the main folder, and start LANDAS again. It reads about 115 MB from the published map data. With `--areas` you choose other cities. To go back to the published map, rename or delete the folder. The setting `MapData:Folder` names another place for it. `ATTRIBUTION.txt` in the folder has the credits and licenses, so keep it with the data.
 
 ## Test it
 

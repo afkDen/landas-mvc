@@ -75,12 +75,15 @@ public class SessionTests : DatabaseTest
     [Test]
     public async Task A_signed_in_person_cannot_make_another_account()
     {
+        // Arrange
         var user = await AddUserAsync();
         using var browser = await App.SignInAsync(user.UserName!, Password);
 
+        // Act
         using var response = await browser.PostFormAsync("/you", "/account/register",
             ("UserName", "second_self"), ("Password", Password), ("PasswordAgain", Password));
 
+        // Assert
         Assert.That(response.Headers.Location?.ToString(), Is.EqualTo("/account/manage"));
         Assert.That(await Db.Users.AnyAsync(u => u.UserName == "second_self"), Is.False);
     }
@@ -88,12 +91,15 @@ public class SessionTests : DatabaseTest
     [Test]
     public async Task A_new_passkey_needs_the_password()
     {
+        // Arrange
         var user = await AddUserAsync();
         using var browser = await App.SignInAsync(user.UserName!, Password);
 
+        // Act
         using var without = await browser.PostFormAsync("/account/manage", "/account/passkeys/options");
         using var with = await browser.PostFormAsync("/account/manage", "/account/passkeys/options", ("password", Password));
 
+        // Assert
         Assert.That(without.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
         Assert.That(await without.Content.ReadAsStringAsync(), Does.Contain("That password is not right."));
         Assert.That(await with.Content.ReadAsStringAsync(), Does.Contain("challenge"));

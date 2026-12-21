@@ -8,7 +8,7 @@ namespace Landas.Tests.Staff;
 public class ConsoleReadTests : StaffDatabaseTest
 {
     [Test]
-    public async Task AnOfficer_SeesTheirArea_TheAreasInside_AndNoOther()
+    public async Task An_officer_sees_their_area_the_areas_inside_and_no_other()
     {
         // Arrange
         var region = await AddAreaAsync();
@@ -28,18 +28,20 @@ public class ConsoleReadTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task WithoutAChoice_TheAreaWithTheMostBarriersOpens()
+    public async Task WithoutAChoice_the_area_with_the_most_barriers_opens()
     {
+        // Act
         var city = await AddAreaAsync();
         var barangay = await AddAreaAsync(city);
         await AddReportAsync(barangay);
         var officer = await AddOfficerAsync(city);
 
+        // Assert
         Assert.That((await Get<IConsoleAreas>().FindAsync(officer.Id, null))!.Code, Is.EqualTo(barangay));
     }
 
     [Test]
-    public async Task Barriers_AreCountedAndFiltered_WithoutTheReportersWords()
+    public async Task Barriers_are_counted_and_filtered_without_the_reporters_words()
     {
         // Arrange
         var city = await AddAreaAsync();
@@ -67,8 +69,9 @@ public class ConsoleReadTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task ARepairFixedLongAgo_LeavesTheConsole()
+    public async Task A_repair_fixed_long_ago_leaves_the_console()
     {
+        // Act
         var city = await AddAreaAsync();
         var officer = await AddOfficerAsync(city);
         var repair = await AddPlanAsync(officer, city);
@@ -77,11 +80,12 @@ public class ConsoleReadTests : StaffDatabaseTest
         await Db.SaveChangesAsync();
         var area = (await Get<IConsoleAreas>().FindAsync(officer.Id, city))!;
 
+        // Assert
         Assert.That((await Get<IBarrierService>().CountAsync(area))[BarrierGroup.Fixed], Is.Zero);
     }
 
     [Test]
-    public async Task BusyAreas_LeaveOutToday_RejectedReports_AndDistrustedPeople()
+    public async Task BusyAreas_leave_out_today_rejected_reports_and_distrusted_people()
     {
         // Arrange: four people who count, then rows that must not
         var city = await AddAreaAsync();
@@ -111,7 +115,7 @@ public class ConsoleReadTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task Evidence_StopsAfterTheDailyNumberOfFiles_AndStartsAgainADayLater()
+    public async Task Evidence_stops_after_the_daily_number_of_files_and_starts_again_a_day_later()
     {
         // Arrange
         var officer = await AddOfficerAsync();
@@ -133,13 +137,15 @@ public class ConsoleReadTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task Evidence_OpensOnlyForTheOfficerWhoMadeIt()
+    public async Task Evidence_opens_only_for_the_officer_who_made_it()
     {
+        // Act
         var officer = await AddOfficerAsync();
         var colleague = await AddOfficerAsync();
         var area = (await Get<IConsoleAreas>().FindAsync(officer.Id, Manila))!;
         var number = (await Get<IEvidenceService>().StartAsync(officer.Id, area, EvidenceFormat.Print)).Value;
 
+        // Assert
         Assert.That(await Get<IEvidenceService>().ReadAsync(officer.Id, area, number), Is.Not.Null);
         Assert.That(await Get<IEvidenceService>().ReadAsync(colleague.Id, area, number), Is.Null);
     }

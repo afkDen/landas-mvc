@@ -35,6 +35,7 @@ else
 app.UseLandasErrorPages();
 app.UseHttpsRedirection();
 app.UseSecurityHeaders();
+app.UseLocalMapData();
 app.UseRouting();
 app.UseLandasLocalization();
 app.UseAuthentication();

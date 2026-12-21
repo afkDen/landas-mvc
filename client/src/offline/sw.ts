@@ -8,6 +8,7 @@
  * 3. Everything else (accounts, staff pages, shared walks, the API, every form) goes to the server and is never kept.
  */
 import { partOf } from '../map/archives';
+import { LOCAL_DATA_PATH } from '../map/data-url';
 import { AREAS_CACHE, AREAS_CHANNEL, indexOf, listAreas, type AreaIndex } from './areas';
 import { SEEN_CACHE } from './private-data';
 import { findBlock, parseRange } from './ranges';
@@ -24,7 +25,8 @@ const APP = `landas-app-${__APP_VERSION__}`;
 const MARKS = '/offline/marks';
 const LANGUAGE = '/offline/language';
 const PAGES_KEPT_AT = '/offline/pages-kept-at';
-const DATA_ROOT = `${import.meta.env.VITE_DATA_BASE_URL}/`;
+/** The published map data, and the copy this server may have. A page uses one of them. */
+const DATA_ROOTS = [import.meta.env.VITE_DATA_BASE_URL as string, `${self.location.origin}${LOCAL_DATA_PATH}`];
 /** A slow server gets this long before the kept map opens. */
 const PATIENCE_MS = 6000;
 const FILE_PATIENCE_MS = 2000;
@@ -138,15 +140,17 @@ async function publicFile(request: Request): Promise<Response> {
   }
 }
 
-let areas: Promise<AreaIndex> | null = null;
-const readAreas = () => listAreas().catch(() => []).then(indexOf);
-new BroadcastChannel(AREAS_CHANNEL).onmessage = () => {
-  areas = null;
-};
+const areas = new Map<string, Promise<AreaIndex>>();
+function areasFrom(root: string): Promise<AreaIndex> {
+  let index = areas.get(root);
+  if (!index) areas.set(root, (index = listAreas().catch(() => []).then((all) => indexOf(all, root))));
+  return index;
+}
+new BroadcastChannel(AREAS_CHANNEL).onmessage = () => areas.clear();
 
 /** What the saved areas hold of this read. Reads of a split archive's part are reads of the archive further on. */
-async function fromAreas(request: Request, path: string): Promise<Response | null> {
-  const index = await (areas ??= readAreas());
+async function fromAreas(request: Request, root: string, path: string): Promise<Response | null> {
+  const index = await areasFrom(root);
   const header = request.headers.get('Range');
   if (!header) {
     if (!index.files.has(request.url)) return null;
@@ -162,15 +166,16 @@ async function fromAreas(request: Request, path: string): Promise<Response | nul
   return body ? partial((await body).slice(start - block.start, start - block.start + range.length), range.start) : null;
 }
 
-async function mapData(request: Request, path: string): Promise<Response> {
+async function mapData(request: Request, root: string): Promise<Response> {
+  const path = request.url.slice(root.length + 1).split(/[?#]/)[0]!;
   const seen = await caches.open(SEEN_CACHE);
   if (path === 'latest.json') {
     return readSeen(request, path, { ...seenOf(seen), match: async (key) => {
-      const { latest } = await (areas ??= readAreas());
+      const { latest } = await areasFrom(root);
       return latest ? Response.json(latest) : seen.match(key);
     } });
   }
-  return (await fromAreas(request, path)) ?? readSeen(request, path, seen);
+  return (await fromAreas(request, root, path)) ?? readSeen(request, path, seen);
 }
 const seenOf = (cache: Cache) => ({
   put: (key: RequestInfo | URL, res: Response) => cache.put(key, res), keys: () => cache.keys(), delete: (key: RequestInfo | URL) => cache.delete(key),
@@ -180,9 +185,10 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (request.url.startsWith(DATA_ROOT)) {
+  const root = DATA_ROOTS.find((address) => request.url.startsWith(`${address}/`));
+  if (root) {
     // A download of an area is kept by the page that asked for it.
-    if (request.cache !== 'no-store') event.respondWith(mapData(request, request.url.slice(DATA_ROOT.length).split(/[?#]/)[0]!));
+    if (request.cache !== 'no-store') event.respondWith(mapData(request, root));
   } else if (url.origin !== self.location.origin) return;
   else if (request.mode === 'navigate') event.respondWith(page(event));
   else if (isPublicFile(url.pathname)) event.respondWith(publicFile(request));

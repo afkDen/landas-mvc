@@ -31,11 +31,14 @@ public class AccountPageTests : DatabaseTest
     [Test]
     public async Task A_form_without_the_antiforgery_token_is_refused()
     {
+        // Arrange
         using var browser = App.CreateBrowser();
 
+        // Act
         using var response = await browser.PostAsync("/account/register", new FormUrlEncodedContent(
             new Dictionary<string, string> { ["UserName"] = "no_token", ["Password"] = Password, ["PasswordAgain"] = Password }));
 
+        // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
         Assert.That(await Db.Users.AnyAsync(u => u.UserName == "no_token"), Is.False);
     }
@@ -43,11 +46,14 @@ public class AccountPageTests : DatabaseTest
     [Test]
     public async Task A_form_with_mistakes_comes_back_with_a_plain_message()
     {
+        // Arrange
         using var browser = App.CreateBrowser();
 
+        // Act
         using var response = await browser.PostFormAsync("/account/register", "/account/register",
             ("UserName", "a b"), ("Password", Password), ("PasswordAgain", "something else"));
 
+        // Assert
         var html = await response.Content.ReadAsStringAsync();
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(html, Does.Contain("Use 3 to 24 letters, numbers or underscores."));
@@ -75,10 +81,13 @@ public class AccountPageTests : DatabaseTest
     [Test]
     public async Task The_account_page_asks_signed_out_people_to_sign_in()
     {
+        // Arrange
         using var browser = App.CreateBrowser();
 
+        // Act
         using var response = await browser.GetAsync("/account/manage");
 
+        // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         Assert.That(response.Headers.Location!.AbsolutePath, Is.EqualTo("/account/login"));
     }
@@ -86,10 +95,13 @@ public class AccountPageTests : DatabaseTest
     [Test]
     public async Task Pages_allow_the_map_but_no_inline_scripts()
     {
+        // Arrange
         using var browser = App.CreateBrowser();
 
+        // Act
         using var response = await browser.GetAsync("/account/login");
 
+        // Assert
         var policy = response.Headers.GetValues("Content-Security-Policy").Single();
         Assert.That(policy, Does.Contain("script-src 'self' 'wasm-unsafe-eval';"));
         Assert.That(policy, Does.Contain("connect-src 'self' https://afkden.github.io;"));

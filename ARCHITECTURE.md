@@ -68,7 +68,7 @@ Other: `ActivityLog`.
 - Three smaller parts work inside other pages and forms: `pick` (a spot), `area` (a polygon) and `view` (places from a list). Each has a version without a map. `client/README.md` has the examples and the JSON the screens expect.
 - A read of the map data that fails is tried again a few times. One missing tile, icon or font never closes a map (`client/src/map/try-again.ts`). Without any street tile the page says so and offers "Try again".
 - The phone keeps the reports of a square for ten minutes. A person's own report, change, removal or answer makes it ask again at once (`reports.js`, `client/src/modes/store.ts`).
-- Streets, search and routing data come from the address in `client/.env`. Routes are worked out in the browser.
+- Streets, search and routing data come from the address in `client/.env`, or from this server when it has its own copy. Routes are worked out in the browser.
 - The build gives the same bytes every time, with Unix line ends. CI builds it again and compares.
 
 ## Without a signal
@@ -89,6 +89,8 @@ Other: `ActivityLog`.
 - **Updates:** a new version waits. It takes over when a map page opens, before anything is drawn, or when a person comes back after a minute to a screen where nothing can be lost. It keeps waiting while any tab has a walk, a plan, a form or a download open. The other tabs then reload, so no page mixes two versions.
 - **Saving an area** reads the archives' directories first, so the size shown is the real size. The record is written last: a stopped download leaves nothing behind.
 - **Low-data mode** in Settings is kept on the phone. The map loads only when asked, and the service worker starts only with the first saved area.
+
+**A copy of the map on the server.** `LocalMapData` looks once, at the start, for the folder in `MapData:Folder` with a `latest.json`: in the content root, then beside `Landas.sln`. When it is there, `UseLocalMapData` serves it at `/map-data/`, also in parts. Pages with a map then carry `<meta name="landas-map-data">`, which makes `dataBaseUrl()` in the client use that address, and the content policy allows no other one for the map. `CoverageService` reads the same folder. `scripts/cut-map-data.mjs` makes the copy. Its `latest.json` also lists the areas it holds and how far the whole country is in it (`areas`, `country_zoom`), so the screens can say when a place is missing. Each copy gets its own version number, because browsers keep the files of a version. An area saved from one data address is never used for the other.
 
 `node checks/offline.mjs` in `client/` proves this in a real browser. Run it by hand after a change here.
 
@@ -115,7 +117,7 @@ Other: `ActivityLog`.
 | `ServiceResult` | What a service returns. Forms call `ModelState.AddErrors(result, text)`, the API returns `this.ToProblem(result, text)` |
 
 How many tries are allowed is in `appsettings.json` under `RateLimits`: sign-ins in 5 minutes, new accounts in 10, typing the password again while signed in (`PasswordCheck`) in 10, other writes in 1, public lists and map data (`Read`) in 1. Sign-ins, new accounts and reads are counted by address, the others by account. A form that is refused goes to `/account/wait`; the API answers 429.
-`SecurityHeaders` sets the content policy for every page: no inline scripts or styles, and map data only from the addresses listed there. A new outside address must be added to it.
+`SecurityHeaders` sets the content policy for every page: no inline scripts or styles, and map data only from the addresses listed there, or only from this server when it has its own copy. A new outside address must be added to it.
 
 ## Console and admin
 
@@ -177,7 +179,7 @@ The demo area, its reports and the demo accounts are made in Development only. T
 - A new mapathon is made in three steps. Each step posts its own form and carries the earlier answers in hidden fields. Only the last step saves, and the server checks everything again.
 - The streets come as a list of key, name and line. The server checks each one and saves all three. `StreetTask.Line` is a `geography` line (SRID 4326); the mapathon page and the street check page hand it to the `view` map part.
 - A check in progress waits in TempData, one street at a time, so going back keeps the answers.
-- `/about/coverage` reads `coverage.json` from the address in `Coverage:DataRoot`. The answer is cached for six hours, one minute when loading failed.
+- `/about/coverage` reads `coverage.json` from the address in `Coverage:DataRoot`, or from the server's own copy of the map data. The answer is cached for six hours, one minute when loading failed.
 - The Help out page shows the newest live problems from `IReportService`. It names the kind and the place, never the day.
 
 ## Interfaces

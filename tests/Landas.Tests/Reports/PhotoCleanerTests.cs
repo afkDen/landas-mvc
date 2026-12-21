@@ -12,19 +12,22 @@ public class PhotoCleanerTests
     [TestCase(SKEncodedImageFormat.Jpeg)]
     [TestCase(SKEncodedImageFormat.Png)]
     [TestCase(SKEncodedImageFormat.Webp)]
-    public async Task Picture_InAKnownFormat_BecomesAJpeg(SKEncodedImageFormat format)
+    public async Task Picture_in_a_known_format_becomes_a_jpeg(SKEncodedImageFormat format)
     {
+        // Arrange
         var upload = ReportDatabaseTest.Upload(ReportDatabaseTest.MakePicture(300, 200, format));
 
+        // Act
         var result = await _cleaner.CleanAsync(upload);
 
+        // Assert
         Assert.That(result.Succeeded, Is.True);
         Assert.That(result.Value.Content.Take(3), Is.EqualTo(new byte[] { 0xFF, 0xD8, 0xFF }));
         Assert.That((result.Value.Width, result.Value.Height), Is.EqualTo((300, 200)));
     }
 
     [Test]
-    public async Task Picture_LosesWhereAndWhenItWasTaken_AndIsTurnedUpright()
+    public async Task Picture_loses_where_and_when_it_was_taken_and_is_turned_upright()
     {
         // Arrange: "GPS secret" and the note "turn me a quarter" are in the file next to the picture.
         var upload = WithExif(ReportDatabaseTest.MakePicture(300, 200), quarterTurn: true);
@@ -40,56 +43,70 @@ public class PhotoCleanerTests
     }
 
     [Test]
-    public async Task Picture_ThatIsVeryLarge_IsMadeSmaller()
+    public async Task Picture_that_is_very_large_is_made_smaller()
     {
+        // Arrange
         var upload = ReportDatabaseTest.Upload(MakeNoise(3000, 2000));
 
+        // Act
         var result = await _cleaner.CleanAsync(upload);
 
+        // Assert
         Assert.That(Math.Max(result.Value.Width, result.Value.Height), Is.LessThanOrEqualTo(1600));
         Assert.That(result.Value.Content, Has.Length.LessThanOrEqualTo(ReportPhoto.MaxBytes));
     }
 
     [Test]
-    public async Task File_ThatOnlySaysItIsAPicture_IsRefused()
+    public async Task File_that_only_says_it_is_a_picture_is_refused()
     {
+        // Arrange
         var script = ReportDatabaseTest.Upload("<script>alert(1)</script>"u8.ToArray(), "photo.jpg");
 
+        // Act
         var result = await _cleaner.CleanAsync(script);
 
+        // Assert
         Assert.That(result.FieldErrors["Photo"], Is.EqualTo("report_photo_error_unreadable"));
     }
 
     [Test]
-    public async Task File_ThatIsEmpty_IsRefused()
+    public async Task File_that_is_empty_is_refused()
     {
+        // Act
         var result = await _cleaner.CleanAsync(ReportDatabaseTest.Upload([]));
 
+        // Assert
         Assert.That(result.Succeeded, Is.False);
     }
 
     [TestCase(63, 200, false)]
     [TestCase(64, 200, true)]
-    public async Task Picture_NeedsAtLeast64PixelsOnEachSide(int width, int height, bool accepted)
+    public async Task Picture_needs_at_least_64_pixels_on_each_side(int width, int height, bool accepted)
     {
+        // Act
         var result = await _cleaner.CleanAsync(ReportDatabaseTest.Upload(ReportDatabaseTest.MakePicture(width, height)));
 
+        // Assert
         Assert.That(result.Succeeded, Is.EqualTo(accepted));
     }
 
     [Test]
-    public async Task File_OverTenMegabytes_IsRefusedBeforeItIsOpened()
+    public async Task File_over_ten_megabytes_is_refused_before_it_is_opened()
     {
+        // Act
         var result = await _cleaner.CleanAsync(ReportDatabaseTest.Upload(new byte[PhotoCleaner.MaxUploadBytes + 1]));
 
+        // Assert
         Assert.That(result.FieldErrors["Photo"], Is.EqualTo("report_photo_error_large"));
     }
 
     [Test]
-    public async Task Picture_OfMoreThan25MillionPixels_IsRefused()
+    public async Task Picture_of_more_than_25_million_pixels_is_refused()
     {
+        // Act
         var result = await _cleaner.CleanAsync(ReportDatabaseTest.Upload(ReportDatabaseTest.MakePicture(5100, 5000)));
 
+        // Assert
         Assert.That(result.FieldErrors["Photo"], Is.EqualTo("report_photo_error_unreadable"));
     }
 

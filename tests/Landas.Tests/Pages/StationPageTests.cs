@@ -13,7 +13,7 @@ public class StationPageTests : DatabaseTest
     private const string Makati = "1380300000";
 
     [Test]
-    public async Task StationStatus_IsOpenToEveryoneAndAWalkerCanAddNews()
+    public async Task StationStatus_is_open_to_everyone_and_a_walker_can_add_news()
     {
         // Arrange
         var walker = await AddUserAsync();
@@ -36,7 +36,7 @@ public class StationPageTests : DatabaseTest
     }
 
     [Test]
-    public async Task StaffNews_IsSavedAndTheStationPageShowsIt()
+    public async Task StaffNews_is_saved_and_the_station_page_shows_it()
     {
         // Arrange
         using var browser = await SignInAsync(StaffRole.VenueManager, Manila);
@@ -54,21 +54,24 @@ public class StationPageTests : DatabaseTest
     }
 
     [Test]
-    public async Task StaffNews_WithDaysTheWrongWayRound_ComesBackWithAMessage()
+    public async Task StaffNews_with_days_the_wrong_way_round_comes_back_with_a_message()
     {
+        // Arrange
         using var browser = await SignInAsync(StaffRole.VenueManager, Manila);
         var id = await Db.Facilities.Where(f => f.Station!.AreaCode == Manila).Select(f => f.Id).FirstAsync();
         var today = App.Clock.GetUtcNow();
 
+        // Act
         using var response = await browser.PostFormAsync($"/venues/facilities/status/{id}", $"/venues/facilities/status/{id}",
             ("RepairsFrom", $"{today.AddDays(9):yyyy-MM-dd}"), ("RepairsUntil", $"{today.AddDays(5):yyyy-MM-dd}"));
 
+        // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(await response.Content.ReadAsStringAsync(), Does.Contain("Pick an end after the start, within a year."));
     }
 
     [Test]
-    public async Task StationPages_AreClosedToOtherCitiesAndToWalkers()
+    public async Task StationPages_are_closed_to_other_cities_and_to_walkers()
     {
         // Arrange
         var walker = await AddUserAsync();
@@ -88,7 +91,7 @@ public class StationPageTests : DatabaseTest
     }
 
     [Test]
-    public async Task AMadeUpStation_OffersNoPageOnTheMap()
+    public async Task A_made_up_station_offers_no_page_on_the_map()
     {
         // Arrange
         using var browser = await SignInAsync(StaffRole.Admin, null);
@@ -111,7 +114,7 @@ public class StationPageTests : DatabaseTest
     }
 
     [Test]
-    public async Task ABuilding_CanBeAddedChangedAndDeletedByAnAdmin()
+    public async Task A_building_can_be_added_changed_and_deleted_by_an_admin()
     {
         // Arrange
         using var browser = await SignInAsync(StaffRole.Admin, null);
@@ -139,12 +142,15 @@ public class StationPageTests : DatabaseTest
     }
 
     [Test]
-    public async Task ABuildingForm_WithMistakes_SaysWhatToFix()
+    public async Task A_building_form_with_mistakes_says_what_to_fix()
     {
+        // Arrange
         using var browser = await SignInAsync(StaffRole.Admin, null);
 
+        // Act
         using var response = await browser.PostFormAsync("/venues/buildings/create", "/venues/buildings/create", ("OsmRef", "402882918"));
 
+        // Assert
         var html = await response.Content.ReadAsStringAsync();
         Assert.That(html, Does.Contain("Start with n, w or r, then the number."));
         Assert.That(html, Does.Not.Contain("venue_error_").And.Not.Contain("form_error_"));
