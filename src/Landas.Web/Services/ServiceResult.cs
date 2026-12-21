@@ -64,4 +64,7 @@ public sealed class ServiceResult<T> : ServiceResult
 
     public static new ServiceResult<T> Invalid(string field, string messageKey) =>
         new(default, ServiceError.Invalid, messageKey, new Dictionary<string, string> { [field] = messageKey });
+
+    /// <summary>Passes on why another call failed, with its message and the field it belongs to.</summary>
+    public static ServiceResult<T> From(ServiceResult failed) => new(default, failed.Error, failed.MessageKey, failed.FieldErrors);
 }
