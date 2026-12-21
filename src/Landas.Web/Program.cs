@@ -29,8 +29,8 @@ else
 app.UseHttpsRedirection();
 app.UseSecurityHeaders();
 app.UseRouting();
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapStaticAssets();

@@ -56,7 +56,15 @@ public static class ServiceRegistration
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
             })
             .AddEntityFrameworkStores<ApplicationDbContext>()
-            .AddDefaultTokenProviders();
+            .AddDefaultTokenProviders()
+            .AddUserValidator<UserNameValidator>();
+
+        // Signing in without typing a username needs a passkey that is stored on the device.
+        services.Configure<IdentityPasskeyOptions>(options =>
+        {
+            options.ResidentKeyRequirement = "required";
+            options.UserVerificationRequirement = "required";
+        });
 
         services.ConfigureApplicationCookie(options =>
         {
@@ -69,6 +77,10 @@ public static class ServiceRegistration
             options.ExpireTimeSpan = TimeSpan.FromDays(30);
         });
 
+        services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<IAccountDataService, AccountDataService>();
+        services.AddScoped<IRecoveryCodeService, RecoveryCodeService>();
+        services.AddScoped<IPasskeyService, PasskeyService>();
         return services;
     }
 

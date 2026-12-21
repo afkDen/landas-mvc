@@ -17,13 +17,13 @@ public class RoleGrantService(
     {
         if (actorId is not null && !await IsAdminAsync(actorId.Value, cancellationToken))
         {
-            return ServiceResult.Fail(ServiceError.Forbidden, "error_not_allowed");
+            return ServiceResult.Fail(ServiceError.Forbidden, "app_error_not_allowed");
         }
 
         var user = await db.Users.FindAsync([userId], cancellationToken);
         if (user is null)
         {
-            return ServiceResult.Fail(ServiceError.NotFound, "error_not_found");
+            return ServiceResult.Fail(ServiceError.NotFound, "app_error_not_found_api");
         }
 
         areaCode = role == StaffRole.Admin ? null : areaCode;
@@ -63,13 +63,13 @@ public class RoleGrantService(
     {
         if (!await IsAdminAsync(actorId, cancellationToken))
         {
-            return ServiceResult.Fail(ServiceError.Forbidden, "error_not_allowed");
+            return ServiceResult.Fail(ServiceError.Forbidden, "app_error_not_allowed");
         }
 
         var grant = await db.RoleGrants.Include(g => g.User).SingleOrDefaultAsync(g => g.Id == grantId, cancellationToken);
         if (grant is null)
         {
-            return ServiceResult.Fail(ServiceError.NotFound, "error_not_found");
+            return ServiceResult.Fail(ServiceError.NotFound, "app_error_not_found_api");
         }
 
         if (grant.Role == StaffRole.Admin && await db.RoleGrants.CountAsync(g => g.Role == StaffRole.Admin, cancellationToken) == 1)
