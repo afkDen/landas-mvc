@@ -82,7 +82,7 @@ public class ChecksController(IStreetCheckService checks, ICurrentUser currentUs
         var firstOpen = CheckQuestions.Ids.ToList().FindIndex(question => !draft.Answers.ContainsKey(question));
         return firstOpen >= 0
             ? RedirectToAction(nameof(Question), new { id, step = firstOpen + 1 })
-            : View(new CheckReviewPage(street, draft.Answers, draft.SubmissionKey));
+            : View(new CheckReviewPage(street, draft.Answers));
     }
 
     [HttpPost("{id:guid}/send")]

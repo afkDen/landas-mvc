@@ -13,7 +13,7 @@ public record MapathonPage(MapathonDetails Mapathon, PagedList<StreetRow> Street
 public record CheckQuestionPage(StreetToCheck Street, int Step, string Question, string? Chosen);
 
 /// <summary>The summary before sending: every question with the answer given. The key makes a double tap send once.</summary>
-public record CheckReviewPage(StreetToCheck Street, IReadOnlyDictionary<string, string> Answers, Guid SubmissionKey);
+public record CheckReviewPage(StreetToCheck Street, IReadOnlyDictionary<string, string> Answers);
 
 /// <summary>The thank-you page after a check was sent.</summary>
 public record CheckDonePage(StreetToCheck Street, IReadOnlyDictionary<string, string> Answers);
