@@ -156,12 +156,12 @@ Every write sends the token in the `RequestVerificationToken` header. Errors are
 { "answer": "yes", "lon": 120.9835, "lat": 14.5987 }
 ```
 
-`GET /api/stations/{slug}/status` lists elevators and other equipment by id. `status` is `working`, `out_of_order` or `unknown`; `source` is `walker`, `venue_manager` or null. `canReport` shows the "Is it working?" buttons, which send `{"status":"working"}` to `POST /api/stations/{slug}/facilities/{id}/report`.
+`GET /api/stations/{slug}/status` lists elevators and other equipment by id. `status` is `working`, `out_of_order` or `unknown`; `source` is `walker`, `venue_manager` or null. `kind` (`elevator`, `escalator`, `ramp`, `toilet`) and `label` let the page list equipment that its own station list does not have. `canReport` shows the "Is it working?" buttons, which send `{"status":"working"}` to `POST /api/stations/{slug}/facilities/{id}/report`.
 
 ```json
 {
   "facilities": {
-    "elevator-1": { "status": "working", "updatedAt": "2026-12-21T02:00:00Z", "plannedFrom": null, "plannedUntil": null, "source": "walker" }
+    "elevator-1": { "kind": "elevator", "label": "North side", "status": "working", "updatedAt": "2026-12-21T02:00:00Z", "plannedFrom": null, "plannedUntil": null, "source": "walker" }
   },
   "canReport": true
 }

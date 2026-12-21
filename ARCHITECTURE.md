@@ -155,7 +155,7 @@ A walker shares one walk through a link. The server passes on what it cannot rea
 
 - News about an elevator, ramp or gate counts for one day (`FacilityReading`). After that the page says "Not checked today". Planned repairs count on the days they last.
 - Walkers can also say if something works, on the map's station page. The latest news counts, whoever gave it.
-- `Facility.Key` is `{station}/{facility}`, the same ids as the station list the map brings along. A facility added by an admin is in the API answer, but the map draws only the ones it knows.
+- `Facility.Key` is `{station}/{facility}`, the same ids as the station list the map brings along. The map's station page also lists the ones an admin added, with their news. They have no spot, so they are not drawn on the map.
 
 ## Seed data
 
