@@ -80,7 +80,7 @@ public class StationServiceTests : DatabaseTest
         // Arrange
         var manager = await AddStaffAsync(StaffRole.VenueManager, Manila);
         var elevator = await ElevatorInAsync(Manila);
-        var today = DateOnly.FromDateTime(App.Clock.GetUtcNow().ToOffset(TimeSpan.FromHours(8)).DateTime);
+        var today = PhilippineTime.Today(App.Clock);
 
         // Act
         await Stations.UpdateStatusAsync(manager.Id, elevator.Id, new FacilityNews(null, today, today), elevator.RowVersion);
@@ -96,12 +96,13 @@ public class StationServiceTests : DatabaseTest
     [TestCase(-5, -1, Description = "already over")]
     [TestCase(0, 400, Description = "longer than a year")]
     [TestCase(1, null, Description = "no last day")]
+    [TestCase(-400, 1, Description = "started more than a year ago")]
     public async Task UpdateStatus_WithDaysThatMakeNoSense_IsRefused(int from, int? until)
     {
         // Arrange
         var manager = await AddStaffAsync(StaffRole.VenueManager, Manila);
         var elevator = await ElevatorInAsync(Manila);
-        var today = DateOnly.FromDateTime(App.Clock.GetUtcNow().ToOffset(TimeSpan.FromHours(8)).DateTime);
+        var today = PhilippineTime.Today(App.Clock);
         var news = new FacilityNews(null, today.AddDays(from), until is { } days ? today.AddDays(days) : null);
 
         // Act

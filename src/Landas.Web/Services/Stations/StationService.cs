@@ -11,7 +11,7 @@ public class StationService(ApplicationDbContext db, IAreaAccess access, IActivi
 {
     public const int PageSize = 10;
 
-    /// <summary>Repairs may be planned at most this far ahead.</summary>
+    /// <summary>Repairs may start at most this long ago and end at most this far ahead.</summary>
     private const int LongestPlanDays = 366;
     private static readonly TimeSpan PhilippineTime = TimeSpan.FromHours(8);
 
@@ -240,7 +240,7 @@ public class StationService(ApplicationDbContext db, IAreaAccess access, IActivi
 
         // With only one of the two dates every comparison below is false.
         var today = DateOnly.FromDateTime(now.ToOffset(PhilippineTime).DateTime);
-        return news.RepairsFrom <= news.RepairsUntil && news.RepairsUntil >= today && news.RepairsUntil <= today.AddDays(LongestPlanDays);
+        return news.RepairsFrom >= today.AddDays(-LongestPlanDays) && news.RepairsFrom <= news.RepairsUntil && news.RepairsUntil >= today && news.RepairsUntil <= today.AddDays(LongestPlanDays);
     }
 
     private static DateTimeOffset? StartOfDay(DateOnly? day) =>
