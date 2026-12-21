@@ -22,6 +22,7 @@ From a terminal:
 git clone https://github.com/afkDen/landas-mvc.git
 cd landas-mvc
 dotnet tool restore
+dotnet restore
 dotnet ef database update --project src/Landas.Web
 dotnet run --project src/Landas.Web
 ```
