@@ -1,0 +1,8 @@
+<Project>
+  <!-- The drawing library brings about 300 MB of debug files that nobody here needs in every build folder. -->
+  <Target Name="LeaveOutNativeDebugFiles" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+</Project>
