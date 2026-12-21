@@ -28,14 +28,14 @@ It is an ASP.NET Core MVC web app that works on a phone and on a desktop, in Eng
 |---|---|
 | Map, search, place and station | `/`, `/place/{id}`, `/station/{slug}` |
 | Plan and walk | `/plan`, `/go` |
-| Reports | `/reports`, `/reports/create`, `/reports/details/{id}`, `/reports/edit/{id}`, `/reports/delete/{id}`, `/reports/mine` |
+| Reports | `/reports`, `/reports/create`, `/reports/details/{id}`, `/reports/edit/{id}`, `/reports/delete/{id}`, `/reports/mine`, `/reports/photos/{id}` |
 | Saved places | `/saved` with create, edit, delete |
 | Walking needs | `/needs` with create, edit, delete and use |
 | Account | `/account/register`, `/account/login`, `/account/manage`, recovery codes, passkeys, export, delete |
 | Live sharing (Hatid) | `/hatid`, `/h/{id}` |
 | Help out | `/help`, `/mapathons` with create, edit, delete, `/checks/{id}` |
 | Console | `/console` overview, barriers, repairs, evidence |
-| Moderation and admin | `/moderation`, `/admin` |
+| Moderation and admin | `/moderation`, `/moderation/photos`, `/moderation/duplicates`, `/admin` |
 | About | `/privacy`, `/safety`, `/about/data`, `/about/coverage`, `/settings`, `/you` |
 
 ## Features and how to tell they work

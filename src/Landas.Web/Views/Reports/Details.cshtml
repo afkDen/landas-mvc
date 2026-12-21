@@ -1,0 +1,140 @@
+@using Landas.Web.Models.Entities
+@using Landas.Web.Services.Reports
+@using System.Globalization
+@model ReportDetails
+@{
+    ViewData["Title"] = Model.Kind.Name();
+    var isLasting = Model.Tier == ProblemTier.Permanent;
+    var stateText = Model.State switch
+    {
+        PublicReportState.Confirmed when Model.IsSeenByOthers && !isLasting => T["report_view_state_still_there"],
+        PublicReportState.Confirmed when Model.IsVerified => T["report_view_state_checked"],
+        PublicReportState.Reported or PublicReportState.Confirmed => T["report_view_state_reported"],
+        PublicReportState.Checking => T["report_view_state_checking"],
+        PublicReportState.Ended => T["report_view_state_ended"],
+        _ => Model.Status == ReportStatus.Held ? T["report_state_review"] : T["report_state_declined"]
+    };
+    var latitude = Model.Latitude.ToString("0.#####", CultureInfo.InvariantCulture);
+    var longitude = Model.Longitude.ToString("0.#####", CultureInfo.InvariantCulture);
+    var map = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        items = new[] { new { id = Model.Id, lat = Model.Latitude, lng = Model.Longitude, tone = Model.IsLive ? "warn" : "plain" } }
+    });
+    var signIn = Url.Content("~/account/login?ReturnUrl=" + Uri.EscapeDataString($"/reports/details/{Model.Id}"));
+}
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" asp-action="Index"><icon name="back" kind="bold" />@T["ui_reported_problems"]</a>
+            <h1>@Model.Kind.Name()</h1>
+            <p>@(Model.State == PublicReportState.Ended ? T["report_view_intro_ended"] : T["report_view_intro"])</p>
+        </div>
+    </header>
+    <div class="ls-grid ls-grid-2">
+        <div class="ls-col">
+            <div class="ls-card rp-state">
+                <span class="rp-state-icon"><icon name="@Model.Kind.Icon" kind="tint" class="icon-lg" /></span>
+                <div>
+                    <p class="rp-lead">@stateText</p>
+                    <p class="ls-sub">@Model.Kind.Hint()</p>
+                    @if (Model.IsDemo)
+                    {
+                        <span class="badge">@T["report_demo"]</span>
+                    }
+                </div>
+            </div>
+            @if (Model.Photo is not null)
+            {
+                <partial name="_Photo" />
+            }
+            @if (Model.IsReporter)
+            {
+                <section class="ls-card ls-card-pad" aria-labelledby="yours-title">
+                    <h2 id="yours-title">@T["report_yours_title"]</h2>
+                    <p>@T["report_yours_sent", new { date = Model.SentAt!.Value.ToPhilippineDate() }]</p>
+                    @if (Model.Note is not null)
+                    {
+                        <p class="rp-note-text">@T["report_yours_note", new { note = Model.Note }]</p>
+                    }
+                    @if (Model.CanEdit || Model.CanDelete)
+                    {
+                        <div class="ls-actions">
+                            @if (Model.CanEdit)
+                            {
+                                <a class="btn btn-secondary" asp-action="Edit" asp-route-id="@Model.Id">@T["report_edit_button"]</a>
+                            }
+                            @if (Model.CanDelete)
+                            {
+                                <a class="btn btn-link" asp-action="Delete" asp-route-id="@Model.Id">@T["ui_delete"]</a>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="ls-sub">@T["report_yours_locked"]</p>
+                    }
+                </section>
+            }
+            else if (Model.IsYours)
+            {
+                <notice title="@T["report_view_yours"]" />
+            }
+            else if (Model.IsLive)
+            {
+                <section class="ls-card ls-card-pad" aria-labelledby="ask-title">
+                    <h2 id="ask-title">@T["report_view_ask_title"]</h2>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <p class="ls-sub">@(Model.YourAnswer switch
+                        {
+                            VoteKind.StillThere => T["report_answered_still_there"],
+                            VoteKind.Cleared => T["report_answered_cleared"],
+                            _ => T["report_view_ask_hint"]
+                        })</p>
+                        <form method="post" asp-action="Answer" asp-route-id="@Model.Id" data-answer-form
+                              data-looking="@T["report_view_locating"]" data-failed="@T["report_view_no_location"]">
+                            <input type="hidden" name="Latitude" />
+                            <input type="hidden" name="Longitude" />
+                            <div class="rp-answers">
+                                <button type="submit" class="btn btn-primary" name="Answer" value="StillThere">@T["report_view_still_there"]</button>
+                                <button type="submit" class="btn btn-secondary" name="Answer" value="Cleared">@T["report_view_cleared"]</button>
+                            </div>
+                            <p class="ls-sub" role="status" data-location-status></p>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="ls-sub">@T["report_view_signin"]</p>
+                        <div><a class="btn btn-primary" href="@signIn">@T["settings_signin_title"]</a></div>
+                    }
+                </section>
+            }
+            <details class="ls-card rp-more">
+                <summary>@T["report_view_more"]</summary>
+                <p>@T["report_view_more_near"]</p>
+                <p>@(isLasting ? T["report_view_more_lasting"] : T["report_view_more_temporary"])</p>
+                <p>@T["report_view_more_photo"]</p>
+            </details>
+        </div>
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="where-title">
+                <h2 id="where-title">@T["share_report_where_title"]</h2>
+                <div class="rp-map" data-landas-screen="view" data-props="@map"></div>
+                <ul class="ls-card ls-rows">
+                    <row-link href="@($"/#17/{latitude}/{longitude}")" icon="map" tone="ok" title="@T["share_report_open_map"]"
+                              sub="@(Model.AreaName ?? T["report_area_unknown"])" />
+                    <row-link href="@Url.Action("Index", new { latitude, longitude })" icon="report-open" tone="warn" title="@T["report_near_link"]" />
+                </ul>
+            </section>
+            @if (Model.IsLive && Model.IsReporter)
+            {
+                <partial name="_Steps" />
+            }
+        </div>
+    </div>
+</div>
+@section Head { <link rel="stylesheet" href="~/css/reports.css" asp-append-version="true" /> }
+@section Scripts {
+    <script src="~/js/reports.js" asp-append-version="true"></script>
+    <script type="module" src="~/app/screens.js"></script>
+}

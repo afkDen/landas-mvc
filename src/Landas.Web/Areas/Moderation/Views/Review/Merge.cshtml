@@ -1,0 +1,15 @@
+@model MergeForm
+@{
+    ViewData["Title"] = T["console_mod_pair_merge"].Value;
+    var keepsFirst = Model.KeepId == Model.FirstId;
+    var into = T[keepsFirst ? "console_mod_pair_a" : "console_mod_pair_b"].Value;
+    var from = T[keepsFirst ? "console_mod_pair_b" : "console_mod_pair_a"].Value;
+}
+<div class="ls-focus">
+    <confirm-delete title="@T["console_mod_pair_ask", new { from, into }]" body="@T["console_mod_pair_how_body"]" action="@Url.Action("Merge")"
+                    keep-href="~/moderation/duplicates" delete-label="@T["console_mod_pair_merge"]" keep-label="@T["console_mod_pair_cancel"]">
+        <input type="hidden" asp-for="FirstId" />
+        <input type="hidden" asp-for="SecondId" />
+        <input type="hidden" asp-for="KeepId" />
+    </confirm-delete>
+</div>
