@@ -1,0 +1,62 @@
+[
+ {
+  "code": "blocked_sidewalk",
+  "tier": "Temporary",
+  "lifespanHours": 6,
+  "icon": "hazard-blocked-sidewalk",
+  "nameEn": "Blocked sidewalk",
+  "nameFil": "Nakaharang na bangketa",
+  "hintEn": "Something stands in the way, like a stall or a parked car.",
+  "hintFil": "May nakaharang, gaya ng tindahan o nakaparadang kotse."
+ },
+ {
+  "code": "broken_surface",
+  "tier": "Permanent",
+  "lifespanHours": null,
+  "icon": "hazard-broken-surface",
+  "nameEn": "Broken surface",
+  "nameFil": "Sirang daanan",
+  "hintEn": "Holes, cracks or a missing cover.",
+  "hintFil": "Butas, bitak o nawawalang takip."
+ },
+ {
+  "code": "no_curb_ramp",
+  "tier": "Permanent",
+  "lifespanHours": null,
+  "icon": "hazard-no-curb-ramp",
+  "nameEn": "No curb ramp",
+  "nameFil": "Walang rampa sa bangketa",
+  "hintEn": "A high curb with no ramp down to the road.",
+  "hintFil": "Mataas na gilid ng bangketa na walang rampa pababa."
+ },
+ {
+  "code": "flooding",
+  "tier": "Temporary",
+  "lifespanHours": 3,
+  "icon": "hazard-flooding",
+  "nameEn": "Flooding",
+  "nameFil": "Pagbaha",
+  "hintEn": "Water you would have to walk through.",
+  "hintFil": "Tubig na kailangan mong lakaran."
+ },
+ {
+  "code": "construction",
+  "tier": "Temporary",
+  "lifespanHours": 72,
+  "icon": "hazard-construction",
+  "nameEn": "Construction",
+  "nameFil": "May ginagawa",
+  "hintEn": "Road or building work on the sidewalk.",
+  "hintFil": "Gawaing kalsada o gusali sa bangketa."
+ },
+ {
+  "code": "light_out",
+  "tier": "Temporary",
+  "lifespanHours": 24,
+  "icon": "hazard-light-out",
+  "nameEn": "Street light out",
+  "nameFil": "Punding ilaw sa kalye",
+  "hintEn": "The street is dark at night.",
+  "hintFil": "Madilim ang kalye sa gabi."
+ }
+]

@@ -1,0 +1,1263 @@
+[
+ {
+  "slug": "lrt1-fernando-poe-jr",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Fernando Poe Jr.",
+  "otherNames": "Roosevelt, FPJ",
+  "longitude": 121.021137,
+  "latitude": 14.657559,
+  "areaCode": "1381300000",
+  "order": 1,
+  "stepFree": "Yes",
+  "osmRef": "w402882918",
+  "facilities": [
+   {
+    "key": "lrt1-fernando-poe-jr/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt1-balintawak",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Balintawak",
+  "otherNames": null,
+  "longitude": 121.003896,
+  "latitude": 14.657424,
+  "areaCode": "1381300000",
+  "order": 2,
+  "stepFree": "Yes",
+  "osmRef": "w402882917",
+  "facilities": [
+   {
+    "key": "lrt1-balintawak/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt1-monumento",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Monumento",
+  "otherNames": "Yamaha Monumento",
+  "longitude": 120.983874,
+  "latitude": 14.654312,
+  "areaCode": "1380100000",
+  "order": 3,
+  "stepFree": "Yes",
+  "osmRef": "w288086841",
+  "facilities": [
+   {
+    "key": "lrt1-monumento/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt1-5th-avenue",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "5th Avenue",
+  "otherNames": "Fifth Avenue",
+  "longitude": 120.983536,
+  "latitude": 14.644406,
+  "areaCode": "1380100000",
+  "order": 4,
+  "stepFree": "Unknown",
+  "osmRef": "w288086563",
+  "facilities": []
+ },
+ {
+  "slug": "lrt1-r-papa",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "R. Papa",
+  "otherNames": null,
+  "longitude": 120.982279,
+  "latitude": 14.636014,
+  "areaCode": "1380600000",
+  "order": 5,
+  "stepFree": "Unknown",
+  "osmRef": "w288087278",
+  "facilities": []
+ },
+ {
+  "slug": "lrt1-abad-santos",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Abad Santos",
+  "otherNames": null,
+  "longitude": 120.981405,
+  "latitude": 14.630606,
+  "areaCode": "1380600000",
+  "order": 6,
+  "stepFree": "Unknown",
+  "osmRef": "w288085512",
+  "facilities": []
+ },
+ {
+  "slug": "lrt1-blumentritt",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Blumentritt",
+  "otherNames": null,
+  "longitude": 120.982899,
+  "latitude": 14.622771,
+  "areaCode": "1380600000",
+  "order": 7,
+  "stepFree": "Unknown",
+  "osmRef": "w288085179",
+  "facilities": []
+ },
+ {
+  "slug": "lrt1-tayuman",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Tayuman",
+  "otherNames": null,
+  "longitude": 120.982723,
+  "latitude": 14.6167,
+  "areaCode": "1380600000",
+  "order": 8,
+  "stepFree": "Unknown",
+  "osmRef": "w288010747",
+  "facilities": []
+ },
+ {
+  "slug": "lrt1-bambang",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Bambang",
+  "otherNames": null,
+  "longitude": 120.982467,
+  "latitude": 14.611115,
+  "areaCode": "1380600000",
+  "order": 9,
+  "stepFree": "Unknown",
+  "osmRef": "w187134601",
+  "facilities": []
+ },
+ {
+  "slug": "lrt1-doroteo-jose",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Doroteo Jose",
+  "otherNames": "D. Jose",
+  "longitude": 120.982051,
+  "latitude": 14.605294,
+  "areaCode": "1380600000",
+  "order": 10,
+  "stepFree": "Yes",
+  "osmRef": "w112644274",
+  "facilities": [
+   {
+    "key": "lrt1-doroteo-jose/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt1-doroteo-jose/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt1-carriedo",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Carriedo",
+  "otherNames": null,
+  "longitude": 120.981364,
+  "latitude": 14.59917,
+  "areaCode": "1380600000",
+  "order": 11,
+  "stepFree": "Unknown",
+  "osmRef": "w288089644",
+  "facilities": [
+   {
+    "key": "lrt1-carriedo/toilet-1",
+    "kind": "Toilet",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt1-central-terminal",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Central Terminal",
+  "otherNames": "Central",
+  "longitude": 120.981705,
+  "latitude": 14.59282,
+  "areaCode": "1380600000",
+  "order": 12,
+  "stepFree": "Unknown",
+  "osmRef": "w1589919524",
+  "facilities": []
+ },
+ {
+  "slug": "lrt1-united-nations",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "United Nations",
+  "otherNames": "UN Avenue",
+  "longitude": 120.984674,
+  "latitude": 14.582549,
+  "areaCode": "1380600000",
+  "order": 13,
+  "stepFree": "Unknown",
+  "osmRef": "w809323036",
+  "facilities": []
+ },
+ {
+  "slug": "lrt1-pedro-gil",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Pedro Gil",
+  "otherNames": null,
+  "longitude": 120.98802,
+  "latitude": 14.576575,
+  "areaCode": "1380600000",
+  "order": 14,
+  "stepFree": "Unknown",
+  "osmRef": "w288126519",
+  "facilities": []
+ },
+ {
+  "slug": "lrt1-quirino",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Quirino",
+  "otherNames": null,
+  "longitude": 120.991526,
+  "latitude": 14.570288,
+  "areaCode": "1380600000",
+  "order": 15,
+  "stepFree": "Unknown",
+  "osmRef": "w288126517",
+  "facilities": []
+ },
+ {
+  "slug": "lrt1-vito-cruz",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Vito Cruz",
+  "otherNames": null,
+  "longitude": 120.994751,
+  "latitude": 14.56347,
+  "areaCode": "1380600000",
+  "order": 16,
+  "stepFree": "Unknown",
+  "osmRef": "w288126518",
+  "facilities": []
+ },
+ {
+  "slug": "lrt1-gil-puyat",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Gil Puyat",
+  "otherNames": "Buendia",
+  "longitude": 120.997166,
+  "latitude": 14.554181,
+  "areaCode": "1381100000",
+  "order": 17,
+  "stepFree": "Unknown",
+  "osmRef": "w288127159",
+  "facilities": []
+ },
+ {
+  "slug": "lrt1-libertad",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Libertad",
+  "otherNames": null,
+  "longitude": 120.998637,
+  "latitude": 14.547751,
+  "areaCode": "1381100000",
+  "order": 18,
+  "stepFree": "Unknown",
+  "osmRef": "w290088413",
+  "facilities": []
+ },
+ {
+  "slug": "lrt1-edsa",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "EDSA",
+  "otherNames": "Taft",
+  "longitude": 121.000619,
+  "latitude": 14.538843,
+  "areaCode": "1381100000",
+  "order": 19,
+  "stepFree": "Yes",
+  "osmRef": "w222628891",
+  "facilities": [
+   {
+    "key": "lrt1-edsa/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt1-baclaran",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Baclaran",
+  "otherNames": null,
+  "longitude": 120.998398,
+  "latitude": 14.534288,
+  "areaCode": "1381100000",
+  "order": 20,
+  "stepFree": "No",
+  "osmRef": "w290189159",
+  "facilities": []
+ },
+ {
+  "slug": "lrt1-redemptorist-aseana",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Redemptorist–Aseana",
+  "otherNames": "Redemptorist, Aseana",
+  "longitude": 120.992938,
+  "latitude": 14.530279,
+  "areaCode": "1381000000",
+  "order": 21,
+  "stepFree": "Yes",
+  "osmRef": "w900558095",
+  "facilities": [
+   {
+    "key": "lrt1-redemptorist-aseana/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt1-redemptorist-aseana/elevator-2",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt1-redemptorist-aseana/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt1-mia-road",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "MIA Road",
+  "otherNames": "MIA",
+  "longitude": 120.992987,
+  "latitude": 14.518432,
+  "areaCode": "1381000000",
+  "order": 22,
+  "stepFree": "Yes",
+  "osmRef": "w797744977",
+  "facilities": [
+   {
+    "key": "lrt1-mia-road/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt1-mia-road/elevator-2",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt1-mia-road/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt1-pitx",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "PITX",
+  "otherNames": "Asia World, Parañaque Integrated Terminal Exchange",
+  "longitude": 120.991279,
+  "latitude": 14.50831,
+  "areaCode": "1381000000",
+  "order": 23,
+  "stepFree": "Yes",
+  "osmRef": "w586033800",
+  "facilities": [
+   {
+    "key": "lrt1-pitx/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt1-pitx/elevator-2",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt1-pitx/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "lrt1-pitx/escalator-2",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt1-ninoy-aquino-avenue",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Ninoy Aquino Avenue",
+  "otherNames": "Ninoy Aquino",
+  "longitude": 120.994373,
+  "latitude": 14.49889,
+  "areaCode": "1381000000",
+  "order": 24,
+  "stepFree": "Yes",
+  "osmRef": "w798212098",
+  "facilities": [
+   {
+    "key": "lrt1-ninoy-aquino-avenue/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt1-ninoy-aquino-avenue/elevator-2",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt1-ninoy-aquino-avenue/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt1-dr-santos",
+  "line": "lrt1",
+  "lineName": "LRT-1",
+  "name": "Dr. Santos",
+  "otherNames": "Sucat",
+  "longitude": 120.989572,
+  "latitude": 14.485234,
+  "areaCode": "1381000000",
+  "order": 25,
+  "stepFree": "Yes",
+  "osmRef": "w923624587",
+  "facilities": [
+   {
+    "key": "lrt1-dr-santos/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt1-dr-santos/elevator-2",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt1-dr-santos/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt2-recto",
+  "line": "lrt2",
+  "lineName": "LRT-2",
+  "name": "Recto",
+  "otherNames": null,
+  "longitude": 120.983371,
+  "latitude": 14.603507,
+  "areaCode": "1380600000",
+  "order": 1,
+  "stepFree": "Yes",
+  "osmRef": "w179240108",
+  "facilities": [
+   {
+    "key": "lrt2-recto/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-recto/elevator-2",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-recto/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt2-legarda",
+  "line": "lrt2",
+  "lineName": "LRT-2",
+  "name": "Legarda",
+  "otherNames": null,
+  "longitude": 120.992569,
+  "latitude": 14.600877,
+  "areaCode": "1380600000",
+  "order": 2,
+  "stepFree": "Yes",
+  "osmRef": "w28788659",
+  "facilities": [
+   {
+    "key": "lrt2-legarda/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-legarda/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt2-pureza",
+  "line": "lrt2",
+  "lineName": "LRT-2",
+  "name": "Pureza",
+  "otherNames": null,
+  "longitude": 121.005094,
+  "latitude": 14.601677,
+  "areaCode": "1380600000",
+  "order": 3,
+  "stepFree": "Yes",
+  "osmRef": "w188168854",
+  "facilities": [
+   {
+    "key": "lrt2-pureza/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-pureza/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt2-v-mapa",
+  "line": "lrt2",
+  "lineName": "LRT-2",
+  "name": "V. Mapa",
+  "otherNames": "Mapa",
+  "longitude": 121.017157,
+  "latitude": 14.604049,
+  "areaCode": "1380600000",
+  "order": 4,
+  "stepFree": "Yes",
+  "osmRef": "w806499404",
+  "facilities": [
+   {
+    "key": "lrt2-v-mapa/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-v-mapa/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt2-j-ruiz",
+  "line": "lrt2",
+  "lineName": "LRT-2",
+  "name": "J. Ruiz",
+  "otherNames": null,
+  "longitude": 121.026099,
+  "latitude": 14.610569,
+  "areaCode": "1381400000",
+  "order": 5,
+  "stepFree": "Yes",
+  "osmRef": "w188168853",
+  "facilities": [
+   {
+    "key": "lrt2-j-ruiz/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-j-ruiz/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt2-gilmore",
+  "line": "lrt2",
+  "lineName": "LRT-2",
+  "name": "Gilmore",
+  "otherNames": null,
+  "longitude": 121.034146,
+  "latitude": 14.613536,
+  "areaCode": "1381300000",
+  "order": 6,
+  "stepFree": "Yes",
+  "osmRef": "w188169761",
+  "facilities": [
+   {
+    "key": "lrt2-gilmore/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-gilmore/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt2-betty-go-belmonte",
+  "line": "lrt2",
+  "lineName": "LRT-2",
+  "name": "Betty Go-Belmonte",
+  "otherNames": "Betty Go",
+  "longitude": 121.042706,
+  "latitude": 14.618597,
+  "areaCode": "1381300000",
+  "order": 7,
+  "stepFree": "Yes",
+  "osmRef": "w113358959",
+  "facilities": [
+   {
+    "key": "lrt2-betty-go-belmonte/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-betty-go-belmonte/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt2-araneta-center-cubao",
+  "line": "lrt2",
+  "lineName": "LRT-2",
+  "name": "Araneta Center–Cubao",
+  "otherNames": "Cubao",
+  "longitude": 121.053125,
+  "latitude": 14.622861,
+  "areaCode": "1381300000",
+  "order": 8,
+  "stepFree": "Yes",
+  "osmRef": "w184582280",
+  "facilities": [
+   {
+    "key": "lrt2-araneta-center-cubao/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-araneta-center-cubao/elevator-2",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-araneta-center-cubao/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt2-anonas",
+  "line": "lrt2",
+  "lineName": "LRT-2",
+  "name": "Anonas",
+  "otherNames": null,
+  "longitude": 121.064723,
+  "latitude": 14.627986,
+  "areaCode": "1381300000",
+  "order": 9,
+  "stepFree": "Yes",
+  "osmRef": "w188169786",
+  "facilities": [
+   {
+    "key": "lrt2-anonas/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-anonas/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt2-katipunan",
+  "line": "lrt2",
+  "lineName": "LRT-2",
+  "name": "Katipunan",
+  "otherNames": null,
+  "longitude": 121.072916,
+  "latitude": 14.631083,
+  "areaCode": "1381300000",
+  "order": 10,
+  "stepFree": "Yes",
+  "osmRef": "w402888750",
+  "facilities": [
+   {
+    "key": "lrt2-katipunan/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "lrt2-katipunan/escalator-2",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "lrt2-katipunan/escalator-3",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "lrt2-katipunan/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt2-santolan",
+  "line": "lrt2",
+  "lineName": "LRT-2",
+  "name": "Santolan",
+  "otherNames": null,
+  "longitude": 121.085964,
+  "latitude": 14.622108,
+  "areaCode": "1381200000",
+  "order": 11,
+  "stepFree": "Yes",
+  "osmRef": "w30411347",
+  "facilities": [
+   {
+    "key": "lrt2-santolan/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-santolan/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt2-marikina-pasig",
+  "line": "lrt2",
+  "lineName": "LRT-2",
+  "name": "Marikina–Pasig",
+  "otherNames": "Marikina",
+  "longitude": 121.100648,
+  "latitude": 14.620441,
+  "areaCode": "1381200000",
+  "order": 12,
+  "stepFree": "Yes",
+  "osmRef": "w513224845",
+  "facilities": [
+   {
+    "key": "lrt2-marikina-pasig/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-marikina-pasig/elevator-2",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-marikina-pasig/elevator-3",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-marikina-pasig/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "lrt2-antipolo",
+  "line": "lrt2",
+  "lineName": "LRT-2",
+  "name": "Antipolo",
+  "otherNames": null,
+  "longitude": 121.121309,
+  "latitude": 14.62477,
+  "areaCode": "0405802000",
+  "order": 13,
+  "stepFree": "Yes",
+  "osmRef": "w576938325",
+  "facilities": [
+   {
+    "key": "lrt2-antipolo/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-antipolo/elevator-2",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "lrt2-antipolo/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "lrt2-antipolo/escalator-2",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "mrt3-north-avenue",
+  "line": "mrt3",
+  "lineName": "MRT-3",
+  "name": "North Avenue",
+  "otherNames": null,
+  "longitude": 121.032331,
+  "latitude": 14.652169,
+  "areaCode": "1381300000",
+  "order": 1,
+  "stepFree": "Yes",
+  "osmRef": "w222628892",
+  "facilities": [
+   {
+    "key": "mrt3-north-avenue/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-north-avenue/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "mrt3-quezon-avenue",
+  "line": "mrt3",
+  "lineName": "MRT-3",
+  "name": "Quezon Avenue",
+  "otherNames": null,
+  "longitude": 121.038575,
+  "latitude": 14.642555,
+  "areaCode": "1381300000",
+  "order": 2,
+  "stepFree": "Yes",
+  "osmRef": "w128196488",
+  "facilities": [
+   {
+    "key": "mrt3-quezon-avenue/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-quezon-avenue/elevator-2",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-quezon-avenue/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "mrt3-gma-kamuning",
+  "line": "mrt3",
+  "lineName": "MRT-3",
+  "name": "GMA Kamuning",
+  "otherNames": "Kamuning",
+  "longitude": 121.043294,
+  "latitude": 14.635347,
+  "areaCode": "1381300000",
+  "order": 3,
+  "stepFree": "Yes",
+  "osmRef": "w30262758",
+  "facilities": [
+   {
+    "key": "mrt3-gma-kamuning/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-gma-kamuning/elevator-2",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-gma-kamuning/elevator-3",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-gma-kamuning/elevator-4",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-gma-kamuning/escalator-1",
+    "kind": "Escalator",
+    "label": "Northbound side"
+   },
+   {
+    "key": "mrt3-gma-kamuning/escalator-2",
+    "kind": "Escalator",
+    "label": "Southbound side"
+   }
+  ]
+ },
+ {
+  "slug": "mrt3-araneta-center-cubao",
+  "line": "mrt3",
+  "lineName": "MRT-3",
+  "name": "Araneta Center–Cubao",
+  "otherNames": "Cubao",
+  "longitude": 121.051073,
+  "latitude": 14.619484,
+  "areaCode": "1381300000",
+  "order": 4,
+  "stepFree": "Yes",
+  "osmRef": "n11329697351",
+  "facilities": [
+   {
+    "key": "mrt3-araneta-center-cubao/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-araneta-center-cubao/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "mrt3-santolan-annapolis",
+  "line": "mrt3",
+  "lineName": "MRT-3",
+  "name": "Santolan–Annapolis",
+  "otherNames": "Santolan",
+  "longitude": 121.056524,
+  "latitude": 14.607856,
+  "areaCode": "1381300000",
+  "order": 5,
+  "stepFree": "Yes",
+  "osmRef": "w95496202",
+  "facilities": [
+   {
+    "key": "mrt3-santolan-annapolis/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-santolan-annapolis/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "mrt3-ortigas",
+  "line": "mrt3",
+  "lineName": "MRT-3",
+  "name": "Ortigas",
+  "otherNames": null,
+  "longitude": 121.056716,
+  "latitude": 14.587862,
+  "areaCode": "1380500000",
+  "order": 6,
+  "stepFree": "Yes",
+  "osmRef": "w60194145",
+  "facilities": [
+   {
+    "key": "mrt3-ortigas/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-ortigas/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "mrt3-shaw-boulevard",
+  "line": "mrt3",
+  "lineName": "MRT-3",
+  "name": "Shaw Boulevard",
+  "otherNames": "Shaw",
+  "longitude": 121.053479,
+  "latitude": 14.581065,
+  "areaCode": "1380500000",
+  "order": 7,
+  "stepFree": "Yes",
+  "osmRef": "n11329697352",
+  "facilities": [
+   {
+    "key": "mrt3-shaw-boulevard/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-shaw-boulevard/elevator-2",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-shaw-boulevard/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "mrt3-shaw-boulevard/escalator-2",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "mrt3-boni",
+  "line": "mrt3",
+  "lineName": "MRT-3",
+  "name": "Boni",
+  "otherNames": null,
+  "longitude": 121.048189,
+  "latitude": 14.573774,
+  "areaCode": "1380500000",
+  "order": 8,
+  "stepFree": "Yes",
+  "osmRef": "w60198083",
+  "facilities": [
+   {
+    "key": "mrt3-boni/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "mrt3-boni/escalator-2",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "mrt3-boni/elevator-1",
+    "kind": "Elevator",
+    "label": "Northbound side"
+   },
+   {
+    "key": "mrt3-boni/elevator-2",
+    "kind": "Elevator",
+    "label": "Southbound side"
+   }
+  ]
+ },
+ {
+  "slug": "mrt3-guadalupe",
+  "line": "mrt3",
+  "lineName": "MRT-3",
+  "name": "Guadalupe",
+  "otherNames": null,
+  "longitude": 121.045536,
+  "latitude": 14.567114,
+  "areaCode": "1380300000",
+  "order": 9,
+  "stepFree": "Yes",
+  "osmRef": "w60618740",
+  "facilities": [
+   {
+    "key": "mrt3-guadalupe/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-guadalupe/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "mrt3-buendia",
+  "line": "mrt3",
+  "lineName": "MRT-3",
+  "name": "Buendia",
+  "otherNames": null,
+  "longitude": 121.034222,
+  "latitude": 14.554371,
+  "areaCode": "1380300000",
+  "order": 10,
+  "stepFree": "Yes",
+  "osmRef": "w112320439",
+  "facilities": [
+   {
+    "key": "mrt3-buendia/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "mrt3-buendia/escalator-2",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "mrt3-buendia/escalator-3",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "mrt3-buendia/escalator-4",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "mrt3-buendia/escalator-5",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "mrt3-buendia/elevator-1",
+    "kind": "Elevator",
+    "label": "Northbound side"
+   },
+   {
+    "key": "mrt3-buendia/elevator-2",
+    "kind": "Elevator",
+    "label": "Southbound side"
+   }
+  ]
+ },
+ {
+  "slug": "mrt3-ayala",
+  "line": "mrt3",
+  "lineName": "MRT-3",
+  "name": "Ayala",
+  "otherNames": null,
+  "longitude": 121.027919,
+  "latitude": 14.549194,
+  "areaCode": "1380300000",
+  "order": 11,
+  "stepFree": "Yes",
+  "osmRef": "w27663063",
+  "facilities": [
+   {
+    "key": "mrt3-ayala/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-ayala/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "mrt3-ayala/toilet-1",
+    "kind": "Toilet",
+    "label": null
+   }
+  ]
+ },
+ {
+  "slug": "mrt3-magallanes",
+  "line": "mrt3",
+  "lineName": "MRT-3",
+  "name": "Magallanes",
+  "otherNames": null,
+  "longitude": 121.019392,
+  "latitude": 14.541945,
+  "areaCode": "1380300000",
+  "order": 12,
+  "stepFree": "Yes",
+  "osmRef": "w222628890",
+  "facilities": [
+   {
+    "key": "mrt3-magallanes/elevator-1",
+    "kind": "Elevator",
+    "label": "Northbound side"
+   },
+   {
+    "key": "mrt3-magallanes/elevator-2",
+    "kind": "Elevator",
+    "label": "Southbound side"
+   },
+   {
+    "key": "mrt3-magallanes/escalator-1",
+    "kind": "Escalator",
+    "label": "Northbound side"
+   },
+   {
+    "key": "mrt3-magallanes/escalator-2",
+    "kind": "Escalator",
+    "label": "Southbound side"
+   }
+  ]
+ },
+ {
+  "slug": "mrt3-taft-avenue",
+  "line": "mrt3",
+  "lineName": "MRT-3",
+  "name": "Taft Avenue",
+  "otherNames": "Taft",
+  "longitude": 121.001818,
+  "latitude": 14.537564,
+  "areaCode": "1381100000",
+  "order": 13,
+  "stepFree": "Yes",
+  "osmRef": "w222628889",
+  "facilities": [
+   {
+    "key": "mrt3-taft-avenue/elevator-1",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-taft-avenue/elevator-2",
+    "kind": "Elevator",
+    "label": null
+   },
+   {
+    "key": "mrt3-taft-avenue/escalator-1",
+    "kind": "Escalator",
+    "label": null
+   },
+   {
+    "key": "mrt3-taft-avenue/toilet-1",
+    "kind": "Toilet",
+    "label": null
+   }
+  ]
+ }
+]
