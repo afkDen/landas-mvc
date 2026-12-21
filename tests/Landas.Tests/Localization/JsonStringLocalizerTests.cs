@@ -65,7 +65,7 @@ public class JsonStringLocalizerTests
     }
 
     [Test]
-    public void UnknownKey_returns_the_key_without_an_error()
+    public void Unknown_key_returns_the_key_without_an_error()
     {
         // Act
         var result = _text["no_such_key"];

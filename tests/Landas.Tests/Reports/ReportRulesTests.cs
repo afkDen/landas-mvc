@@ -58,7 +58,7 @@ public class ReportRulesTests
     }
 
     [Test]
-    public void SomeoneWithin50MetersOfTheRealSpot_is_always_close_enough_to_the_public_one()
+    public void Someone_within_50_meters_of_the_real_spot_is_always_close_enough_to_the_public_one()
     {
         // Arrange: spots spread over one square of the public grid, each with a person 50 m away in every direction.
         var tooFar = new List<double>();

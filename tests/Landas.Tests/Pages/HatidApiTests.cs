@@ -7,7 +7,7 @@ namespace Landas.Tests.Pages;
 public class HatidApiTests : DatabaseTest
 {
     [Test]
-    public async Task AWalk_from_start_to_arrival_is_seen_through_the_link_only()
+    public async Task A_walk_from_start_to_arrival_is_seen_through_the_link_only()
     {
         // Arrange
         var walker = await AddUserAsync();

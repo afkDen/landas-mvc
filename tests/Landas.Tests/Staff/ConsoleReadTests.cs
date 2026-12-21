@@ -8,7 +8,7 @@ namespace Landas.Tests.Staff;
 public class ConsoleReadTests : StaffDatabaseTest
 {
     [Test]
-    public async Task AnOfficer_sees_their_area_the_areas_inside_and_no_other()
+    public async Task An_officer_sees_their_area_the_areas_inside_and_no_other()
     {
         // Arrange
         var region = await AddAreaAsync();
@@ -69,7 +69,7 @@ public class ConsoleReadTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task ARepairFixedLongAgo_leaves_the_console()
+    public async Task A_repair_fixed_long_ago_leaves_the_console()
     {
         // Act
         var city = await AddAreaAsync();

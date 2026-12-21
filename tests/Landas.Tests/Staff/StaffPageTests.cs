@@ -104,7 +104,7 @@ public partial class StaffPageTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task ARepair_is_planned_edited_and_marked_done_with_one_message_each_time()
+    public async Task A_repair_is_planned_edited_and_marked_done_with_one_message_each_time()
     {
         // Arrange
         var browser = await App.CreateBrowserForAsync(await AddOfficerAsync());
@@ -135,7 +135,7 @@ public partial class StaffPageTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task ARepairPlan_with_a_note_that_is_too_long_shows_the_form_again()
+    public async Task A_repair_plan_with_a_note_that_is_too_long_shows_the_form_again()
     {
         // Arrange
         var browser = await App.CreateBrowserForAsync(await AddOfficerAsync());
@@ -169,7 +169,7 @@ public partial class StaffPageTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task ARole_is_given_and_removed_through_the_forms()
+    public async Task A_role_is_given_and_removed_through_the_forms()
     {
         // Arrange
         var browser = await App.CreateBrowserForAsync(await AddAdminAsync());
@@ -190,7 +190,7 @@ public partial class StaffPageTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task AnAreaAndAProblemKind_are_added_through_the_forms()
+    public async Task An_area_and_a_problem_kind_are_added_through_the_forms()
     {
         // Arrange
         var browser = await App.CreateBrowserForAsync(await AddAdminAsync());
@@ -210,7 +210,7 @@ public partial class StaffPageTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task AShortProblemWithoutHours_and_an_unknown_icon_are_refused()
+    public async Task A_short_problem_without_hours_and_an_unknown_icon_are_refused()
     {
         // Arrange
         var browser = await App.CreateBrowserForAsync(await AddAdminAsync());
@@ -227,7 +227,7 @@ public partial class StaffPageTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task ThePageYou_shows_staff_tools_only_to_staff()
+    public async Task The_page_you_shows_staff_tools_only_to_staff()
     {
         // Act
         var officer = await App.CreateBrowserForAsync(await AddOfficerAsync());

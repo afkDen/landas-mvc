@@ -41,7 +41,7 @@ public class StaticPagesTests
     }
 
     [Test]
-    public async Task UnknownAddress_shows_the_friendly_404()
+    public async Task Unknown_address_shows_the_friendly_404()
     {
         // Act
         var response = await _client.GetAsync("/no-such-page");

@@ -24,14 +24,14 @@ public class AdminServiceTests : StaffDatabaseTest
     [TestCase("Mani", null)]
     [TestCase("9999999999", null)]
     [TestCase("", null)]
-    public async Task AnAreaField_accepts_a_name_or_a_number_from_the_list(string typed, string? code)
+    public async Task An_area_field_accepts_a_name_or_a_number_from_the_list(string typed, string? code)
     {
         // Act and assert
         Assert.That(await Get<IAreaService>().FindCodeAsync(typed), Is.EqualTo(code));
     }
 
     [Test]
-    public async Task GivingARole_finds_the_account_and_the_area()
+    public async Task Giving_a_role_finds_the_account_and_the_area()
     {
         // Arrange
         var admin = await AddAdminAsync();
@@ -47,7 +47,7 @@ public class AdminServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task GivingARole_says_which_field_is_wrong()
+    public async Task Giving_a_role_says_which_field_is_wrong()
     {
         // Arrange
         var admin = await AddAdminAsync();
@@ -66,7 +66,7 @@ public class AdminServiceTests : StaffDatabaseTest
     [TestCase(StaffRole.Officer, false)]
     [TestCase(StaffRole.Moderator, false)]
     [TestCase(StaffRole.Organizer, true)]
-    public async Task ABarangay_is_too_small_for_roles_that_work_with_reports(StaffRole role, bool allowed)
+    public async Task A_barangay_is_too_small_for_roles_that_work_with_reports(StaffRole role, bool allowed)
     {
         // Arrange
         var admin = await AddAdminAsync();
@@ -83,7 +83,7 @@ public class AdminServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task SomeoneWhoIsNotAnAdmin_cannot_change_anything()
+    public async Task Someone_who_is_not_an_admin_cannot_change_anything()
     {
         // Arrange
         var officer = await AddOfficerAsync();
@@ -108,7 +108,7 @@ public class AdminServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task AnArea_can_be_added_edited_and_deleted_but_not_from_an_old_page()
+    public async Task An_area_can_be_added_edited_and_deleted_but_not_from_an_old_page()
     {
         // Arrange
         const string code = "1380600902";
@@ -133,7 +133,7 @@ public class AdminServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task AnArea_needs_a_free_number_and_a_parent_that_is_not_inside_it()
+    public async Task An_area_needs_a_free_number_and_a_parent_that_is_not_inside_it()
     {
         // Arrange
         var admin = await AddAdminAsync();
@@ -152,7 +152,7 @@ public class AdminServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task AnAreaInUse_cannot_be_deleted()
+    public async Task An_area_in_use_cannot_be_deleted()
     {
         // Arrange
         var admin = await AddAdminAsync();
@@ -168,7 +168,7 @@ public class AdminServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task AKindNoReportUses_is_deleted_and_a_kind_in_use_is_switched_off()
+    public async Task A_kind_no_report_uses_is_deleted_and_a_kind_in_use_is_switched_off()
     {
         // Arrange
         var admin = await AddAdminAsync();
@@ -189,7 +189,7 @@ public class AdminServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task AKindInUse_keeps_how_long_it_lasts()
+    public async Task A_kind_in_use_keeps_how_long_it_lasts()
     {
         // Arrange
         var admin = await AddAdminAsync();
@@ -205,7 +205,7 @@ public class AdminServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task TheLog_names_people_and_areas_newest_first_and_pages()
+    public async Task The_log_names_people_and_areas_newest_first_and_pages()
     {
         // Arrange
         var admin = await AddAdminAsync();
@@ -226,7 +226,7 @@ public class AdminServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task TheLog_keeps_a_line_when_the_account_is_gone()
+    public async Task The_log_keeps_a_line_when_the_account_is_gone()
     {
         // Arrange
         Db.ActivityLogs.Add(new ActivityLog

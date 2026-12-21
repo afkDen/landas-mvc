@@ -8,15 +8,14 @@ LANDAS is finished for the course. [SPEC.md](SPEC.md) lists every feature, and a
 
 ## What it looks like
 
-On a phone, from the left: the map home, a planned walk to Quiapo Church with its choices, and the form for reporting a problem.
+On a phone, from the left: the map home, a planned walk to Quiapo Church, the form for reporting a problem, and the map at night, which marks the streets that have lights.
 
-| Map home | Planned walk | Report a problem |
-|---|---|---|
-| ![The map home on a phone, centred on the walker in Manila, with a search box and the nearest stations below](docs/pictures/phone-map.jpg) | ![A planned walk from Ermita to Quiapo Church on a phone, with the easiest route in blue and the balanced route listed below](docs/pictures/phone-route.jpg) | ![The report form on a phone with Flooding chosen and a pin on the map near General Malvar Street](docs/pictures/phone-report.jpg) |
-
-The same map turns dark at night and marks the streets that have lights.
-
-![The map home on a phone at night, with a dark map and dots on the lit streets](docs/pictures/phone-night.jpg)
+<p>
+  <img src="docs/pictures/phone-map.jpg" width="200" alt="The map home on a phone, centred on the walker in Manila, with a search box and the nearest stations below">
+  <img src="docs/pictures/phone-route.jpg" width="200" alt="A planned walk from Ermita to Quiapo Church on a phone, with the easiest route in blue and the balanced route listed below">
+  <img src="docs/pictures/phone-report.jpg" width="200" alt="The report form on a phone with Flooding chosen and a pin on the map near General Malvar Street">
+  <img src="docs/pictures/phone-night.jpg" width="200" alt="The map home on a phone at night, with a dark map and dots on the lit streets">
+</p>
 
 On a computer the route planner sits beside the map. City officers get a console for their area.
 

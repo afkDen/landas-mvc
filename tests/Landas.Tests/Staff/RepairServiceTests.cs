@@ -164,7 +164,7 @@ public class RepairServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task OneAnswer_is_not_enough_to_call_it_fixed()
+    public async Task One_answer_is_not_enough_to_call_it_fixed()
     {
         // Arrange
         var officer = await AddOfficerAsync();
@@ -253,7 +253,7 @@ public class RepairServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task AnOfficerOfAnotherCity_cannot_read_or_change_anything()
+    public async Task An_officer_of_another_city_cannot_read_or_change_anything()
     {
         // Arrange
         var officer = await AddOfficerAsync();

@@ -36,7 +36,7 @@ public partial class TranslationTests
     }
 
     [Test]
-    public void NoText_is_empty()
+    public void No_text_is_empty()
     {
         // Act
         var empty = _english.Concat(_filipino).Where(text => text.Value.ToString().Trim().Length == 0).Select(text => text.Key);
@@ -46,7 +46,7 @@ public partial class TranslationTests
     }
 
     [Test]
-    public void EveryKeyUsedInCode_exists()
+    public void Every_key_used_in_code_exists()
     {
         // Arrange
         var used = SourceFiles().SelectMany(file => KeyInCode().Matches(File.ReadAllText(file))
@@ -60,7 +60,7 @@ public partial class TranslationTests
     }
 
     [Test]
-    public void EveryIconUsedInAView_is_in_the_sprite()
+    public void Every_icon_used_in_a_view_is_in_the_sprite()
     {
         // Arrange
         var sprite = File.ReadAllText(Path.Combine(WebFolder, "wwwroot", "icons", "sprite.svg"));

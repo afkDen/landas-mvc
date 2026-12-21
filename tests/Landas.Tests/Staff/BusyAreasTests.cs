@@ -30,7 +30,7 @@ public class BusyAreasTests
     }
 
     [Test]
-    public void OnePersonWithManyReports_counts_once()
+    public void One_person_with_many_reports_counts_once()
     {
         // Arrange
         var person = Guid.NewGuid();
@@ -64,7 +64,7 @@ public class BusyAreasTests
     }
 
     [Test]
-    public void ASquare_holds_its_reports_and_names_the_most_common_kind()
+    public void A_square_holds_its_reports_and_names_the_most_common_kind()
     {
         // Arrange
         List<Sighting> sightings =

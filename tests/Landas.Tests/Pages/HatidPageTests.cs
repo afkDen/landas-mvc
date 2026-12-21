@@ -54,7 +54,7 @@ public partial class HatidPageTests : DatabaseTest
     [TestCase("/hatid", "start.js")]
     [TestCase("/h/abc", "viewer.js")]
     [TestCase("/hatid/bar", "bar.js")]
-    public async Task EveryTextAScriptUses_is_on_its_page(string page, string script)
+    public async Task Every_text_a_script_uses_is_on_its_page(string page, string script)
     {
         // Arrange
         using var browser = App.CreateBrowser();

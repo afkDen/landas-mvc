@@ -20,7 +20,7 @@ public class DisplaySettingsTests
     [TestCase("dark")]
     [TestCase("pink.large.high.on")]
     [TestCase("dark.\"><script>.high.on")]
-    public void MissingOrChangedCookie_gives_the_usual_look(string? cookie)
+    public void Missing_or_changed_cookie_gives_the_usual_look(string? cookie)
     {
         // Act and assert
         Assert.That(DisplaySettings.FromCookie(cookie), Is.EqualTo(new DisplaySettings()));

@@ -28,7 +28,7 @@ public class RepairRulesTests
     [TestCase(BarrierStage.StillThere, true)]
     [TestCase(BarrierStage.Checking, false)]
     [TestCase(BarrierStage.Fixed, false)]
-    public void APlan_can_change_only_while_the_office_has_work_to_do(BarrierStage stage, bool expected)
+    public void A_plan_can_change_only_while_the_office_has_work_to_do(BarrierStage stage, bool expected)
     {
         // Act and assert
         Assert.That(RepairRules.CanEdit(stage), Is.EqualTo(expected));
@@ -39,7 +39,7 @@ public class RepairRulesTests
     [TestCase(BarrierStage.Planned, true, false)]
     [TestCase(BarrierStage.StillThere, false, false)]
     [TestCase(BarrierStage.Fixed, false, false)]
-    public void APlan_can_be_deleted_only_before_the_work(BarrierStage stage, bool wasDone, bool expected)
+    public void A_plan_can_be_deleted_only_before_the_work(BarrierStage stage, bool wasDone, bool expected)
     {
         // Act and assert
         Assert.That(RepairRules.CanDelete(stage, wasDone), Is.EqualTo(expected));

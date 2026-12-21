@@ -91,7 +91,7 @@ public class StationPageTests : DatabaseTest
     }
 
     [Test]
-    public async Task AMadeUpStation_offers_no_page_on_the_map()
+    public async Task A_made_up_station_offers_no_page_on_the_map()
     {
         // Arrange
         using var browser = await SignInAsync(StaffRole.Admin, null);
@@ -114,7 +114,7 @@ public class StationPageTests : DatabaseTest
     }
 
     [Test]
-    public async Task ABuilding_can_be_added_changed_and_deleted_by_an_admin()
+    public async Task A_building_can_be_added_changed_and_deleted_by_an_admin()
     {
         // Arrange
         using var browser = await SignInAsync(StaffRole.Admin, null);
@@ -142,7 +142,7 @@ public class StationPageTests : DatabaseTest
     }
 
     [Test]
-    public async Task ABuildingForm_with_mistakes_says_what_to_fix()
+    public async Task A_building_form_with_mistakes_says_what_to_fix()
     {
         // Arrange
         using var browser = await SignInAsync(StaffRole.Admin, null);
