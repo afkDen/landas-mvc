@@ -113,7 +113,7 @@
   "needs_default": "Magiging aktibong profile mo ang Karaniwan.",
   "needs_based": "Batay sa {profile}",
   "needs_source_none": "Walang limitasyon dito",
-  "needs_source_landas": "Mungkahi ng LANDAS",
+  "needs_source_landas": "Default ng LANDAS",
   "needs_source_mutcd": "Bilis ng lakad sa ilaw-trapiko ng US (MUTCD)",
   "needs_based_on": "Nagsisimula sa",
   "needs_ready_made": "Handa na: {value}. Pinagmulan: {source}.",
