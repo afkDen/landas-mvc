@@ -79,7 +79,7 @@ public partial class WholeJourneyTests
         // Assert
         Assert.That(editForm.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(afterEdit, Does.Contain("the cart is gone, a bin is there"));
-        Assert.That(stale.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
+        Assert.That(stale.StatusCode, Is.EqualTo(HttpStatusCode.OK), "the form comes back with the typed words");
         Assert.That((await Reload().Reports.SingleAsync(r => r.Id == report.Id)).Note, Is.EqualTo("the cart is gone, a bin is there"),
             "the stale form did not overwrite the newer words");
 
