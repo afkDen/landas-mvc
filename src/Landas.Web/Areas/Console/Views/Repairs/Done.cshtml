@@ -1,0 +1,18 @@
+@model RepairQuestion
+@{
+    ViewData["Title"] = T["console_done_title"].Value;
+    ViewData["HideNav"] = true;
+}
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <h1 id="task-title">@T["console_done_title"]</h1>
+        <p><b>@Model.Barrier.Kind.Name()</b>, <partial name="_BarrierPlace" model="Model.Barrier" /></p>
+        <p>@T["console_done_ask"]</p>
+        <form method="post" class="form-page">
+            <input type="hidden" name="reportId" value="@Model.Barrier.ReportId" />
+            <input type="hidden" asp-for="RowVersion" />
+            <button type="submit" class="btn btn-primary">@T["console_done_yes_button"]</button>
+            <a class="btn btn-secondary" asp-controller="Barriers" asp-action="Details" asp-route-id="@Model.Barrier.ReportId">@T["console_done_no_button"]</a>
+        </form>
+    </section>
+</div>

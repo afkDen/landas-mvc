@@ -1,0 +1,81 @@
+/* What is in the way: rows (gazetteer), 64 px, icon, name and one plain line. */
+
+/* Ready to send. */
+.rp-more summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: 700;
+  cursor: pointer;
+}
+.rp-more summary {
+  list-style: none;
+}
+.rp-more summary::-webkit-details-marker {
+  display: none;
+}
+/* A small chevron says the line opens; it turns when open. */
+.rp-more summary::after {
+  content: '';
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline-start: var(--s1);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-0.15em) rotate(45deg);
+}
+.rp-more[open] summary::after {
+  transform: translateY(0.1em) rotate(-135deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='off']) .rp-more summary::after {
+    transition: transform var(--t-ui) var(--ease-out);
+  }
+}
+.rp-more p {
+  color: var(--ink-2);
+  margin-top: var(--s2);
+}
+
+/* After arrival: two quick questions at most. */
+.rp-ask {
+  display: grid;
+  gap: var(--s3);
+  width: 100%;
+  text-align: start;
+}
+.rp-ask.ls-card {
+  padding: var(--s5);
+}
+.rp-ask h2 {
+  font: 700 var(--fs-section) / 1.25 var(--font-sans);
+}
+.rp-ask-question {
+  font-size: var(--fs-lead);
+  font-weight: 700;
+}
+.rp-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.rp-answers > * {
+  flex: 1 1 7rem;
+}
+
+/* Moderation (console scope). */
+@keyframes rp-step {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* One report, read from the server (/report/:id): the kind as art, the state in words, the photo, one question. */
+.ls-card.rp-more {
+  padding: var(--s1) var(--s5);
+}
+.ls-card.rp-more[open] {
+  padding-bottom: var(--s5);
+}

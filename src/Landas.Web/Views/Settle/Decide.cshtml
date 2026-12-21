@@ -1,0 +1,33 @@
+@model DisputedStreet
+@{
+    ViewData["Title"] = Model.StreetName ?? T["community_audit_unnamed"].Value;
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <div>
+            <a class="ls-back" asp-action="Index"><icon name="back" kind="bold" />@T["console_check_review_title"]</a>
+            <h1 id="task-title">@(Model.StreetName ?? T["community_audit_unnamed"].Value)</h1>
+            <p>@T["console_check_review_in", new { mapathon = Model.MapathonName }]</p>
+        </div>
+        <notice tone="info" title="@T["console_check_review_tip"]" />
+        <form method="post" asp-action="Decide" asp-route-taskId="@Model.TaskId" class="form-page">
+            <div asp-validation-summary="ModelOnly"></div>
+            @foreach (var conflict in Model.Conflicts)
+            {
+                <fieldset class="check-choices">
+                    <legend><icon name="@CheckText.Icon(conflict.Question)" kind="tint" />@T[CheckText.Ask(conflict.Question)]</legend>
+                    <label class="check-choice">
+                        <input type="radio" name="Picks[@conflict.Question]" value="@conflict.First" required />
+                        <span><b>@T["console_check_review_first", new { answer = T[CheckText.Answer(conflict.Question, conflict.First)].Value }]</b></span>
+                    </label>
+                    <label class="check-choice">
+                        <input type="radio" name="Picks[@conflict.Question]" value="@conflict.Second" required />
+                        <span><b>@T["console_check_review_second", new { answer = T[CheckText.Answer(conflict.Question, conflict.Second)].Value }]</b></span>
+                    </label>
+                </fieldset>
+            }
+            <button type="submit" class="btn btn-primary">@T["console_check_review_save_button"]</button>
+        </form>
+    </section>
+</div>

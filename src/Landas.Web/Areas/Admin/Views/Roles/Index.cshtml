@@ -1,0 +1,61 @@
+@model RoleIndex
+@{
+    ViewData["Title"] = T["console_admin_roles"].Value;
+    var isFiltered = !string.IsNullOrEmpty(Model.Search) || Model.Role is not null;
+}
+@section Head { <link rel="stylesheet" href="~/css/console.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <h1>@T["console_admin_roles"]</h1>
+            <p>@T["admin_roles_intro"]</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Give">@T["console_roles_add_title"]</a>
+    </header>
+    <form method="get" action="~/admin/roles" class="console-find">
+        <div>
+            <label class="form-label" for="search">@T["admin_roles_find"]</label>
+            <input class="form-control" type="search" id="search" name="search" value="@Model.Search" maxlength="60" autocomplete="off" />
+        </div>
+        <div>
+            <label class="form-label" for="role">@T["console_roles_role_label"]</label>
+            <select class="form-select" id="role" name="role">
+                <option value="">@T["admin_roles_all"]</option>
+                @foreach (var role in Enum.GetValues<StaffRole>())
+                {
+                    <option value="@role" selected="@(role == Model.Role)">@T[AdminWords.RoleKey(role)]</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secondary">@T["console_show_button"]</button>
+    </form>
+    @if (Model.Items.Count == 0)
+    {
+        <div class="ls-card">
+            <empty-state title="@T["admin_roles_none"]" turtle="idle">
+                <p>@T[isFiltered ? "admin_none_filtered" : "admin_roles_none_body"]</p>
+                @if (isFiltered)
+                {
+                    <a class="btn btn-link" href="~/admin/roles">@T["admin_show_all"]</a>
+                }
+            </empty-state>
+        </div>
+    }
+    else
+    {
+        <ul class="ls-card console-rows">
+            @foreach (var grant in Model.Items)
+            {
+                <li class="console-row console-row-plain">
+                    <div>
+                        <h2 class="h3">@grant.UserName</h2>
+                        <p>@T[AdminWords.RoleKey(grant.Role)]</p>
+                        <p class="ls-sub">@(grant.AreaName is null ? T["console_roles_everywhere"] : grant.IsDemoArea ? T["console_area_demo_option", new { name = grant.AreaName }] : grant.AreaName) · @T["admin_roles_since", new { date = grant.GivenAt.ToPhilippineDate() }]</p>
+                    </div>
+                    <a class="btn btn-secondary" asp-action="Remove" asp-route-id="@grant.GrantId" aria-label="@T["console_roles_remove_button"]: @grant.UserName, @T[AdminWords.RoleKey(grant.Role)]">@T["console_roles_remove_button"]</a>
+                </li>
+            }
+        </ul>
+        <partial name="_Pager" model="Model.Pager" />
+    }
+</div>

@@ -58,6 +58,15 @@ Other: `WeatherNotice`, `ActivityLog`.
 - Deleting an account removes the person's own rows. Reports, votes, repairs and street checks stay without a name.
 - Spatial indexes are written by hand at the end of the `InitialCreate` migration, because EF Core cannot describe them. If you regenerate that migration, add them again.
 
+## Map screens
+
+`/`, `/place/{id}`, `/station/{slug}`, `/plan` and `/go` are Razor pages with `Layout_Map` and one `<div data-landas-screen="…">`. They share one TypeScript app, so moving between them does not load a page. Every other link is an ordinary page of the server. `/plan` without a destination opens the search.
+
+- `opening.js` runs in the head. On a first visit it shows a still picture of the first map view until the live map has drawn over it.
+- Three smaller parts work inside other pages and forms: `pick` (a spot), `area` (a polygon) and `view` (places from a list). Each has a version without a map. `client/README.md` has the examples and the JSON the screens expect.
+- Streets, search and routing data come from the address in `client/.env`. Routes are worked out in the browser.
+- The build gives the same bytes every time, with Unix line ends. CI builds it again and compares.
+
 ## Shared services
 
 | Service | Use it for |
@@ -73,10 +82,26 @@ Other: `WeatherNotice`, `ActivityLog`.
 | `WhereLive(now)` | Reports that are on the map now |
 | `GeoShapes` | Points, boxes and areas in the form SQL Server accepts |
 | `RateLimits` | `[EnableRateLimiting(RateLimits.Write)]` on actions that store something |
+| `IMapContextBuilder` | What a map page tells the map screens. Pages use the `_MapHead` partial, not the service |
+| `IWeatherService` | Rain over one `MapCell` from Open-Meteo: kept for 15 minutes, 4 seconds to answer, "unknown" when it is down |
+| `IAreaNoticeSource` | Weather notices and reported floods added to that answer. Empty until a feature registers its own |
 | `ServiceResult` | What a service returns. Forms call `ModelState.AddErrors(result, text)`, the API returns `this.ToProblem(result, text)` |
 
 How many tries are allowed is in `appsettings.json` under `RateLimits`: sign-ins in 5 minutes, new accounts in 10, other writes in 1. A form that is refused goes to `/account/wait`; the API answers 429.
 `SecurityHeaders` sets the content policy for every page: no inline scripts or styles, and map data only from the addresses listed there. A new outside address must be added to it.
+
+## Console and admin
+
+`Areas/Console` and `Areas/Admin` each have an `_AreaTabs.cshtml`, which the layout shows above the page. Their services are in `Services/Console` and `Services/Admin`.
+
+- A console page reads its area from `?place=`, because MVC keeps the name `area` for itself. `IConsoleAreas` answers only for areas of the signed-in officer. An area that is not theirs is "not found".
+- `RepairRules` decides where a barrier is from the report and the repair together: needs a plan, planned, walkers are checking, still there, fixed.
+- "Work is done" sets the repair to `Done` and the report back to `Pending`, so only answers from then on count. An officer can never set "fixed". When enough walkers say the problem is gone, `ReportStatusChanger` closes the report and calls `IRepairOutcome.WalkersSayFixed(repair)` in the same save. When they say "still there", the report is confirmed again and the console adds that answer to the history. A moderator cannot answer for them.
+- Reports are filed under the smallest area with an outline, which today is always a city. So the roles of officer and moderator cannot be given for a barangay.
+- A plan can be deleted until its work was marked as done once. After that its history stays.
+- `BusyAreas` shows a map square only when five or more different people met problems there, rounds the number to 5 and leaves out today.
+- Each evidence file has a number in the activity log, and an account can make ten a day. In the CSV a cell that looks like a formula gets an apostrophe, so a spreadsheet shows it as text.
+- A problem kind that a report uses is switched off instead of deleted. An area that anything points at cannot be deleted.
 
 ## Saved places and walking needs
 
@@ -115,6 +140,16 @@ A walker shares one walk through a link. The server passes on what it cannot rea
 Development creates and fills the database on start. Anywhere else, run `dotnet run --project src/Landas.Web -- --seed`. Seeding again adds only what is missing.
 The demo area, its reports and the demo accounts are made in Development only. The accounts need a password, which is never in the repository: `dotnet user-secrets set "Demo:Password" "<password>" --project src/Landas.Web`.
 
+## Mapathons
+
+- Services are in `Services/Mapathons` and registered by `AddLandasMapathons`. `MapathonService` makes, changes, closes and deletes; `StreetCheckService` takes the two checks of a street and lets a moderator settle answers that differ; `MapathonResultsService` gives the results page and the CSV.
+- `AnswerAgreement` holds the rules: two people per street, the same answers mean agreed, different answers mean a moderator decides. "I'm not sure" is never counted.
+- A new mapathon is made in three steps. Each step posts its own form and carries the earlier answers in hidden fields. Only the last step saves, and the server checks everything again.
+- The streets come as a list of key, name and line. The server checks each one and saves all three. `StreetTask.Line` is a `geography` line (SRID 4326); the mapathon page and the street check page hand it to the `view` map part.
+- A check in progress waits in TempData, one street at a time, so going back keeps the answers.
+- `/about/coverage` reads `coverage.json` from the address in `Coverage:DataRoot`. The answer is cached for six hours, one minute when loading failed.
+- The Help out page shows the newest live problems from `IReportService`. It names the kind and the place, never the day.
+
 ## Interfaces
 
 - Pages: see the routes in `SPEC.md`. Friendly lowercase routes.
@@ -126,6 +161,7 @@ The demo area, its reports and the demo accounts are made in Development only. T
 - **Route finding runs in the browser.** It keeps a walker's trip private and works without a signal. The server owns accounts, reports, repairs, mapathons and sharing.
 - **No repository layer over EF Core.** `DbContext` already is one; services keep the rules testable.
 - **Sign-in is username and password, with optional passkeys.** No email is collected.
+- **Evidence to print is a page, not a PDF library.** Every browser prints it or saves it as a PDF, it follows the page's language and headings, and there is no extra package to keep up to date.
 - **Branches:** work goes through a branch and a pull request. See `CONTRIBUTING.md`.
 - **An uploaded photo is drawn again before it is stored.** That removes the place and time a phone writes into it, and a file that only claims to be a picture fails. A photo is public only after a moderator approves it, and two people who flag it hide it again.
 - **Temporary reports leave every list the moment they expire.** `ReportExpiryJob` closes them every five minutes, tells the reporter and deletes a photo nobody checked.

@@ -4,7 +4,7 @@
 @{
     var map = System.Text.Json.JsonSerializer.Serialize(new
     {
-        lat = nameof(Model.Latitude), lng = nameof(Model.Longitude), street = nameof(Model.StreetKey)
+        lat = nameof(Model.Latitude), lng = nameof(Model.Longitude)
     });
 }
 <div asp-validation-summary="ModelOnly"></div>

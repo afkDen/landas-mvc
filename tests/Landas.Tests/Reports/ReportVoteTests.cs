@@ -148,7 +148,7 @@ public class ReportVoteTests : ReportDatabaseTest
         stored.Status = ReportStatus.Pending;
         Db.Repairs.Add(new Repair
         {
-            ReportId = report.Id, AreaCode = Manila, Status = RepairStatus.Scheduled, CreatedAt = App.Clock.GetUtcNow(), UpdatedAt = App.Clock.GetUtcNow()
+            ReportId = report.Id, AreaCode = Manila, Status = RepairStatus.Done, CreatedAt = App.Clock.GetUtcNow(), UpdatedAt = App.Clock.GetUtcNow()
         });
         await Db.SaveChangesAsync();
         App.Clock.Advance(TimeSpan.FromMinutes(1));

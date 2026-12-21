@@ -1,0 +1,55 @@
+@model AreaIndex
+@{
+    ViewData["Title"] = T["console_admin_areas"].Value;
+    var isFiltered = !string.IsNullOrEmpty(Model.Search) || Model.Level is not null;
+}
+@section Head { <link rel="stylesheet" href="~/css/console.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <h1>@T["console_admin_areas"]</h1>
+            <p>@T["console_areas_intro"]</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Create">@T["admin_area_add"]</a>
+    </header>
+    <form method="get" action="~/admin/areas" class="console-find">
+        <div>
+            <label class="form-label" for="search">@T["admin_areas_find"]</label>
+            <input class="form-control" type="search" id="search" name="search" value="@Model.Search" maxlength="60" autocomplete="off" />
+        </div>
+        <div>
+            <label class="form-label" for="level">@T["admin_area_level"]</label>
+            <select class="form-select" id="level" name="level">
+                <option value="">@T["admin_levels_all"]</option>
+                @foreach (var level in Enum.GetValues<AreaLevel>())
+                {
+                    <option value="@level" selected="@(level == Model.Level)">@T[AdminWords.LevelKey(level)]</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secondary">@T["console_show_button"]</button>
+    </form>
+    @if (Model.Items.Count == 0)
+    {
+        <div class="ls-card">
+            <empty-state title="@T["console_areas_none"]" turtle="idle">
+                <p>@T[isFiltered ? "admin_none_filtered" : "admin_areas_none_body"]</p>
+                @if (isFiltered)
+                {
+                    <a class="btn btn-link" href="~/admin/areas">@T["admin_show_all"]</a>
+                }
+            </empty-state>
+        </div>
+    }
+    else
+    {
+        <ul class="ls-card ls-rows">
+            @foreach (var area in Model.Items)
+            {
+                var level = T[AdminWords.LevelKey(area.Level)].Value;
+                <row-link href="@Url.Action("Details", new { code = area.Code })" title="@(area.IsDemo ? T["console_area_demo_option", new { name = area.Name }] : area.Name)" sub="@(area.ParentName is null ? level : T["admin_area_in", new { level, parent = area.ParentName }].Value)" />
+            }
+        </ul>
+        <partial name="_Pager" model="Model.Pager" />
+    }
+</div>

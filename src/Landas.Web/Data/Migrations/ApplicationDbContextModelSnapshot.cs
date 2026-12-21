@@ -1122,6 +1122,9 @@ namespace Landas.Web.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<LineString>("Line")
+                        .HasColumnType("geography");
+
                     b.Property<Guid>("MapathonId")
                         .HasColumnType("uniqueidentifier");
 

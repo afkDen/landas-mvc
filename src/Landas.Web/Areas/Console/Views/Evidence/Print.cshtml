@@ -1,0 +1,86 @@
+@model Evidence
+@{
+    ViewData["Title"] = T["console_export_title", new { area = Model.Area.Name }].Value;
+    var made = Model.MadeAt.ToPhilippineDate();
+}
+@section Head { <link rel="stylesheet" href="~/css/console.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <div class="console-print-tools">
+        <a class="ls-back" href="~/console/evidence?place=@Model.Area.Code"><icon name="back" kind="bold" />@T["console_exports_title"]</a>
+        <p class="ls-sub">@T["console_print_hint"]</p>
+        <button type="button" class="btn btn-primary" data-print>@T["console_print_button"]</button>
+    </div>
+    <article class="ls-card console-paper" aria-labelledby="paper-title">
+        <header>
+            <p><b>@T["console_export_label"]</b></p>
+            <h1 id="paper-title">@T["console_export_title", new { area = Model.Area.Name }]</h1>
+            @if (Model.Area.IsDemo)
+            {
+                <p class="console-demo">@T["console_export_demo"]</p>
+            }
+            <p>@T["console_export_made", new { date = made, id = Model.FileNumber }]</p>
+            <p>@T["console_export_pdf_what"]</p>
+        </header>
+        <section aria-labelledby="paper-barriers">
+            <h2 id="paper-barriers">@T["console_export_barriers"]</h2>
+            @if (Model.Barriers.Count == 0)
+            {
+                <p>@T["console_export_no_barriers"]</p>
+            }
+            else
+            {
+                <div class="console-table" role="group" aria-labelledby="paper-barriers" tabindex="0">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">@T["console_export_col_problem"]</th>
+                                <th scope="col">@T["console_export_col_where"]</th>
+                                <th scope="col">@T["console_export_col_confirmed"]</th>
+                                <th scope="col">@T["console_export_col_stage"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var barrier in Model.Barriers)
+                            {
+                                <tr>
+                                    <th scope="row">@barrier.Kind.Name()</th>
+                                    <td><partial name="_BarrierPlace" model="barrier" /><small>@EvidenceCsv.Coordinates(barrier.Latitude, barrier.Longitude)</small></td>
+                                    <td>@barrier.ConfirmedAt?.ToPhilippineDate()</td>
+                                    <td>
+                                        @T[ConsoleWords.StageKey(barrier.Stage)]
+                                        @if (barrier.PlannedFor is { } date)
+                                        {
+                                            <small>@T["console_plan_date"]: @date.ToLongPhilippineDate()</small>
+                                        }
+                                        @if (barrier.Note is not null)
+                                        {
+                                            <small>@T["console_export_col_note"]: @barrier.Note</small>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+        <section aria-labelledby="paper-busy">
+            <h2 id="paper-busy">@T["console_export_areas"]</h2>
+            @if (Model.BusyAreas.Count > 0)
+            {
+                <ul>
+                    @foreach (var busy in Model.BusyAreas)
+                    {
+                        <li>@(busy.Station is null ? T["console_cell_here"] : T["console_cell_near", new { place = busy.Station }]): @T["console_export_people_line", new { people = busy.Area.People, problem = busy.Kind.Name() }]</li>
+                    }
+                </ul>
+            }
+            <p>@T["console_export_hidden", new { count = Model.Hidden }]</p>
+        </section>
+        <footer>
+            <p>@T["console_export_privacy"]</p>
+            <p><b>@T["console_export_label"]</b></p>
+        </footer>
+    </article>
+</div>
+@section Scripts { <script src="~/js/print.js" asp-append-version="true"></script> }

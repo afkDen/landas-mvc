@@ -1,0 +1,29 @@
+@model PagedList<DisputedStreet>
+@{
+    ViewData["Title"] = T["console_check_review_title"].Value;
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" asp-controller="Mapathons" asp-action="Index"><icon name="back" kind="bold" />@T["community_title"]</a>
+            <h1>@T["console_check_review_title"]</h1>
+            <p>@T["console_check_review_intro"]</p>
+        </div>
+    </header>
+    @if (Model.Items.Count == 0)
+    {
+        <div class="ls-card"><empty-state title="@T["console_check_review_empty"]" object="check-street" large="true"><a class="btn btn-link" asp-controller="Mapathons" asp-action="Index">@T["community_mapathon_back_link"]</a></empty-state></div>
+    }
+    else
+    {
+        <ul class="ls-card ls-rows">
+            @foreach (var street in Model.Items)
+            {
+                <row-link href="@Url.Action("Decide", new { taskId = street.TaskId })" icon="state-unknown" tone="warn" title="@(street.StreetName ?? T["community_audit_unnamed"].Value)"
+                          sub="@T["console_check_review_in", new { mapathon = street.MapathonName }] · @T["mapathon_settle_differs", new { count = street.Conflicts.Count }]" />
+            }
+        </ul>
+        <partial name="_Pager" model="new PagerPage(Model.Page, Model.PageCount)" />
+    }
+</div>

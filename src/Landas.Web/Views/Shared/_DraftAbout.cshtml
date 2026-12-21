@@ -1,0 +1,5 @@
+@* The answers of step 1, carried along while the next steps are filled in. *@
+@model MapathonAboutForm
+<input type="hidden" name="Name" value="@Model.Name" />
+<input type="hidden" name="Description" value="@Model.Description" />
+<input type="hidden" name="LastDay" value="@Model.LastDay?.ToString("yyyy-MM-dd")" />

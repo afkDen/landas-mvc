@@ -30,6 +30,14 @@
     });
   });
 
+  // A link from the map names the kind of problem after the "#", beside the spot that the map part reads.
+  var kind = new URLSearchParams(location.hash.slice(1)).get('kind');
+  if (kind && !document.querySelector('input[name="KindCode"]:checked')) {
+    document.querySelectorAll('input[name="KindCode"]').forEach(function (choice) {
+      if (choice.value === kind) choice.checked = true;
+    });
+  }
+
   var here = document.querySelector('[data-use-location]');
   if (here) {
     here.hidden = false;

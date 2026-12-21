@@ -1,0 +1,108 @@
+/* The console and admin pages: counts that open their list, a map beside a list, repair steps, and the page to print.
+   Colours and sizes come from tokens.css. */
+.console-demo { display: inline-block; padding: var(--s1) var(--s3); border-radius: var(--r-xs); background: var(--luyang-soft); font-weight: 700; font-size: var(--fs-sub); }
+.ls-page-head p.console-demo { margin-top: var(--s3); color: var(--ink); }
+
+/* filters: a label, a list and a button that also works without scripts */
+.console-pick > div { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.console-pick select { flex: 1 1 11rem; width: auto; min-width: 0; }
+.console-find { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3); }
+.console-find > div { flex: 1 1 14rem; max-width: 22rem; }
+.console-find .btn { min-height: var(--search-h); }
+.console-filters { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s4); }
+.console-chips { display: flex; flex-wrap: wrap; gap: var(--s2); min-width: 0; }
+.console-chips .ls-chip { flex: 0 1 auto; max-width: 100%; min-height: var(--tap); }
+.console-chips b { font-variant-numeric: tabular-nums; }
+
+/* what needs an officer: four numbers, each a way into its list */
+.console-tally { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+.console-tally a { display: flex; align-items: center; gap: var(--s3); height: 100%; min-height: var(--row-h); padding: var(--s3) var(--s4); color: var(--ink); text-decoration: none; line-height: 1.35; }
+.console-tally strong { flex: none; min-width: 1.5ch; font-size: var(--fs-num-xl); line-height: 1; font-variant-numeric: tabular-nums; }
+.console-tally span { min-width: 0; font-size: var(--fs-sub); }
+.console-tally a:hover { background: var(--hover); }
+
+/* a map with its list; a map that has nothing to show takes no room */
+.console-map { position: relative; height: 19rem; background: var(--map-land); }
+.console-map:empty { display: none; }
+.console-split, .console-work { display: grid; grid-template-columns: minmax(0, 1fr); }
+.console-work { gap: var(--s5); }
+.console-map-beside { order: -1; }
+.console-busy .lead { border: 1px solid var(--tayum); background: color-mix(in srgb, var(--tayum) 22%, var(--card)); }
+.console-busy .lead[data-level='2'] { background: color-mix(in srgb, var(--tayum) 45%, var(--card)); }
+.console-busy .lead[data-level='3'] { background: var(--tayum); color: var(--on-tayum); --icon-tint: var(--on-tayum); }
+.console-hidden { padding: var(--s4) var(--s5); border-top: 1px solid var(--card-line); }
+.console-more { border-top: 1px solid var(--card-line); }
+
+/* barriers by repair group, each with the same mark as its filter */
+.icon.console-mark { flex: none; color: var(--ink-2); }
+.icon.console-mark-needsplan { color: var(--blocked); }
+.icon.console-mark-planned { color: var(--tayum); }
+.icon.console-mark-fixed { color: var(--jade); }
+.console-group { display: flex; align-items: center; gap: var(--s2); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--card-line); font-size: var(--fs-row); }
+.console-rows, .console-steps { margin: 0; padding: 0; list-style: none; }
+.console-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3); padding: var(--s4); }
+.console-row > div { display: grid; gap: var(--s1); min-width: 0; overflow-wrap: anywhere; }
+.console-row h3, .console-row .h3 { font-size: var(--fs-row); }
+.console-row h3 a { color: var(--ink); text-underline-offset: 4px; }
+.console-row.is-on { background: var(--tayum-soft); }
+:is(.console-rows, .console-steps) > li + li { border-top: 1px solid var(--card-line); }
+.console-row-plain { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.console-row-icon { display: grid; place-items: center; flex: none; width: var(--tile); height: var(--tile); border-radius: var(--r-ctl); background: var(--tayum-soft); --icon-tint: var(--tayum); }
+.console-row-icon.warn { background: var(--luyang-soft); --icon-tint: var(--luyang); }
+.console-row-icon.jade { background: var(--jade-soft); --icon-tint: var(--jade); }
+.console-stage { font-size: var(--fs-sub); font-weight: 700; }
+.console-row-actions .btn-link { padding-inline: 0; }
+.console-row-actions, .console-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-top: var(--s2); }
+
+/* one barrier: where it stands, its steps and the facts */
+.console-now, .console-about { display: flex; align-items: center; gap: var(--s3); }
+.console-now b { min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-row); }
+.console-about > div { display: grid; min-width: 0; }
+.console-steps > li { display: grid; gap: var(--s1); padding: var(--s4) var(--s5); overflow-wrap: anywhere; }
+.console-facts { margin: 0; }
+.console-facts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1) var(--s4); padding: var(--s4) var(--s5); }
+.console-facts > div + div { border-top: 1px solid var(--card-line); }
+.console-facts dt { font-weight: 400; color: var(--ink-2); }
+.console-facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+/* the icon choices of a problem kind */
+.console-icons { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.console-icons label { position: relative; display: grid; place-items: center; width: var(--tap-primary); height: var(--tap-primary); border: 1.5px solid var(--line-strong); border-radius: var(--r-ctl); cursor: pointer; --icon-tint: var(--tayum); }
+.console-icons label:has(:checked) { border-color: var(--tayum); background: var(--tayum-soft); box-shadow: inset 0 0 0 1.5px var(--tayum); }
+.console-icons label:has(:focus-visible) { outline: var(--focus-w) solid var(--focus); outline-offset: 2px; }
+
+/* the evidence page, on screen and on paper */
+.console-print-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); }
+.console-print-tools .ls-sub { flex: 1 1 16rem; }
+.console-paper { display: grid; gap: var(--s6); padding: var(--s6); }
+.console-paper > * { display: grid; gap: var(--s3); min-width: 0; }
+.console-table { overflow-x: auto; }
+.console-table table { min-width: 38rem; margin: 0; }
+.console-table small { display: block; color: var(--ink-2); font-weight: 400; }
+
+@media (min-width: 1024px) {
+  html:not([data-text='double']) .console-split:has(> .console-map:not(:empty)) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  html:not([data-text='double']) .console-split > .console-map { height: 100%; min-height: 25rem; }
+  html:not([data-text='double']) .console-work:has(> .console-map:not(:empty)) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  html:not([data-text='double']) .console-map-beside { order: 0; position: sticky; top: var(--s5); height: calc(100dvh - 2 * var(--s5)); max-height: 40rem; }
+}
+@media (max-width: 40em) {
+  .console-pick { width: 100%; }
+  html:not([data-text='double']) .console-tally { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .console-tally a { flex-direction: column; align-items: start; gap: var(--s2); }
+  .console-row-plain { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+}
+html[data-text='double'] .console-row { grid-template-columns: minmax(0, 1fr); }
+
+@media print {
+  .app-nav, .area-bar, .skip-link, .console-print-tools { display: none; }
+  html, body, .shell .app-main { margin: 0; padding: 0; background: none; }
+  .ls-page-inner { max-width: none; padding: 0; }
+  /* dark ink on white paper, also when the screen is dark */
+  :root, :root[data-theme] { color-scheme: light; }
+  .console-paper, .console-paper :is(*, .table) { background: none; color: CanvasText; }
+  .console-paper { padding: 0; border: 0; overflow: visible; }
+  .console-table { overflow: visible; }
+  .console-table table { min-width: 0; }
+  .console-paper tr { break-inside: avoid; }
+}

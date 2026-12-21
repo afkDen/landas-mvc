@@ -28,6 +28,7 @@ public class StreetTaskConfiguration : IEntityTypeConfiguration<StreetTask>
     {
         builder.Property(t => t.StreetKey).HasMaxLength(64);
         builder.Property(t => t.StreetName).HasMaxLength(200);
+        builder.Property(t => t.Line).HasColumnType("geography");
         builder.Property(t => t.RowVersion).IsRowVersion();
         builder.HasOne(t => t.Mapathon).WithMany(m => m.Tasks).HasForeignKey(t => t.MapathonId).OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(t => new { t.MapathonId, t.StreetKey }).IsUnique();

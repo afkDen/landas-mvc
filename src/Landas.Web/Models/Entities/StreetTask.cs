@@ -1,3 +1,5 @@
+using NetTopologySuite.Geometries;
+
 namespace Landas.Web.Models.Entities;
 
 public enum StreetTaskStatus
@@ -26,6 +28,9 @@ public class StreetTask
 
     /// <summary>Street name for lists, when the map knows it.</summary>
     public string? StreetName { get; set; }
+
+    /// <summary>Where the street runs, so the map can draw it. Empty for streets made before lines were kept.</summary>
+    public LineString? Line { get; set; }
     public StreetTaskStatus Status { get; set; }
     public byte[] RowVersion { get; set; } = [];
     public List<StreetCheck> Checks { get; set; } = [];

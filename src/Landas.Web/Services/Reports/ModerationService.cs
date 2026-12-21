@@ -27,7 +27,9 @@ public class ModerationService(
         var now = time.GetUtcNow();
         var waiting = InScope(db.Reports.AsNoTracking(), await GetScopeAsync(moderatorId, cancellationToken))
             .WhereUndecided(now)
-            .Where(r => r.Status == ReportStatus.Held || r.Status == ReportStatus.Pending);
+            .Where(r => r.Status == ReportStatus.Held || r.Status == ReportStatus.Pending)
+            // Only walkers on the spot can say if a repair worked.
+            .Where(r => r.Repair == null || r.Repair.Status != RepairStatus.Done);
         var pager = PagerPage.For(page, await waiting.CountAsync(cancellationToken), PageSize);
         var rows = await waiting
             .OrderByDescending(r => r.Status == ReportStatus.Held).ThenBy(r => r.CreatedAt).ThenBy(r => r.Id)
@@ -120,7 +122,7 @@ public class ModerationService(
             return ServiceResult.Fail(ServiceError.Forbidden, "console_mod_error_own");
         }
 
-        if (!IsUndecided(report) || (approve && report.Status is not (ReportStatus.Held or ReportStatus.Pending)))
+        if (!IsUndecided(report) || (approve && !MayApprove(report)))
         {
             return ServiceResult.Fail(ServiceError.Conflict, "console_mod_error_done");
         }
@@ -250,8 +252,7 @@ public class ModerationService(
         var latest = MoveVotes(duplicate, keep, metersApart, now);
         if (latest is not null)
         {
-            var votes = keep.Votes.Select(v => new CountedVote(v.Kind, v.Weight, v.CreatedAt)).ToList();
-            var next = ReportRules.Next(ReportState.Of(keep), votes, latest, now);
+            var next = ReportRules.Next(ReportState.Of(keep), ReportRules.CountedVotes(keep), latest, now);
             await changer.ApplyAsync(keep, next, byModerator: false, cancellationToken);
         }
 
@@ -346,6 +347,10 @@ public class ModerationService(
         var scope = await GetScopeAsync(moderatorId, cancellationToken);
         return report is not null && scope.Covers(report.AreaCode) ? report : null;
     }
+
+    /// <summary>A report whose repair walkers are checking is theirs to answer.</summary>
+    private static bool MayApprove(Report report) =>
+        report.Status is ReportStatus.Held or ReportStatus.Pending && report.Repair?.Status != RepairStatus.Done;
 
     private bool IsUndecided(Report report) =>
         report.ClosedAt is null

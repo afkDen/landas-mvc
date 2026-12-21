@@ -1,0 +1,7 @@
+@using System.Text.Json
+@inject Landas.Web.Services.Map.IMapContextBuilder ContextBuilder
+@{
+    // The serializer escapes "<" and "&", so a name cannot end this block early.
+    var json = JsonSerializer.Serialize(await ContextBuilder.BuildAsync(Context, Context.RequestAborted), JsonSerializerOptions.Web);
+}
+<script type="application/json" id="landas-context">@Html.Raw(json)</script>

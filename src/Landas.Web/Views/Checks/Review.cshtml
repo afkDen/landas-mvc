@@ -1,0 +1,28 @@
+@model CheckReviewPage
+@{
+    ViewData["Title"] = T["community_audit_review_title"].Value;
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <div>
+            <h1 id="task-title">@T["community_audit_review_title"]</h1>
+            <p>@(Model.Street.StreetName ?? T["community_audit_unnamed"].Value) · @Model.Street.MapathonName</p>
+        </div>
+        <dl class="ls-card check-summary">
+            @for (var index = 0; index < CheckQuestions.Ids.Count; index++)
+            {
+                var question = CheckQuestions.Ids[index];
+                <div>
+                    <icon name="@CheckText.Icon(question)" kind="tint" />
+                    <span class="text"><dt>@T[CheckText.Label(question)]</dt><dd>@T[CheckText.Answer(question, Model.Answers[question])]</dd></span>
+                    <a class="btn btn-link" asp-action="Question" asp-route-id="@Model.Street.TaskId" asp-route-step="@(index + 1)"
+                       aria-label="@T["community_audit_change_aria", new { topic = T[CheckText.Label(question)].Value }]">@T["community_audit_change_button"]</a>
+                </div>
+            }
+        </dl>
+        <form method="post" asp-action="Send" asp-route-id="@Model.Street.TaskId" class="form-page">
+            <button type="submit" class="btn btn-primary"><icon name="save" kind="bold" />@T["community_audit_send_button"]</button>
+        </form>
+    </section>
+</div>

@@ -3,6 +3,8 @@
 .env.local
 .env.*.local
 *.pem
+# the address of the public map data, not a secret
+!client/.env
 
 # dependencies and builds (always local to this app)
 node_modules/
@@ -17,6 +19,7 @@ out/
 .vercel/
 target/
 coverage/
+!src/Landas.Web/Views/Coverage/
 playwright-report/
 playwright-report-*/
 test-results/

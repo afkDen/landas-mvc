@@ -3,7 +3,10 @@
     ViewData["Title"] = T["saved_add"].Value;
     ViewData["HideNav"] = true;
 }
-@section Head { <link rel="stylesheet" href="~/css/saved.css" asp-append-version="true" /> }
+@section Head {
+    <partial name="_MapHead" />
+    <link rel="stylesheet" href="~/css/saved.css" asp-append-version="true" />
+}
 <div class="ls-page-inner saved-form">
     <header class="ls-page-head">
         <div>
@@ -15,5 +18,4 @@
 </div>
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script type="module" src="~/app/screens.js"></script>
 }

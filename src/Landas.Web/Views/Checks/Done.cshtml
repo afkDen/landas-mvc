@@ -1,0 +1,14 @@
+@model CheckDonePage
+@{
+    ViewData["Title"] = T["community_audit_sent_title"].Value;
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-focus">
+    <section class="ls-focus-card check-done" aria-labelledby="task-title">
+        <img class="turtle turtle-lg" src="~/images/turtle/success.svg" alt="" width="256" height="256" />
+        <h1 id="task-title">@T["community_audit_sent_title"]</h1>
+        <p>@T["community_audit_sent_body"]</p>
+        <a class="btn btn-primary" asp-controller="Mapathons" asp-action="Details" asp-route-id="@Model.Street.MapathonId">@T["community_audit_another_button"]</a>
+        <p class="ls-sub"><a href="~/reports/create">@T["community_audit_moving_tip"]</a></p>
+    </section>
+</div>

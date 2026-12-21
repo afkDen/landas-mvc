@@ -1,0 +1,14 @@
+@* The fields of a repair plan and the barrier it is for. *@
+@model RepairForm
+@{
+    var barrier = (BarrierItem)ViewData["Barrier"]!;
+}
+<div class="console-about">
+    <span class="console-row-icon @ConsoleWords.RowTone(barrier.Stage)" aria-hidden="true"><icon name="@barrier.Kind.Icon" kind="tint" /></span>
+    <div>
+        <b>@barrier.Kind.Name()</b>
+        <span class="ls-sub"><partial name="_BarrierPlace" model="barrier" /></span>
+    </div>
+</div>
+<field asp-for="PlannedFor" hint="@T["console_plan_date_hint"]" />
+<field asp-for="Note" rows="3" maxlength="@RepairForm.NoteMax" hint="@T["console_plan_note_hint"]" />

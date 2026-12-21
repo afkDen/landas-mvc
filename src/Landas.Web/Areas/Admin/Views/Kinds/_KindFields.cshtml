@@ -1,0 +1,27 @@
+@model ProblemKindForm
+@{
+    var tiers = Enum.GetValues<ProblemTier>().Select(t => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(T[AdminWords.TierKey(t)], t.ToString()));
+    var iconState = ViewData.ModelState.TryGetValue(nameof(Model.Icon), out var state) && state.Errors.Count > 0;
+}
+<field asp-for="NameEn" autocomplete="off" lang="en" />
+<field asp-for="HintEn" rows="2" lang="en" />
+<field asp-for="NameFil" autocomplete="off" lang="fil" />
+<field asp-for="HintFil" rows="2" lang="fil" />
+<fieldset class="field" aria-describedby="Icon-message">
+    <legend class="form-label">@T["admin_kind_icon"]</legend>
+    <div class="console-icons">
+        @for (var i = 0; i < ProblemKindForm.Icons.Length; i++)
+        {
+            var icon = ProblemKindForm.Icons[i];
+            <label>
+                <input type="radio" name="Icon" value="@icon" checked="@(icon == Model.Icon)" class="visually-hidden" aria-label="@T["admin_kind_icon_choice", new { number = i + 1 }]: @icon.Replace("hazard-", "").Replace('-', ' ')" aria-invalid="@(iconState ? "true" : null)" />
+                <icon name="@icon" kind="tint" />
+            </label>
+        }
+    </div>
+    <span asp-validation-for="Icon" id="Icon-message"></span>
+</fieldset>
+<field asp-for="Tier" items="tiers" placeholder="@T["admin_choose"]" />
+<field asp-for="LifespanHours" hint="@T["admin_kind_lifespan_hint"]" />
+<field asp-for="SortOrder" hint="@T["admin_kind_order_hint"]" />
+<field asp-for="IsActive" hint="@T["admin_kind_active_hint"]" />
