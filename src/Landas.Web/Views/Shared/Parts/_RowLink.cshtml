@@ -15,7 +15,7 @@
         </span>
         if (Model.Content is not null || Model.Href is not null)
         {
-            <span class="end">
+            <span class="end @(Model.Content is null ? "just-arrow" : "")">
                 @Model.Content
                 @if (Model.Href is not null)
                 {

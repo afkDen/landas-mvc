@@ -180,6 +180,7 @@ button.r2-mapchip { cursor: pointer; }
   .r2-needs > .r2-link, .r2-row > .r2-link { grid-column: 2; justify-self: start; padding-inline-start: 0; }
   .r2-row:has(> .lead):has(> .end) { grid-template-columns: auto minmax(0, 1fr); }
   .r2-row > .lead + .text + .end { grid-column: 2; justify-self: start; text-align: start; }
+  .r2-row > .lead + .text + .just-arrow { display: none; }
   .r2-actions-tiles .r2-btn { font-size: var(--fs-tab); }
 }
 
