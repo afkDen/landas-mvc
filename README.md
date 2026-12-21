@@ -58,6 +58,12 @@ The app answers only on `localhost`. To host it somewhere else, change these set
 | `Passkeys__Domain` | The same name. Passkeys made for another name stop working |
 | `ForwardedHeaders__KnownProxies__0` | The address of the proxy in front of the app, if there is one. Without it all visitors count as one address |
 
+## Without internet
+
+The full ZIP of a release has a folder `map-data` with the map, search and walking routes of Metro Manila and Cebu City. LANDAS finds that folder when it starts and then takes the map from it, so nothing has to be downloaded. The rest of the country shows only from far away, and the app says so when you look at a place it does not have. The weather still needs internet.
+
+To make the folder yourself, run `npm ci` in `client`, then `node scripts/cut-map-data.mjs` in the main folder, and start LANDAS again. It reads about 115 MB from the published map data. With `--areas` you choose other cities. To go back to the published map, rename or delete the folder. The setting `MapData:Folder` names another place for it. `ATTRIBUTION.txt` in the folder has the credits and licenses, so keep it with the data.
+
 ## Test it
 
 ```bash
