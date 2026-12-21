@@ -60,6 +60,8 @@ namespace Landas.Web.Data.Migrations
 
                     b.HasIndex("Action", "At");
 
+                    b.HasIndex("ActorId", "At");
+
                     b.ToTable("ActivityLogs");
                 });
 
@@ -330,9 +332,6 @@ namespace Landas.Web.Data.Migrations
                         .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<DateTimeOffset?>("BeatAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<DateTimeOffset?>("CheckInAskedAt")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Ciphertext")
@@ -1123,31 +1122,14 @@ namespace Landas.Web.Data.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<bool>("HighContrast")
-                        .HasColumnType("bit");
-
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.Property<int>("TextSize")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Theme")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
-
-                    b.Property<bool>("Vibration")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("Voice")
-                        .HasColumnType("bit");
 
                     b.Property<string>("WalkingBase")
                         .IsRequired()
@@ -1156,10 +1138,7 @@ namespace Landas.Web.Data.Migrations
 
                     b.HasKey("UserId");
 
-                    b.ToTable("UserSettings", t =>
-                        {
-                            t.HasCheckConstraint("CK_UserSettings_TextSize", "[TextSize] BETWEEN 100 AND 200");
-                        });
+                    b.ToTable("UserSettings");
                 });
 
             modelBuilder.Entity("Landas.Web.Models.Entities.Venue", b =>
@@ -1285,53 +1264,6 @@ namespace Landas.Web.Data.Migrations
 
                             t.HasCheckConstraint("CK_WalkingProfiles_Width", "[MinWidthCm] BETWEEN 1 AND 1000");
                         });
-                });
-
-            modelBuilder.Entity("Landas.Web.Models.Entities.WeatherNotice", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("AreaCode")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("Mode")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .IsRequired()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<Guid?>("SetById")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Source")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("nvarchar(120)");
-
-                    b.Property<DateTimeOffset>("Until")
-                        .HasColumnType("datetimeoffset");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AreaCode");
-
-                    b.HasIndex("SetById");
-
-                    b.HasIndex("Until");
-
-                    b.ToTable("WeatherNotices");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -1751,23 +1683,6 @@ namespace Landas.Web.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Landas.Web.Models.Entities.WeatherNotice", b =>
-                {
-                    b.HasOne("Landas.Web.Models.Entities.Area", "Area")
-                        .WithMany()
-                        .HasForeignKey("AreaCode")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Landas.Web.Models.Entities.ApplicationUser", "SetBy")
-                        .WithMany()
-                        .HasForeignKey("SetById");
-
-                    b.Navigation("Area");
-
-                    b.Navigation("SetBy");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

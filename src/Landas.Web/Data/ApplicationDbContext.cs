@@ -30,7 +30,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<StreetCheck> StreetChecks => Set<StreetCheck>();
     public DbSet<HatidShare> HatidShares => Set<HatidShare>();
     public DbSet<HatidEnded> HatidEnded => Set<HatidEnded>();
-    public DbSet<WeatherNotice> WeatherNotices => Set<WeatherNotice>();
     public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
 
     /// <summary>Version 3 of the Identity tables includes passkeys.</summary>

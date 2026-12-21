@@ -166,8 +166,7 @@ public partial class AreaService(ApplicationDbContext db, AdminCheck admins, IAc
         await db.Repairs.CountAsync(r => r.AreaCode == code, cancellationToken)
             + await db.Stations.CountAsync(s => s.AreaCode == code, cancellationToken)
             + await db.Venues.CountAsync(v => v.AreaCode == code, cancellationToken)
-            + await db.Mapathons.CountAsync(m => m.AreaCode == code, cancellationToken)
-            + await db.WeatherNotices.CountAsync(n => n.AreaCode == code, cancellationToken));
+            + await db.Mapathons.CountAsync(m => m.AreaCode == code, cancellationToken));
 
     /// <summary>Walks up from an area. An area cannot sit inside itself, directly or through others.</summary>
     private async Task<bool> IsInsideAsync(string code, string possibleParent, CancellationToken cancellationToken)

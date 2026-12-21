@@ -50,7 +50,7 @@ Reports: `ProblemKind`, `Report`, `ReportVote`, `ReportPhoto`, `PhotoFlag`, `Rep
 Walkers: `SavedPlace`, `WalkingProfile`, `UserSetting`.
 Community: `Mapathon`, `StreetTask`, `StreetCheck`.
 Hatid: `HatidShare`, `HatidEnded`.
-Other: `WeatherNotice`, `ActivityLog`.
+Other: `ActivityLog`.
 
 - Ids are `Guid`, except where the data already has a stable code (`Area.Code`, `ProblemKind.Code`, `HatidShare.Id`).
 - Photos are stored in the database (300 KB at most), so deleting a report or an account leaves no file behind.
@@ -99,6 +99,8 @@ Other: `WeatherNotice`, `ActivityLog`.
 | `ICurrentUser` | Who is asking. Controllers pass `Id` or `RequireId()` to services |
 | `IAreaAccess` | `CanActAsync(userId, role, areaCode)` before a change, `GetScopeAsync(userId, role)` for lists |
 | `IRoleGrantService` | Give or remove a staff role |
+| `AdminCheck` | `IsAdminAsync(userId)`: is this person an admin now |
+| `SqlErrors` | Tell a double press (`IsDuplicate`, `IsRace`) from a real fault |
 | `IActivityLog` | `Add(...)` before your own `SaveChangesAsync`, so the change and its record are saved together |
 | `MapCell` | Read `cell=` ids; the map asks for an 11 km square and never sends a position |
 | `IAreaFinder` | The city a spot is in, from the area boundaries |

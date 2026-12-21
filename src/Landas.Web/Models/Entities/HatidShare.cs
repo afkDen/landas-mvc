@@ -30,7 +30,6 @@ public class HatidShare
 
     /// <summary>Last sign of life from the phone.</summary>
     public DateTimeOffset? BeatAt { get; set; }
-    public DateTimeOffset? CheckInAskedAt { get; set; }
     public DateTimeOffset? StopToldAt { get; set; }
     public DateTimeOffset? OverdueToldAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
