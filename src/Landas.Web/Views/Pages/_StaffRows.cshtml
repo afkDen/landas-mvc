@@ -1,0 +1,27 @@
+@* The way in to the staff pages, shown only to people with a role. *@
+@using Landas.Web.Models.Entities
+@{
+    var isAdmin = User.IsInRole(nameof(StaffRole.Admin));
+    var seesConsole = isAdmin || User.IsInRole(nameof(StaffRole.Officer));
+    var reviews = isAdmin || User.IsInRole(nameof(StaffRole.Moderator));
+}
+@if (seesConsole || reviews)
+{
+    <section class="ls-section" aria-labelledby="you-staff">
+        <h2 id="you-staff">@T["console_you_staff"]</h2>
+        <ul class="ls-card ls-rows">
+            @if (seesConsole)
+            {
+                <row-link href="~/console" icon="map" tone="jade" title="@T["route_console"]" sub="@T["console_public_body"]" />
+            }
+            @if (reviews)
+            {
+                <row-link href="~/moderation" icon="report" tone="jade" title="@T["console_mod_title"]" sub="@T["console_mod_intro"]" />
+            }
+            @if (isAdmin)
+            {
+                <row-link href="~/admin" icon="settings" tone="jade" title="@T["console_admin_title"]" sub="@T["console_you_admin"]" />
+            }
+        </ul>
+    </section>
+}

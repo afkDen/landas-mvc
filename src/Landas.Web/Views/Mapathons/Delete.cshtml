@@ -1,0 +1,11 @@
+@model MapathonDetails
+@{
+    ViewData["Title"] = T["mapathon_delete_title", new { name = Model.Name }].Value;
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-focus">
+    <confirm-delete title="@T["mapathon_delete_title", new { name = Model.Name }]" body="@T["mapathon_delete_body", new { count = Model.Counts.Total }]"
+                    action="@Url.Action("Delete", new { id = Model.Id })" keep-href="@Url.Action("Details", new { id = Model.Id })">
+        <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
+    </confirm-delete>
+</div>

@@ -10,6 +10,22 @@ public static class GeoShapes
 
     public static Point Point(double longitude, double latitude) => Factory.CreatePoint(new Coordinate(longitude, latitude));
 
+    /// <summary>A line through points of [longitude, latitude]. Points that repeat the one before are left out.</summary>
+    public static LineString Line(IEnumerable<double[]> points)
+    {
+        var path = new List<Coordinate>();
+        foreach (var point in points)
+        {
+            var next = new Coordinate(point[0], point[1]);
+            if (path.Count == 0 || !path[^1].Equals2D(next))
+            {
+                path.Add(next);
+            }
+        }
+
+        return Factory.CreateLineString([.. path]);
+    }
+
     /// <summary>A rectangle, for "inside this cell" queries.</summary>
     public static Polygon Box(double west, double south, double east, double north) => Factory.CreatePolygon(
     [

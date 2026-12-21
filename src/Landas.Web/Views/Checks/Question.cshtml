@@ -1,0 +1,38 @@
+@model CheckQuestionPage
+@{
+    var total = CheckQuestions.Ids.Count;
+    var step = $"{T["community_audit_step", new { number = Model.Step, total }]}";
+    ViewData["Title"] = T[CheckText.Label(Model.Question)].Value;
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="question-title">
+        <div class="step-head">
+            <p class="ls-sub">@step · @(Model.Street.StreetName ?? T["community_audit_unnamed"].Value)</p>
+            <progress class="mapathon-bar" value="@Model.Step" max="@total" aria-label="@step"></progress>
+        </div>
+        <form method="post" asp-action="Question" asp-route-id="@Model.Street.TaskId" asp-route-step="@Model.Step" class="form-page">
+            <fieldset class="check-choices" aria-describedby="Answer-message">
+                <legend id="question-title"><icon name="@CheckText.Icon(Model.Question)" kind="tint" />@T[CheckText.Ask(Model.Question)]</legend>
+                @foreach (var answer in CheckQuestions.AnswersFor(Model.Question))
+                {
+                    <label class="check-choice">
+                        <input type="radio" name="Answer" value="@answer" checked="@(Model.Chosen == answer)" />
+                        <span><b>@T[CheckText.Answer(Model.Question, answer)]</b><small>@T[CheckText.Hint(Model.Question, answer)]</small></span>
+                    </label>
+                }
+                <span class="text-danger" id="Answer-message">@Html.ValidationMessage("Answer")</span>
+            </fieldset>
+            <button type="submit" class="btn btn-primary">@T["community_audit_next_button"]<icon name="chevron-right" kind="bold" /></button>
+            @if (Model.Step > 1)
+            {
+                <a class="btn btn-secondary" asp-action="Question" asp-route-id="@Model.Street.TaskId" asp-route-step="@(Model.Step - 1)"><icon name="back" kind="bold" />@T["community_audit_back_button"]</a>
+            }
+            else
+            {
+                <a class="btn btn-secondary" asp-action="Start" asp-route-id="@Model.Street.TaskId"><icon name="back" kind="bold" />@T["community_audit_back_button"]</a>
+            }
+            <p class="ls-sub">@T["community_audit_saved"]</p>
+        </form>
+    </section>
+</div>

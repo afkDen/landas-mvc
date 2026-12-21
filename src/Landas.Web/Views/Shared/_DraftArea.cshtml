@@ -1,0 +1,9 @@
+@* The answers of steps 1 and 2, carried along while the last step is filled in. *@
+@model MapathonAreaForm
+<partial name="_DraftAbout" model="(MapathonAboutForm)Model" />
+<input type="hidden" name="AreaCode" value="@Model.AreaCode" />
+<input type="hidden" name="Shape" value="@Model.Shape" />
+<input type="hidden" name="West" value="@Model.West?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+<input type="hidden" name="South" value="@Model.South?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+<input type="hidden" name="East" value="@Model.East?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+<input type="hidden" name="North" value="@Model.North?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />

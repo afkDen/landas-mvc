@@ -3,9 +3,7 @@
 (function ($) {
   'use strict';
   $.validator.setDefaults({
-    onkeyup: function (element) {
-      if (element.name in this.invalid) this.element(element);
-    },
+    onkeyup: false,
     highlight: function (element, errorClass, validClass) {
       $(element).addClass(errorClass).removeClass(validClass).attr('aria-invalid', 'true');
     },
@@ -13,4 +11,7 @@
       $(element).removeClass(errorClass).addClass(validClass).removeAttr('aria-invalid');
     },
   });
+  // Also a mistake the server found. Its message goes away while typing, not when the field loses focus: the page
+  // would move under the pointer and the press on the button would miss.
+  $(document).on('input', 'form [aria-invalid="true"]', function () { $(this).valid(); });
 })(jQuery);

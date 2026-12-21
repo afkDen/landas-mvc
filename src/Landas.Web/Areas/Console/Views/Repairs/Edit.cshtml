@@ -1,0 +1,20 @@
+@model RepairForm
+@{
+    ViewData["Title"] = T["console_plan_edit_button"].Value;
+    ViewData["HideNav"] = true;
+}
+@section Head { <link rel="stylesheet" href="~/css/console.css" asp-append-version="true" /> }
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <h1 id="task-title">@T["console_plan_edit_button"]</h1>
+        <form method="post" class="form-page">
+            <div asp-validation-summary="ModelOnly"></div>
+            <input type="hidden" asp-for="ReportId" />
+            <input type="hidden" asp-for="RowVersion" />
+            <partial name="_PlanFields" model="Model" />
+            <button type="submit" class="btn btn-primary">@T["console_plan_save_button"]</button>
+            <a class="btn btn-secondary" asp-controller="Barriers" asp-action="Details" asp-route-id="@Model.ReportId">@T["console_cancel_button"]</a>
+        </form>
+    </section>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

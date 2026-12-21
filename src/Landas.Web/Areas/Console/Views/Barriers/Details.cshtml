@@ -1,0 +1,94 @@
+@model BarrierDetails
+@{
+    var barrier = Model.Barrier;
+    ViewData["Title"] = barrier.Kind.Name();
+    var canChange = RepairRules.CanEdit(barrier.Stage);
+}
+@section Head { <link rel="stylesheet" href="~/css/console.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" href="~/console/barriers?place=@barrier.AreaCode"><icon name="back" kind="bold" />@T["console_nav_barriers"]</a>
+            <h1>@barrier.Kind.Name()</h1>
+            <p><partial name="_BarrierPlace" model="barrier" /></p>
+        </div>
+    </header>
+    <div class="ls-grid ls-grid-2">
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="repair-title">
+                <h2 id="repair-title">@T["console_repair_title"]</h2>
+                <div class="ls-card ls-card-pad">
+                    <p class="console-now"><partial name="_GroupMark" model="BarrierQueries.GroupOf(barrier.Stage)" /><b>@T[ConsoleWords.StageKey(barrier.Stage)]</b></p>
+                    @if (barrier.PlannedFor is { } date)
+                    {
+                        <p>@T["console_plan_date"]: @date.ToLongPhilippineDate()</p>
+                    }
+                    @if (barrier.Note is not null)
+                    {
+                        <p>@T["console_barrier_note", new { note = barrier.Note }]</p>
+                    }
+                    @if (barrier.Stage == BarrierStage.Checking)
+                    {
+                        <p class="ls-sub">@T["console_checking_body"]</p>
+                    }
+                    @if (barrier.Stage == BarrierStage.StillThere)
+                    {
+                        <p class="ls-sub">@T["console_still_there_body"]</p>
+                    }
+                    @if (barrier.Stage == BarrierStage.NeedsPlan)
+                    {
+                        <p class="ls-sub">@T["console_open_body"]</p>
+                        <div class="console-buttons"><a class="btn btn-primary" asp-controller="Repairs" asp-action="Create" asp-route-reportId="@barrier.ReportId">@T["console_plan_button"]</a></div>
+                    }
+                    else if (canChange)
+                    {
+                        <div class="console-buttons">
+                            <a class="btn btn-primary" asp-controller="Repairs" asp-action="Done" asp-route-id="@barrier.RepairId">@T["console_done_button"]</a>
+                            <a class="btn btn-secondary" asp-controller="Repairs" asp-action="Edit" asp-route-id="@barrier.RepairId">@T["console_plan_edit_button"]</a>
+                            @if (Model.CanDelete)
+                            {
+                                <a class="btn btn-link" asp-controller="Repairs" asp-action="Delete" asp-route-id="@barrier.RepairId">@T["console_plan_delete_button"]</a>
+                            }
+                        </div>
+                    }
+                </div>
+            </section>
+            @if (Model.Steps.Count > 0)
+            {
+                <section class="ls-section" aria-labelledby="steps-title">
+                    <h2 id="steps-title">@T["console_steps_title"]</h2>
+                    <ol class="ls-card console-steps">
+                        @foreach (var step in Model.Steps)
+                        {
+                            <li>
+                                <b>@T[ConsoleWords.StepKey(step)]</b>
+                                <span class="ls-sub">@step.At.ToPhilippineDateTime()@(step.Officer is null ? "" : $" · {step.Officer}")</span>
+                                @if (step.Note is not null)
+                                {
+                                    <span>@step.Note</span>
+                                }
+                            </li>
+                        }
+                    </ol>
+                </section>
+            }
+        </div>
+        <section class="ls-section" aria-labelledby="problem-title">
+            <h2 id="problem-title">@T["console_problem_title"]</h2>
+            <div class="ls-card">
+                <div class="console-map" data-landas-screen="view" data-props="@ConsoleMap.ForBarriers([barrier])"></div>
+                <ul class="ls-rows">
+                    <row-link icon="@barrier.Kind.Icon" tone="warn" title="@barrier.Kind.Name()" sub="@barrier.Kind.Hint()" />
+                    @if (barrier.ConfirmedAt is { } confirmed)
+                    {
+                        <row-link icon="report-confirmed" tone="ok" title="@T["console_problem_confirmed"]" sub="@confirmed.ToPhilippineDate()" />
+                    }
+                    <row-link icon="place" tone="ok" title="@T["console_problem_spot"]" sub="@EvidenceCsv.Coordinates(barrier.Latitude, barrier.Longitude)" />
+                    <row-link href="~/reports/details/@barrier.ReportId" icon="report" tone="ok" title="@T["console_barrier_open_link"]" sub="@T[Model.HasPhoto ? "console_report_with_photo" : "console_report_answers"]" />
+                </ul>
+            </div>
+            <p class="ls-sub">@T["console_barriers_more_private"]</p>
+        </section>
+    </div>
+</div>
+@section Scripts { <script type="module" src="~/app/screens.js"></script> }

@@ -1,0 +1,20 @@
+@model ProblemKindForm
+@{
+    ViewData["Title"] = T["admin_kind_edit"].Value;
+    ViewData["HideNav"] = true;
+}
+@section Head { <link rel="stylesheet" href="~/css/console.css" asp-append-version="true" /> }
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <h1 id="task-title">@T["admin_kind_edit"]</h1>
+        <form method="post" class="form-page">
+            <div asp-validation-summary="ModelOnly"></div>
+            <input type="hidden" asp-for="Code" />
+            <input type="hidden" asp-for="RowVersion" />
+            <partial name="_KindFields" model="Model" />
+            <button type="submit" class="btn btn-primary">@T["admin_save"]</button>
+            <a class="btn btn-secondary" asp-action="Details" asp-route-code="@Model.Code">@T["console_cancel_button"]</a>
+        </form>
+    </section>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

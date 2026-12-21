@@ -2,8 +2,16 @@ namespace Landas.Web.Models.Entities;
 
 public enum RepairStatus
 {
+    /// <summary>A plan without a date.</summary>
     Registered,
+
+    /// <summary>A plan with a date.</summary>
     Scheduled,
+
+    /// <summary>The city office says the work is done. Walkers are asked if it is true.</summary>
+    Done,
+
+    /// <summary>Walkers confirmed the problem is gone.</summary>
     Resolved
 }
 

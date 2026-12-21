@@ -1,0 +1,20 @@
+@{
+    // Set by ConsoleController, so moving to another tab keeps the area.
+    var place = ViewData["Area"] is string code ? $"?place={code}" : "";
+}
+<nav class="area-bar" aria-label="@T["console_nav_label"]">
+    <p class="area-bar-title">@T["route_console"]</p>
+    <div class="area-tabs">
+        <a href="~/console@(place)" active-for="/console$">@T["console_nav_overview"]</a>
+        <a href="~/console/barriers@(place)" active-for="/console/barriers /console/repairs">@T["console_nav_barriers"]</a>
+        <a href="~/console/evidence@(place)" active-for="/console/evidence">@T["console_nav_exports"]</a>
+        @if (User.IsInRole(nameof(StaffRole.Moderator)) || User.IsInRole(nameof(StaffRole.Admin)))
+        {
+            <a href="~/moderation">@T["console_nav_review"]</a>
+        }
+        @if (User.IsInRole(nameof(StaffRole.Admin)))
+        {
+            <a href="~/admin">@T["console_nav_admin"]</a>
+        }
+    </div>
+</nav>

@@ -1,0 +1,18 @@
+@model MapathonRowForm
+@{
+    ViewData["Title"] = T["mapathon_close_title"].Value;
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <div>
+            <h1 id="task-title">@T["mapathon_close_title"]</h1>
+            <p>@T["mapathon_close_body"]</p>
+        </div>
+        <form method="post" asp-action="Close" asp-route-id="@Model.Id" class="form-page">
+            <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
+            <button type="submit" class="btn btn-primary">@T["mapathon_close_button"]</button>
+            <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">@T["ui_keep"]</a>
+        </form>
+    </section>
+</div>

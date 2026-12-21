@@ -1,0 +1,97 @@
+@model ConsoleOverview
+@{
+    ViewData["Title"] = T["route_console"].Value;
+    var place = Model.Head.Area!.Code;
+    var since = Model.Since.ToString("MMMM yyyy", System.Globalization.CultureInfo.CurrentCulture);
+}
+@section Head { <link rel="stylesheet" href="~/css/console.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <partial name="_ConsoleHead" model="Model.Head" />
+
+    <section class="ls-section" aria-labelledby="needs-title">
+        <div class="ls-section-head">
+            <h2 id="needs-title">@T["console_nav_barriers"]</h2>
+            <a class="btn btn-primary" href="~/console/barriers?place=@place">@T["console_tally_button"]</a>
+        </div>
+        <ul class="console-tally">
+            @foreach (var (group, count) in Model.Counts)
+            {
+                <li>
+                    <a class="ls-card" href="~/console/barriers?place=@place&show=@group">
+                        <strong>@count</strong>
+                        <span>@T[ConsoleWords.TallyKey(group)]</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="ls-section" aria-labelledby="busy-title">
+        <div class="ls-section-head">
+            <div>
+                <h2 id="busy-title">@T["console_heat_title"]</h2>
+                <p class="ls-sub">@T["console_heat_intro", new { since }]</p>
+            </div>
+            <form method="get" class="console-pick">
+                <input type="hidden" name="place" value="@place" />
+                <label class="form-label" for="kind">@T["console_heat_kind_label"]</label>
+                <div>
+                    <select class="form-select" id="kind" name="kind">
+                        <option value="">@T["console_heat_kind_all"]</option>
+                        @foreach (var kind in Model.Kinds)
+                        {
+                            <option value="@kind.Code" selected="@(kind.Code == Model.KindCode)">@kind.Name()</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-secondary">@T["console_show_button"]</button>
+                </div>
+            </form>
+        </div>
+        <div class="ls-card console-split">
+            @if (Model.BusyAreas.Count > 0)
+            {
+                <div class="console-map" data-landas-screen="view" data-props="@ConsoleMap.ForBusyAreas(Model.BusyAreas)"></div>
+            }
+            <div>
+                @if (Model.BusyAreas.Count == 0)
+                {
+                    <empty-state title="@T["console_heat_none", new { min = BusyAreas.MinPeople }]" turtle="idle" object="report">
+                        <p>@T["console_heat_none_body"]</p>
+                    </empty-state>
+                }
+                else
+                {
+                    <ul class="ls-rows">
+                        @foreach (var busy in Model.BusyAreas)
+                        {
+                            <li>
+                                <div class="ls-row console-busy" data-map-id="@busy.Area.Id">
+                                    <span class="lead" data-level="@busy.Area.Level"><icon name="@busy.Kind.Icon" kind="tint" /></span>
+                                    <span class="text">
+                                        <b>@(busy.Station is null ? T["console_cell_here"] : T["console_cell_near", new { place = busy.Station }])</b>
+                                        <span>@T["console_cell_people", new { people = busy.Area.People, problem = busy.Kind.Name() }]</span>
+                                    </span>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+                @if (Model.HiddenAreas > 0)
+                {
+                    <p class="ls-sub console-hidden">@T["console_heat_hidden", new { count = Model.HiddenAreas }]</p>
+                }
+                <div class="topics console-more">
+                    <details>
+                        <summary><span class="topic-words"><b>@T["console_more_button"]</b></span></summary>
+                        <div>
+                            <p>@T["console_heat_more_rule", new { min = BusyAreas.MinPeople }]</p>
+                            <p>@T["console_heat_more_round"]</p>
+                            <p>@T["console_heat_more_day"]</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+@section Scripts { <script type="module" src="~/app/screens.js"></script> }
