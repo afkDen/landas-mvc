@@ -86,6 +86,10 @@ An element with `data-map-id` belongs to the item with that id. Focus or a click
 
 When no map can be shown, `pick` and `area` offer number fields and `view` points to the list. So always list the items on the page too.
 
+### `areas`: maps without a signal
+
+`<div data-landas-screen="areas"></div>` on `/offline` lists the areas saved on this phone and saves new ones. It has no props. `ARCHITECTURE.md` explains the caches behind it.
+
 ## Links into the map
 
 | Address | Opens |
