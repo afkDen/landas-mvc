@@ -256,6 +256,25 @@ public class StreetCheckServiceTests : MapathonTest
     }
 
     [Test]
+    public async Task A_moderator_cannot_settle_a_street_they_checked_themselves()
+    {
+        // Arrange
+        var moderator = await AddStaffAsync(StaffRole.Moderator, Malate);
+        var (_, _, taskId) = await StartAsync();
+        await CheckAsync(moderator, taskId, Answers(("lighting", "lit")));
+        await CheckAsync(await AddUserAsync(), taskId, Answers(("lighting", "dark")));
+
+        // Act
+        var result = await Checks.SettleAsync(moderator.Id, taskId, new Dictionary<string, string> { ["lighting"] = "lit" });
+        var list = await Checks.ListDisputedAsync(moderator.Id, 1);
+
+        // Assert
+        Assert.That((result.Error, result.MessageKey), Is.EqualTo((ServiceError.Forbidden, "community_settle_own")));
+        Assert.That(await StatusAsync(taskId), Is.EqualTo(StreetTaskStatus.Disputed));
+        Assert.That(list.Items.Any(s => s.TaskId == taskId), Is.False);
+    }
+
+    [Test]
     public async Task An_organizer_is_not_a_moderator_even_for_their_own_mapathon()
     {
         var (_, mapathonId, taskId) = await StartAsync();
