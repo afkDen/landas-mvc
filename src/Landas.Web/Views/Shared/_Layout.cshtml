@@ -1,4 +1,5 @@
 @using Landas.Web.Services.Display
+@inject Landas.Web.Services.Accounts.ICurrentUser Walker
 @{
     // Pages may set: Title, FullMap (the map fills the screen), HideNav (a task with its own Back button).
     var look = DisplaySettings.FromCookie(Context.Request.Cookies[DisplaySettings.CookieName]);
@@ -8,7 +9,7 @@
 }
 <!DOCTYPE html>
 <html lang="@(TranslationFiles.IsFilipino ? "fil" : "en")" data-theme="@look.Theme" data-text="@(look.Text == "regular" ? null : look.Text)"
-      data-contrast="@(look.HighContrast ? "high" : null)" data-motion="@(look.Motion ? null : "off")">
+      data-contrast="@(look.HighContrast ? "high" : null)" data-motion="@(look.Motion ? null : "off")" data-account="@(Walker.Id?.ToString() ?? "")">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -20,6 +21,8 @@
     <link rel="apple-touch-icon" href="~/icons/apple-touch-icon.png" />
     <link rel="preload" href="~/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin />
     <script src="~/js/theme.js" asp-append-version="true"></script>
+    @* Clears what this browser kept for another account, before anything reads it. *@
+    <script src="~/app/device.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />

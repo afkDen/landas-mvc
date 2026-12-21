@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = T["shell_saved_offline"].Value;
+}
+@section Head { <partial name="_MapHead" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" href="~/saved"><icon name="back" kind="bold" />@T["shell_saved_title"]</a>
+            <h1>@T["shell_saved_offline"]</h1>
+            <p>@T["share_saved_offline_body"]</p>
+        </div>
+    </header>
+    <div class="ls-grid ls-grid-2">
+        <div data-landas-screen="areas"></div>
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="works-title">
+                <h2 id="works-title">@T["share_offline_works"]</h2>
+                <ul class="ls-card ls-rows">
+                    <row-link icon="layers" tone="ok" title="@T["share_offline_map"]" sub="@T["share_offline_map_sub"]" />
+                    <row-link icon="navigate" tone="ok" title="@T["share_offline_way"]" sub="@T["share_offline_way_sub"]" />
+                    <row-link icon="search" tone="ok" title="@T["share_offline_find"]" sub="@T["share_offline_find_sub"]" />
+                </ul>
+                <p class="ls-sub">@T["share_offline_wifi"]</p>
+            </section>
+        </div>
+    </div>
+</div>
+<noscript><p class="ls-notice">@T["map_needs_script"]</p></noscript>
