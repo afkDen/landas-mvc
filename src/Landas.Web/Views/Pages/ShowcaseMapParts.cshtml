@@ -1,0 +1,38 @@
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Map parts";
+    var view = JsonSerializer.Serialize(new
+    {
+        items = new object[]
+        {
+            new { id = "a", lat = 14.5987, lng = 120.9835, tone = "warn" },
+            new { id = "b", lat = 14.5992, lng = 120.9816, tone = "ok" },
+            new { id = "c", geometry = new { type = "LineString", coordinates = new[] { new[] { 120.9817, 14.5990 }, new[] { 120.9838, 14.5987 } } } },
+        },
+    });
+}
+@section Head { <partial name="_MapHead" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head"><div><h1>Map parts</h1><p>Shown in Development only. How to use them: client/README.md.</p></div></header>
+    <div class="ls-grid ls-grid-2">
+        <form class="ls-section" id="pick-form" aria-labelledby="pick-title">
+            <h2 id="pick-title">Choose a spot</h2>
+            <input type="hidden" name="Latitude" /><input type="hidden" name="Longitude" /><input type="hidden" name="Street" />
+            <div data-landas-screen="pick" data-props='{"lat":"Latitude","lng":"Longitude","street":"Street","near":{"lat":14.5987,"lng":120.9835}}'></div>
+        </form>
+        <form class="ls-section" id="area-form" aria-labelledby="area-title">
+            <h2 id="area-title">Draw an area</h2>
+            <input type="hidden" name="AreaGeoJson" />
+            <div data-landas-screen="area" data-props='{"input":"AreaGeoJson","near":{"lat":14.5987,"lng":120.9835},"maxKm2":5}'></div>
+        </form>
+        <section class="ls-section" aria-labelledby="view-title">
+            <h2 id="view-title">Look at places</h2>
+            <div data-landas-screen="view" data-props="@view"></div>
+            <ul class="ls-card ls-rows">
+                <li><button type="button" class="ls-row" data-map-id="a"><span class="lead warn"><icon name="report" kind="tint" /></span><span class="text"><b>A spot</b></span></button></li>
+                <li><button type="button" class="ls-row" data-map-id="b"><span class="lead ok"><icon name="place" kind="tint" /></span><span class="text"><b>Another spot</b></span></button></li>
+                <li><button type="button" class="ls-row" data-map-id="c"><span class="lead"><icon name="navigate" kind="tint" /></span><span class="text"><b>A stretch of street</b></span></button></li>
+            </ul>
+        </section>
+    </div>
+</div>

@@ -2,6 +2,7 @@ using Landas.Web.Controllers;
 using Landas.Web.Data;
 using Landas.Web.Localization;
 using Landas.Web.Services;
+using Landas.Web.Services.Map;
 using Landas.Web.Services.Security;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +12,7 @@ builder.Services.AddLandasServices(builder.Environment);
 builder.Services.AddLandasAccounts(builder.Environment);
 builder.Services.AddLandasRateLimits(builder.Configuration);
 builder.Services.AddLandasLocalization();
+builder.Services.AddLandasMap();
 
 var app = builder.Build();
 

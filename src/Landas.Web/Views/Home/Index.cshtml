@@ -1,8 +1,7 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    Layout = "Layout_Map";
+    ViewData["Title"] = T["shell_tab_map"].Value;
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@section Head { <partial name="_MapHead" /> }
+<div data-landas-screen="home"><div class="map-first" aria-hidden="true"></div></div>
+<noscript><p class="ls-notice">@T["map_needs_script"]</p></noscript>

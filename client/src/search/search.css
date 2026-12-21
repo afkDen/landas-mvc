@@ -1,0 +1,173 @@
+.srch { overflow-wrap: anywhere; }
+.srch-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-primary);
+  background: var(--surface);
+  border: 2px solid var(--tayum);
+  box-shadow: inset 0 0 0 .5px var(--tayum);
+  border-radius: var(--r-sm);
+}
+.srch-field:focus-within {
+  border-color: var(--tayum);
+  outline: var(--focus-w) solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 calc(2px + var(--focus-w) + 2px) var(--focus-halo);
+}
+.srch-field-icon {
+  flex: none;
+  margin-inline: var(--s3) var(--s2);
+  color: var(--ink-2);
+}
+.srch-input {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(var(--tap-primary) - 4px);
+  padding: 0 var(--s2) 0 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-lead);
+  font-weight: 600;
+}
+.srch-input:focus,
+.srch-input:focus-visible {
+  outline: none; /* the whole field carries the ring (:focus-within above) */
+  box-shadow: none;
+}
+.srch-input::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+.srch-clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin-inline-end: var(--s1);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color var(--t-ui) ease;
+}
+.srch-clear:hover {
+  background: var(--surface-2);
+}
+.srch-clear:focus-visible,
+.srch-again:focus-visible {
+  outline: var(--focus-w) solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 calc(var(--focus-w) + 4px) var(--focus-halo);
+}
+
+.srch-hint,
+.srch-note {
+  margin: var(--s2) 0 0;
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+}
+
+.srch-list {
+  list-style: none;
+  margin: var(--s2) 0 0;
+  padding: var(--s1) 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.srch-list[hidden] {
+  display: none;
+}
+.srch-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  min-height: var(--tap-primary);
+  padding: var(--s4);
+  cursor: pointer;
+  transition: background-color var(--t-ui) ease;
+}
+.srch-opt + .srch-opt {
+  border-top: 1px solid var(--line);
+}
+.srch-opt:hover {
+  background: var(--surface-2);
+}
+/* The highlighted option: tinted ground plus a bar, so it never depends on colour alone. */
+.srch-opt[aria-selected='true'] {
+  background: var(--tayum-soft);
+  box-shadow: inset 4px 0 0 var(--tayum);
+}
+.srch-opt-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--tayum);
+}
+.srch-opt-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.srch-opt-name {
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.srch-opt-meta,
+.srch-opt-note {
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  line-height: 1.35;
+}
+.srch-opt-area::before {
+  content: ' · ';
+  content: ' · ' / '';
+}
+
+.srch-empty {
+  margin-top: var(--s4);
+}
+.srch-empty p {
+  margin: 0 0 var(--s3);
+}
+.srch-again {
+  min-height: var(--tap);
+  padding: 0 var(--s5);
+  border: 2px solid var(--tayum);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--tayum);
+  font: inherit;
+  font-size: var(--fs-label);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.srch-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+.srch h2 { margin-block: var(--s8) var(--s3); font-size: var(--fs-title); }
+.srch-examples button {
+  display: flex; align-items: center; width: 100%; gap: var(--s4); text-align: left;
+  color: var(--tayum); font: inherit; font-weight: 600; min-height: var(--tap-primary);
+  border: 0; border-top: 1px solid var(--line-strong); background: transparent;
+  padding: var(--s3) var(--s2); cursor: pointer;
+}
+.srch-examples button:hover { background: var(--tayum-soft); }
+.srch-empty { padding: var(--s5); background: var(--surface); border-radius: var(--r-md); }
+.srch-empty p { font-size: var(--fs-lead); }

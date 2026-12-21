@@ -80,6 +80,10 @@ public class PagesController(IStringLocalizer text, IWebHostEnvironment environm
     [HttpGet("dev/ui/map")]
     public IActionResult ShowcaseMap() => environment.IsDevelopment() ? View() : NotFound();
 
+    /// <summary>The map parts for forms and lists, on the real map.</summary>
+    [HttpGet("dev/ui/map-parts")]
+    public IActionResult ShowcaseMapParts() => environment.IsDevelopment() ? View() : NotFound();
+
     [Route("error/{code:int?}")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public IActionResult Error(int code = 500)

@@ -1,0 +1,6 @@
+@* For @@section Head of every page that shows a map. The context comes first, because opening.js reads it. *@
+<partial name="_MapContext" />
+<script src="~/app/opening.js" asp-append-version="true"></script>
+<link rel="stylesheet" href="~/app/screens.css" asp-append-version="true" />
+@* No version in this address: the other files import screens.js by name, and a second address would start it twice. *@
+<script type="module" src="~/app/screens.js"></script>

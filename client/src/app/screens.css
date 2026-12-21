@@ -1,0 +1,18 @@
+/* What the map screens need beyond the shared layout: its colours, parts and frame come from wwwroot/css. */
+
+:is([data-landas-screen='home'], [data-landas-screen='plan'], [data-landas-screen='go']) { height: 100%; }
+
+/* Before the screen has arrived: plain land, and on a first visit the picture of the map's first view. */
+.map-first { position: absolute; inset: 0; background: var(--map-land); }
+html.first-view .map-first { background: var(--first-view) 50% / 480px 480px no-repeat, var(--map-land); }
+@media (min-width: 481px) { html.first-view .map-first { background-size: 1600px 1100px, auto; } }
+@media (max-width: 1023.98px) {
+  html.first-view .map-first { bottom: calc(50% + var(--nav-h) + env(safe-area-inset-bottom) - var(--r-sheet)); }
+}
+@media (min-width: 1024px) { .map-first { left: calc(var(--rail-w) + var(--panel-w)); } }
+
+/* Loading and "something went wrong". */
+.route-state { display: grid; justify-items: center; align-content: center; gap: var(--s4); min-height: 60dvh; text-align: center; padding: var(--s10) var(--s5); }
+.route-state h1 { font-size: var(--fs-screen); }
+.route-state p { color: var(--ink-2); max-width: 40ch; }
+.route-state .ls-actions { justify-content: center; }

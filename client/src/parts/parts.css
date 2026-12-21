@@ -1,0 +1,42 @@
+/* The map parts that sit in ordinary pages: choose a spot, draw an area, look at places. */
+.part { display: grid; gap: var(--s3); min-width: 0; }
+.part-map {
+  position: relative; height: clamp(18rem, 52vh, 30rem); overflow: hidden; border: 1px solid var(--card-line); border-radius: var(--r-card);
+  background: var(--map-land); isolation: isolate;
+}
+.part-map:has(canvas:focus-visible) { outline: var(--focus-w) solid var(--focus); outline-offset: 2px; }
+.part[data-fill] { position: absolute; inset: 0; }
+.part[data-fill] .part-map { height: 100%; border: 0; border-radius: 0; }
+.part-zoom { position: absolute; z-index: 2; top: var(--s3); right: var(--s3); display: grid; gap: var(--s2); }
+.part-all { position: absolute; z-index: 2; top: var(--s3); left: var(--s3); }
+
+/* The pin's tip and the cross mark the exact middle of the map. */
+.part-pin, .part-cross { position: absolute; z-index: 1; left: 50%; top: 50%; pointer-events: none; }
+.part-pin {
+  width: 2.25rem; height: 2.25rem; border: 3px solid var(--surface); border-radius: 50% 50% 50% 0; background: var(--ink-2);
+  box-shadow: var(--shadow-1); transform: translate(-50%, -121%) rotate(-45deg);
+}
+.part-pin::after { content: ''; position: absolute; inset: 31%; border-radius: 50%; background: var(--surface); }
+.part-pin[data-chosen='true'] { background: var(--tayum); }
+.part-cross { width: 1.75rem; height: 1.75rem; transform: translate(-50%, -50%); filter: drop-shadow(0 0 1px var(--surface)) drop-shadow(0 0 1px var(--surface)); }
+.part-cross::before, .part-cross::after { content: ''; position: absolute; background: var(--ink); }
+.part-cross::before { left: calc(50% - 1px); top: 0; width: 2px; height: 100%; }
+.part-cross::after { top: calc(50% - 1px); left: 0; height: 2px; width: 100%; }
+
+.part-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.part-state { display: inline-flex; align-items: center; gap: var(--s2); flex: 1 1 12rem; margin: 0; font-weight: 700; }
+.part-state .icon { color: var(--ink-2); }
+.part-state[data-state='ok'] .icon { color: var(--jade); }
+.part-state[data-state='problem'] .icon { color: var(--luyang); }
+.part-problem { margin: 0; padding: var(--s3) var(--s4); border-radius: var(--r-ctl); background: var(--luyang-soft); color: var(--ink); font-weight: 700; }
+.part-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); align-items: end; }
+.part-numbers > :is(button, p) { grid-column: 1 / -1; justify-self: start; }
+.part-number { display: grid; gap: var(--s1); font-weight: 600; }
+.part-number input { min-height: var(--tap); }
+.part-corners-title { margin-bottom: var(--s2); font-weight: 700; }
+.part-corners-title .ls-sub { display: block; font-weight: 400; }
+.part-corners { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.part-corners li { display: flex; align-items: center; }
+.part-corners .ls-chip { min-height: var(--tap); }
+[data-map-id].is-on { background: var(--tayum-soft); }
+.part-zoom span { font-size: 1.5rem; font-weight: 700; line-height: 1; }

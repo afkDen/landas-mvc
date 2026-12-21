@@ -1,24 +1,12 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Landas.Web.Models;
 
 namespace Landas.Web.Controllers;
 
+/// <summary>The map, and a place or station opened on it.</summary>
 public class HomeController : Controller
 {
-    public IActionResult Index()
-    {
-        return View();
-    }
-
-    public IActionResult Privacy()
-    {
-        return View();
-    }
-
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
-    {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-    }
+    [HttpGet("/")]
+    [HttpGet("/place/{id}")]
+    [HttpGet("/station/{slug}")]
+    public IActionResult Index() => View();
 }
