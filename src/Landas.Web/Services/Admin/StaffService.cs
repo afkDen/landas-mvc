@@ -44,6 +44,13 @@ public class StaffService(ApplicationDbContext db, IRoleGrantService grants, IAr
             {
                 return ServiceResult.Invalid(nameof(GiveRoleForm.Area), "roles_error_area");
             }
+
+            // Reports are filed under their city, so these two would find nothing to do in a barangay.
+            if (role is StaffRole.Officer or StaffRole.Moderator
+                && await db.Areas.AnyAsync(a => a.Code == areaCode && a.Level == AreaLevel.Barangay, cancellationToken))
+            {
+                return ServiceResult.Invalid(nameof(GiveRoleForm.Area), "roles_error_barangay");
+            }
         }
 
         return await grants.GrantAsync(adminId, userId.Value, role, areaCode, cancellationToken);

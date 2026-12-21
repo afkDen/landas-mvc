@@ -54,6 +54,22 @@ public class AdminServiceTests : StaffDatabaseTest
         Assert.That(noArea.FieldErrors.Keys.Single(), Is.EqualTo(nameof(GiveRoleForm.Area)));
     }
 
+    [TestCase(StaffRole.Officer, false)]
+    [TestCase(StaffRole.Moderator, false)]
+    [TestCase(StaffRole.Organizer, true)]
+    public async Task ABarangay_IsTooSmallForRolesThatWorkWithReports(StaffRole role, bool allowed)
+    {
+        var admin = await AddAdminAsync();
+        var person = await AddUserAsync();
+        var code = Random.Shared.NextInt64(2_000_000_000, 9_000_000_000).ToString();
+        await Get<IAreaService>().CreateAsync(admin.Id, Area(code));
+
+        var result = await Get<IStaffService>().GiveAsync(admin.Id, person.UserName!, role, code);
+
+        Assert.That(result.Succeeded, Is.EqualTo(allowed));
+        Assert.That(result.FieldErrors.Keys, Is.EqualTo(allowed ? [] : new[] { nameof(GiveRoleForm.Area) }));
+    }
+
     [Test]
     public async Task SomeoneWhoIsNotAnAdmin_CannotChangeAnything()
     {
