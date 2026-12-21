@@ -12,7 +12,8 @@ public interface IStationService
     Task<IReadOnlyDictionary<string, FacilityStatusAnswer>?> GetStatusAsync(string slug, CancellationToken cancellationToken = default);
 
     /// <summary>A walker's answer to "Is it working?". Their name is not stored, because it would say where they were.</summary>
-    Task<ServiceResult> SayAsync(string slug, string facilityId, bool working, CancellationToken cancellationToken = default);
+    Task<ServiceResult> SayAsync(
+        Guid userId, string slug, string facilityId, bool working, CancellationToken cancellationToken = default);
 
     /// <summary>The stations this person may update.</summary>
     Task<StationList> ListAsync(Guid userId, string? search, int page, CancellationToken cancellationToken = default);

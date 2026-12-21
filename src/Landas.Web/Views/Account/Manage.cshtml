@@ -52,6 +52,11 @@
                             <div class="form-text" id="passkey-name-hint">@T["account_passkey_name_example"]</div>
                             <input class="form-control" id="passkey-name" name="name" maxlength="40" required autocomplete="off" aria-describedby="passkey-name-hint" />
                         </div>
+                        <div class="field">
+                            <label class="form-label" for="passkey-password">@T["account_password_label"]</label>
+                            <div class="form-text" id="passkey-password-hint">@T["account_passkey_password_hint"]</div>
+                            <input class="form-control" id="passkey-password" name="password" type="password" maxlength="@AccountRules.PasswordMax" required autocomplete="current-password" aria-describedby="passkey-password-hint" />
+                        </div>
                         <button type="submit" class="btn btn-secondary">@T["settings_recovery_passkey_button"]</button>
                         <p data-passkey-error class="text-danger" role="alert" hidden>@T["account_error_passkey_add"]</p>
                     </form>

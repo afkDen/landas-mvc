@@ -1,3 +1,4 @@
+using System.Data;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -12,6 +13,9 @@ public partial class HatidService(ApplicationDbContext db, TimeProvider time) : 
 {
     private const string NotShared = "hatid_viewer_ended_title";
     private const int MostViewers = 20;
+
+    /// <summary>Enough for a phone that lost an earlier walk. More would only fill the table.</summary>
+    public const int MostShares = 3;
 
     public async Task<ServiceResult<HatidStarted>> StartAsync(
         Guid ownerId, StartHatidRequest request, CancellationToken cancellationToken = default)
@@ -46,10 +50,33 @@ public partial class HatidService(ApplicationDbContext db, TimeProvider time) : 
             UpdatedAt = now,
             ExpiresAt = HatidTiming.ExpiryFor(now, arriveBy, request.GraceSeconds)
         };
-        db.HatidShares.Add(share);
-        await db.SaveChangesAsync(cancellationToken);
-        return ServiceResult<HatidStarted>.Ok(new HatidStarted(
-            share.Id, token, share.ExpiresAt.ToUnixTimeMilliseconds(), share.GraceSeconds));
+        var added = await AddWithinLimitAsync(share, now, cancellationToken);
+        return added.Succeeded
+            ? ServiceResult<HatidStarted>.Ok(new HatidStarted(
+                share.Id, token, share.ExpiresAt.ToUnixTimeMilliseconds(), share.GraceSeconds))
+            : ServiceResult<HatidStarted>.Fail(added.Error, added.MessageKey!);
+    }
+
+    /// <summary>Counts and saves in one serializable transaction, so walks started at the same moment count each other.</summary>
+    private async Task<ServiceResult> AddWithinLimitAsync(HatidShare share, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+            if (await db.HatidShares.CountAsync(s => s.OwnerId == share.OwnerId && s.ExpiresAt > now, cancellationToken) >= MostShares)
+            {
+                return ServiceResult.Fail(ServiceError.Conflict, "hatid_error_many");
+            }
+
+            db.HatidShares.Add(share);
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return ServiceResult.Ok();
+        }
+        catch (Exception error) when (SqlErrors.IsDeadlock(error))
+        {
+            return ServiceResult.Fail(ServiceError.Conflict, "hatid_start_error");
+        }
     }
 
     public async Task<ServiceResult<HatidWalkerView>> SavePositionAsync(

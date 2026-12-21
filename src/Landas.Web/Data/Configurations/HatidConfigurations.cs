@@ -31,21 +31,6 @@ public class HatidShareConfiguration : IEntityTypeConfiguration<HatidShare>
     }
 }
 
-public class HatidSubscriberConfiguration : IEntityTypeConfiguration<HatidSubscriber>
-{
-    public void Configure(EntityTypeBuilder<HatidSubscriber> builder)
-    {
-        // Plain ASCII, because a SQL Server index key may not be longer than 1700 bytes.
-        builder.Property(s => s.Endpoint).HasMaxLength(1024).IsUnicode(false).UseCollation(HatidColumns.CaseSensitive);
-        builder.Property(s => s.ShareId).HasMaxLength(22).IsUnicode(false).UseCollation(HatidColumns.CaseSensitive);
-        builder.Property(s => s.P256dh).HasMaxLength(200);
-        builder.Property(s => s.Auth).HasMaxLength(100);
-        builder.HasOne(s => s.Share).WithMany(s => s.Subscribers).HasForeignKey(s => s.ShareId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasIndex(s => new { s.ShareId, s.Endpoint }).IsUnique();
-        builder.ToTable(t => t.HasCheckConstraint("CK_HatidSubscribers_Https", "[Endpoint] LIKE 'https://%'"));
-    }
-}
-
 public class HatidEndedConfiguration : IEntityTypeConfiguration<HatidEnded>
 {
     public void Configure(EntityTypeBuilder<HatidEnded> builder)

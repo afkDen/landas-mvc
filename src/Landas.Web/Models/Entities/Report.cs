@@ -1,3 +1,4 @@
+using Landas.Web.Services.Reports;
 using NetTopologySuite.Geometries;
 
 namespace Landas.Web.Models.Entities;
@@ -32,6 +33,8 @@ public enum ReportStatus
 /// <summary>A problem on a street, pinned by a walker.</summary>
 public class Report
 {
+    private Point _location = null!;
+
     public Guid Id { get; set; }
 
     /// <summary>Null after the reporter deletes their account.</summary>
@@ -43,7 +46,23 @@ public class Report
     /// <summary>Copied from the kind when the report is made.</summary>
     public ProblemTier Tier { get; set; }
     public ReportStatus Status { get; set; }
-    public Point Location { get; set; } = null!;
+
+    /// <summary>The exact spot, for its reporter and for staff only. Public queries use <see cref="PublicLocation"/>.</summary>
+    public Point Location
+    {
+        get => _location;
+        set
+        {
+            _location = value;
+            PublicLocation = ReportRules.ToPublicPoint(value);
+        }
+    }
+
+    /// <summary>
+    /// The spot everyone may know, rounded to about 20 m. Every public filter, sort and distance uses it: searching on the
+    /// exact spot would give it away to someone who searches again and again from slightly different places.
+    /// </summary>
+    public Point PublicLocation { get; private set; } = null!;
 
     /// <summary>The city the spot is in, set by the service when the spot is saved.</summary>
     public string? AreaCode { get; set; }

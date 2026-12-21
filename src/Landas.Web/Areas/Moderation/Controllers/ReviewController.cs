@@ -3,8 +3,10 @@ using Landas.Web.Models.ViewModels;
 using Landas.Web.Services;
 using Landas.Web.Services.Accounts;
 using Landas.Web.Services.Reports;
+using Landas.Web.Services.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Landas.Web.Areas.Moderation.Controllers;
 
@@ -25,7 +27,7 @@ public class ReviewController(IModerationService moderation, ICurrentUser curren
     public async Task<IActionResult> Duplicates(CancellationToken cancellationToken) =>
         View(await moderation.GetPairsAsync(currentUser.RequireId(), cancellationToken));
 
-    [HttpPost("reports/{id:guid}/approve"), ValidateAntiForgeryToken]
+    [HttpPost("reports/{id:guid}/approve"), ValidateAntiForgeryToken, EnableRateLimiting(RateLimits.Write)]
     public async Task<IActionResult> ApproveReport(Guid id, CancellationToken cancellationToken) =>
         BackTo(nameof(Reports), await moderation.ApproveReportAsync(currentUser.RequireId(), id, cancellationToken));
 
@@ -33,11 +35,11 @@ public class ReviewController(IModerationService moderation, ICurrentUser curren
     [HttpGet("reports/{id:guid}/reject")]
     public IActionResult RejectReport(Guid id) => View(id);
 
-    [HttpPost("reports/{id:guid}/reject"), ActionName(nameof(RejectReport)), ValidateAntiForgeryToken]
+    [HttpPost("reports/{id:guid}/reject"), ActionName(nameof(RejectReport)), ValidateAntiForgeryToken, EnableRateLimiting(RateLimits.Write)]
     public async Task<IActionResult> RejectReportConfirmed(Guid id, CancellationToken cancellationToken) =>
         BackTo(nameof(Reports), await moderation.RejectReportAsync(currentUser.RequireId(), id, cancellationToken));
 
-    [HttpPost("photos/{id:guid}/approve"), ValidateAntiForgeryToken]
+    [HttpPost("photos/{id:guid}/approve"), ValidateAntiForgeryToken, EnableRateLimiting(RateLimits.Write)]
     public async Task<IActionResult> ApprovePhoto(Guid id, ApprovePhotoForm form, CancellationToken cancellationToken) =>
         BackTo(nameof(Photos), ModelState.IsValid
             ? await moderation.ApprovePhotoAsync(currentUser.RequireId(), id, cancellationToken)
@@ -47,11 +49,11 @@ public class ReviewController(IModerationService moderation, ICurrentUser curren
     [HttpGet("photos/{id:guid}/reject")]
     public IActionResult RejectPhoto(Guid id) => View(id);
 
-    [HttpPost("photos/{id:guid}/reject"), ActionName(nameof(RejectPhoto)), ValidateAntiForgeryToken]
+    [HttpPost("photos/{id:guid}/reject"), ActionName(nameof(RejectPhoto)), ValidateAntiForgeryToken, EnableRateLimiting(RateLimits.Write)]
     public async Task<IActionResult> RejectPhotoConfirmed(Guid id, CancellationToken cancellationToken) =>
         BackTo(nameof(Photos), await moderation.RejectPhotoAsync(currentUser.RequireId(), id, cancellationToken));
 
-    [HttpPost("photos/{id:guid}/keep"), ValidateAntiForgeryToken]
+    [HttpPost("photos/{id:guid}/keep"), ValidateAntiForgeryToken, EnableRateLimiting(RateLimits.Write)]
     public async Task<IActionResult> KeepPhoto(Guid id, CancellationToken cancellationToken) =>
         BackTo(nameof(Photos), await moderation.KeepPhotoAsync(currentUser.RequireId(), id, cancellationToken));
 
@@ -60,7 +62,7 @@ public class ReviewController(IModerationService moderation, ICurrentUser curren
     public IActionResult Merge(MergeForm form) =>
         ModelState.IsValid && form.IsValidChoice ? View(form) : RedirectToAction(nameof(Duplicates));
 
-    [HttpPost("duplicates/merge"), ActionName(nameof(Merge)), ValidateAntiForgeryToken]
+    [HttpPost("duplicates/merge"), ActionName(nameof(Merge)), ValidateAntiForgeryToken, EnableRateLimiting(RateLimits.Write)]
     public async Task<IActionResult> MergeConfirmed(MergeForm form, CancellationToken cancellationToken) =>
         BackTo(nameof(Duplicates), ModelState.IsValid && form.IsValidChoice
             ? await moderation.MergeAsync(currentUser.RequireId(), form.JoinId!.Value, form.KeepId!.Value, cancellationToken)

@@ -414,55 +414,6 @@ namespace Landas.Web.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Landas.Web.Models.Entities.HatidSubscriber", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Auth")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("Endpoint")
-                        .IsRequired()
-                        .HasMaxLength(1024)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(1024)")
-                        .UseCollation("Latin1_General_100_BIN2");
-
-                    b.Property<string>("P256dh")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("Role")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<string>("ShareId")
-                        .IsRequired()
-                        .HasMaxLength(22)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(22)")
-                        .UseCollation("Latin1_General_100_BIN2");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ShareId", "Endpoint")
-                        .IsUnique();
-
-                    b.ToTable("HatidSubscribers", t =>
-                        {
-                            t.HasCheckConstraint("CK_HatidSubscribers_Https", "[Endpoint] LIKE 'https://%'");
-                        });
-                });
-
             modelBuilder.Entity("Landas.Web.Models.Entities.Mapathon", b =>
                 {
                     b.Property<Guid>("Id")
@@ -771,6 +722,10 @@ namespace Landas.Web.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<Point>("PublicLocation")
+                        .IsRequired()
+                        .HasColumnType("geography");
+
                     b.Property<Guid?>("ReporterId")
                         .HasColumnType("uniqueidentifier");
 
@@ -866,6 +821,9 @@ namespace Landas.Web.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<Guid?>("UploadedById")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("Width")
                         .HasColumnType("int");
 
@@ -873,6 +831,8 @@ namespace Landas.Web.Data.Migrations
 
                     b.HasIndex("ReportId")
                         .IsUnique();
+
+                    b.HasIndex("UploadedById");
 
                     b.HasIndex("Status", "CreatedAt");
 
@@ -1535,17 +1495,6 @@ namespace Landas.Web.Data.Migrations
                     b.Navigation("Owner");
                 });
 
-            modelBuilder.Entity("Landas.Web.Models.Entities.HatidSubscriber", b =>
-                {
-                    b.HasOne("Landas.Web.Models.Entities.HatidShare", "Share")
-                        .WithMany("Subscribers")
-                        .HasForeignKey("ShareId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Share");
-                });
-
             modelBuilder.Entity("Landas.Web.Models.Entities.Mapathon", b =>
                 {
                     b.HasOne("Landas.Web.Models.Entities.Area", "Area")
@@ -1673,7 +1622,13 @@ namespace Landas.Web.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Landas.Web.Models.Entities.ApplicationUser", "UploadedBy")
+                        .WithMany()
+                        .HasForeignKey("UploadedById");
+
                     b.Navigation("Report");
+
+                    b.Navigation("UploadedBy");
                 });
 
             modelBuilder.Entity("Landas.Web.Models.Entities.ReportVote", b =>
@@ -1915,11 +1870,6 @@ namespace Landas.Web.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("Landas.Web.Models.Entities.HatidShare", b =>
-                {
-                    b.Navigation("Subscribers");
                 });
 
             modelBuilder.Entity("Landas.Web.Models.Entities.Mapathon", b =>

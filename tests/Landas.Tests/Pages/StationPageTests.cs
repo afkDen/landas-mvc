@@ -17,6 +17,8 @@ public class StationPageTests : DatabaseTest
     {
         // Arrange
         var walker = await AddUserAsync();
+        walker.CreatedAt = App.Clock.GetUtcNow().AddDays(-2);
+        await Db.SaveChangesAsync();
         using var browser = await App.SignInAsync(walker.UserName!, Password);
         using var visitor = App.CreateBrowser();
 
@@ -29,7 +31,7 @@ public class StationPageTests : DatabaseTest
         // Assert
         Assert.That(said.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
         Assert.That(status, Does.Contain("\"elevator-1\":{").And.Contain("\"status\":\"out_of_order\"").And.Contain("\"source\":\"walker\""));
-        Assert.That(status, Does.Not.Contain(walker.UserName!));
+        Assert.That(status, Does.Not.Contain(walker.UserName!).And.Not.Contain(walker.Id.ToString()));
         Assert.That(unknown.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
     }
 

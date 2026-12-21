@@ -25,7 +25,7 @@ public static class ServiceResultExtensions
     /// <summary>Problem details with the matching status code, for API controllers.</summary>
     public static ObjectResult ToProblem(this ControllerBase controller, ServiceResult result, IStringLocalizer text) =>
         controller.Problem(
-            title: result.MessageKey is null ? null : text[result.MessageKey].Value,
+            detail: result.MessageKey is null ? null : text[result.MessageKey].Value,
             statusCode: result.Error switch
             {
                 ServiceError.NotFound => StatusCodes.Status404NotFound,

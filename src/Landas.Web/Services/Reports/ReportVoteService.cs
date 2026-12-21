@@ -41,7 +41,7 @@ public class ReportVoteService(ApplicationDbContext db, ReportStatusChanger chan
         var now = time.GetUtcNow();
         var state = ReportState.Of(report);
         var weight = ReportRules.VoteWeight(voter.Trust, voter.CreatedAt, now);
-        var distance = ReportRules.DistanceMeters(report.Location.Y, report.Location.X, latitude, longitude);
+        var distance = ReportRules.DistanceMeters(report.PublicLocation.Y, report.PublicLocation.X, latitude, longitude);
         var eligibility = ReportRules.Eligibility(state, report.ReporterId, userId, distance, weight, now);
         if (eligibility != VoteEligibility.Counted)
         {

@@ -85,6 +85,14 @@ public class PhotoCleanerTests
         Assert.That(result.FieldErrors["Photo"], Is.EqualTo("report_photo_error_large"));
     }
 
+    [Test]
+    public async Task Picture_OfMoreThan25MillionPixels_IsRefused()
+    {
+        var result = await _cleaner.CleanAsync(ReportDatabaseTest.Upload(ReportDatabaseTest.MakePicture(5100, 5000)));
+
+        Assert.That(result.FieldErrors["Photo"], Is.EqualTo("report_photo_error_unreadable"));
+    }
+
     /// <summary>Puts an EXIF block after the first two bytes of a JPEG, the way a phone does.</summary>
     private static byte[] WithExif(byte[] jpeg, bool quarterTurn)
     {

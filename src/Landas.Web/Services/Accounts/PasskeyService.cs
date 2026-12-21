@@ -66,12 +66,7 @@ public class PasskeyService(UserManager<ApplicationUser> users, SignInManager<Ap
     public async Task<ServiceResult> SignInAsync(string credentialJson)
     {
         var result = await signIn.PasskeySignInAsync(credentialJson);
-        return result switch
-        {
-            { Succeeded: true } => ServiceResult.Ok(),
-            { IsLockedOut: true } => ServiceResult.Fail(ServiceError.Forbidden, "account_error_locked"),
-            _ => ServiceResult.Fail(ServiceError.Invalid, "settings_signin_error_failed")
-        };
+        return result.Succeeded ? ServiceResult.Ok() : ServiceResult.Fail(ServiceError.Invalid, "settings_signin_error_failed");
     }
 
     private async Task<ApplicationUser> FindAsync(Guid userId) => await users.FindByIdAsync(userId.ToString())

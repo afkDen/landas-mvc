@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Landas.Web.Services.Accounts;
 using Landas.Web.Services.Security;
 using Landas.Web.Services.Stations;
 using Microsoft.AspNetCore.Authorization;
@@ -18,9 +19,10 @@ public class FacilitySaysRequest
 /// <summary>Whether a station's elevators and other things work, for the station screen on the map.</summary>
 [ApiController]
 [Route("api/stations/{slug}")]
-public class StationsApiController(IStationService stations, IStringLocalizer text) : ControllerBase
+public class StationsApiController(IStationService stations, ICurrentUser currentUser, IStringLocalizer text) : ControllerBase
 {
     [HttpGet("status")]
+    [EnableRateLimiting(RateLimits.Read)]
     public async Task<IActionResult> Status(string slug, CancellationToken cancellationToken)
     {
         var facilities = await stations.GetStatusAsync(slug, cancellationToken);
@@ -34,7 +36,8 @@ public class StationsApiController(IStationService stations, IStringLocalizer te
     public async Task<IActionResult> Report(
         string slug, string facility, FacilitySaysRequest request, CancellationToken cancellationToken)
     {
-        var result = await stations.SayAsync(slug, facility, request.Status == "working", cancellationToken);
+        var result = await stations.SayAsync(
+            currentUser.RequireId(), slug, facility, request.Status == "working", cancellationToken);
         return result.Succeeded ? NoContent() : this.ToProblem(result, text);
     }
 }

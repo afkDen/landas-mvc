@@ -9,7 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddLandasData();
 builder.Services.AddLandasServices(builder.Environment);
-builder.Services.AddLandasAccounts(builder.Environment);
+builder.Services.AddLandasAccounts(builder.Environment, builder.Configuration);
 builder.Services.AddLandasRateLimits(builder.Configuration);
 builder.Services.AddLandasLocalization();
 builder.Services.AddLandasMap();
@@ -21,6 +21,7 @@ if (await app.PrepareDatabaseAsync(args))
     return;
 }
 
+app.UseKnownProxies(app.Configuration);
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();

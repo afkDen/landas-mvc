@@ -16,7 +16,7 @@ namespace Landas.Web.Controllers.Api;
 public class ReportsApiController(IReportService reports, IReportVoteService votes, ICurrentUser currentUser) : ControllerBase
 {
     /// <summary>The live reports and floods of one map square.</summary>
-    [HttpGet]
+    [HttpGet, EnableRateLimiting(RateLimits.Read)]
     public async Task<ActionResult<MapReportsAnswer>> GetForMap(string? cell, CancellationToken cancellationToken)
     {
         if (MapCell.Parse(cell) is not { } square)
@@ -30,7 +30,7 @@ public class ReportsApiController(IReportService reports, IReportVoteService vot
             await reports.GetForMapAsync(square, cancellationToken));
     }
 
-    [HttpGet("{id:guid}")]
+    [HttpGet("{id:guid}"), EnableRateLimiting(RateLimits.Read)]
     public async Task<IActionResult> GetOne(Guid id, CancellationToken cancellationToken)
     {
         var report = await reports.GetDetailsAsync(id, currentUser.Id, cancellationToken);
