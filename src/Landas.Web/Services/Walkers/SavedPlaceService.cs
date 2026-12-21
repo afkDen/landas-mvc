@@ -1,3 +1,4 @@
+using System.Data;
 using Landas.Web.Data;
 using Landas.Web.Models.Entities;
 using Landas.Web.Models.ViewModels;
@@ -48,25 +49,42 @@ public class SavedPlaceService(ApplicationDbContext db, TimeProvider time) : ISa
 
     public async Task<ServiceResult<Guid>> CreateAsync(Guid userId, SavedPlaceInput input, CancellationToken cancellationToken = default)
     {
-        if (await db.SavedPlaces.CountAsync(p => p.UserId == userId, cancellationToken) >= ISavedPlaceService.MaxPlaces)
-        {
-            return ServiceResult<Guid>.Fail(ServiceError.Conflict, "saved_error_too_many");
-        }
-
-        var place = new SavedPlace { UserId = userId, CreatedAt = time.GetUtcNow() };
+        var place = new SavedPlace { Id = input.SubmissionKey, UserId = userId, CreatedAt = time.GetUtcNow() };
         var problem = await FillAsync(place, input, cancellationToken);
         if (problem is not null)
         {
             return ServiceResult<Guid>.Invalid(problem.Value.Field, problem.Value.Key);
         }
 
+        if (await FindSentAsync(place, cancellationToken) is { } sent)
+        {
+            if (IsSame(sent, place))
+            {
+                return ServiceResult<Guid>.Ok(sent.Id, "saved_added");
+            }
+
+            // The browser's Back button brought the old form again, and it was filled in for another place.
+            place.Id = Guid.Empty;
+        }
+
+        if (await db.SavedPlaces.CountAsync(p => p.UserId == userId, cancellationToken) >= ISavedPlaceService.MaxPlaces)
+        {
+            return ServiceResult<Guid>.Fail(ServiceError.Conflict, "saved_error_too_many");
+        }
+
         try
         {
             await SaveAsync(userId, place, input.Shortcut, isNew: true, cancellationToken);
         }
-        catch (DbUpdateException error) when (SqlErrors.IsDuplicate(error))
+        catch (Exception error) when (SqlErrors.IsRace(error))
         {
-            // Another place became home or work at the same moment.
+            // Save was pressed twice, or another place became home or work at the same moment.
+            db.ChangeTracker.Clear();
+            if (await FindSentAsync(place, cancellationToken) is { } first && IsSame(first, place))
+            {
+                return ServiceResult<Guid>.Ok(first.Id, "saved_added");
+            }
+
             return ServiceResult<Guid>.Fail(ServiceError.Conflict, "saved_error_changed");
         }
 
@@ -141,6 +159,23 @@ public class SavedPlaceService(ApplicationDbContext db, TimeProvider time) : ISa
     public async Task<int> ImportAsync(
         Guid userId, IReadOnlyList<DevicePlace> places, DevicePlace? home, DevicePlace? work, CancellationToken cancellationToken = default)
     {
+        try
+        {
+            return await ImportOnceAsync(userId, places, home, work, cancellationToken);
+        }
+        catch (Exception error) when (SqlErrors.IsRace(error))
+        {
+            // The button was pressed twice. The second look finds what the first press saved.
+            db.ChangeTracker.Clear();
+            return await ImportOnceAsync(userId, places, home, work, cancellationToken);
+        }
+    }
+
+    /// <summary>Reads and saves in one serializable transaction, so two presses cannot both add the same places.</summary>
+    private async Task<int> ImportOnceAsync(
+        Guid userId, IReadOnlyList<DevicePlace> places, DevicePlace? home, DevicePlace? work, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
         var mine = await db.SavedPlaces.Where(p => p.UserId == userId).ToListAsync(cancellationToken);
         var wanted = places.Select(p => (Device: p, Shortcut: (PlaceShortcut?)null)).ToList();
         if (home is not null)
@@ -181,6 +216,7 @@ public class SavedPlaceService(ApplicationDbContext db, TimeProvider time) : ISa
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return added;
     }
 
@@ -254,6 +290,13 @@ public class SavedPlaceService(ApplicationDbContext db, TimeProvider time) : ISa
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
+
+    /// <summary>The place this form made already, or null.</summary>
+    private Task<SavedPlace?> FindSentAsync(SavedPlace place, CancellationToken cancellationToken) =>
+        db.SavedPlaces.AsNoTracking().SingleOrDefaultAsync(p => p.Id == place.Id && p.UserId == place.UserId, cancellationToken);
+
+    private static bool IsSame(SavedPlace a, SavedPlace b) =>
+        a.Name == b.Name && a.Location.X == b.Location.X && a.Location.Y == b.Location.Y;
 
     private static bool Same(SavedPlace place, DevicePlace other) =>
         string.Equals(place.Name, other.Name.Trim(), StringComparison.OrdinalIgnoreCase)

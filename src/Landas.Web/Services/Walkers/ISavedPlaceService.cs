@@ -2,7 +2,10 @@ using Landas.Web.Models.Entities;
 
 namespace Landas.Web.Services.Walkers;
 
-/// <summary>What a person types or picks when they save a place. Give a spot, or a station to take the spot from.</summary>
+/// <summary>
+/// What a person types or picks when they save a place. Give a spot, or a station to take the spot from. The key is made
+/// with the empty form, so sending it twice makes one place.
+/// </summary>
 public record SavedPlaceInput(
     string Name,
     string? AreaName,
@@ -10,7 +13,8 @@ public record SavedPlaceInput(
     double? Latitude,
     double? Longitude,
     string? StationSlug,
-    PlaceShortcut? Shortcut);
+    PlaceShortcut? Shortcut,
+    Guid SubmissionKey = default);
 
 /// <summary>One saved place as the pages show it.</summary>
 public record SavedPlaceItem(
