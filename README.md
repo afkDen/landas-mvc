@@ -4,7 +4,7 @@ LANDAS is a walking navigation web app for the Philippines. It plans walks aroun
 
 Walkers can report problems on the street, and others who pass by confirm them. City officers see the confirmed problems in their area and plan repairs.
 
-LANDAS is finished for the course. [SPEC.md](SPEC.md) lists every feature, and a ticked box means someone has tried it in a browser.
+Version 1.0 has every feature listed in [SPEC.md](SPEC.md). A ticked box there means someone has tried it in a browser.
 
 ## What it looks like
 
