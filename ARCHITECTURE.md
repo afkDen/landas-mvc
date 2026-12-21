@@ -7,7 +7,7 @@
 | Framework | ASP.NET Core MVC, .NET 10 (LTS), C# | Long-term support until November 2028 |
 | Data | EF Core 10 Code-First, SQL Server (LocalDB in development) | Tables come from C# classes and migrations; LocalDB is the same engine in a small install |
 | Places on the map | `geography` columns through NetTopologySuite | Distance and "inside this area" queries run in the database |
-| Accounts | ASP.NET Core Identity with roles, recovery codes and passkeys | Password hashing, lockout and roles come with the framework |
+| Accounts | ASP.NET Core Identity with roles, recovery codes and passkeys | Password hashing, sessions and roles come with the framework |
 | Interface | Razor views, Tag Helpers, Bootstrap 5 with the LANDAS theme | Server-rendered forms that work without a script; the theme sets our colors, type and spacing |
 | Map, route finder, guidance | TypeScript in `client/`, built into `wwwroot/app` | Routes are worked out on the phone, so the server never learns where someone is walking |
 | Tests | NUnit in `tests/Landas.Tests` | Runs in Test Explorer and with `dotnet test` |
@@ -49,11 +49,13 @@ Places: `Area` (code, name, level, parent, boundary, demo flag), `Station`, `Fac
 Reports: `ProblemKind`, `Report`, `ReportVote`, `ReportPhoto`, `PhotoFlag`, `Repair`, `RepairUpdate`.
 Walkers: `SavedPlace`, `WalkingProfile`, `UserSetting`.
 Community: `Mapathon`, `StreetTask`, `StreetCheck`.
-Hatid: `HatidShare`, `HatidSubscriber`, `HatidEnded`.
+Hatid: `HatidShare`, `HatidEnded`.
 Other: `WeatherNotice`, `ActivityLog`.
 
 - Ids are `Guid`, except where the data already has a stable code (`Area.Code`, `ProblemKind.Code`, `HatidShare.Id`).
 - Photos are stored in the database (300 KB at most), so deleting a report or an account leaves no file behind.
+- `Report.Location` is the exact spot, for its reporter and staff. `Report.PublicLocation` is the same spot rounded to about 20 m, and setting one sets the other. Every public filter, sort, distance and API answer uses the rounded one.
+- `ReportPhoto.UploadedById` says who sent a photo. That can be someone other than the reporter, when their report joined an earlier one. Seeing a waiting photo, the data export and deleting an account all follow the sender.
 - `Report.AreaCode` is worked out from the area boundaries when a spot is saved. Officer lists filter on it.
 - Deleting an account removes the person's own rows. Reports, votes, repairs and street checks stay without a name.
 - Spatial indexes are written by hand at the end of the `InitialCreate` migration, because EF Core cannot describe them. If you regenerate that migration, add them again.
@@ -87,7 +89,7 @@ Other: `WeatherNotice`, `ActivityLog`.
 | `IAreaNoticeSource` | Weather notices and reported floods added to that answer. Empty until a feature registers its own |
 | `ServiceResult` | What a service returns. Forms call `ModelState.AddErrors(result, text)`, the API returns `this.ToProblem(result, text)` |
 
-How many tries are allowed is in `appsettings.json` under `RateLimits`: sign-ins in 5 minutes, new accounts in 10, other writes in 1. A form that is refused goes to `/account/wait`; the API answers 429.
+How many tries are allowed is in `appsettings.json` under `RateLimits`: sign-ins in 5 minutes, new accounts in 10, typing the password again while signed in (`PasswordCheck`) in 10, other writes in 1, public lists and map data (`Read`) in 1. Sign-ins, new accounts and reads are counted by address, the others by account. A form that is refused goes to `/account/wait`; the API answers 429.
 `SecurityHeaders` sets the content policy for every page: no inline scripts or styles, and map data only from the addresses listed there. A new outside address must be added to it.
 
 ## Console and admin
@@ -126,14 +128,15 @@ A walker shares one walk through a link. The server passes on what it cannot rea
 - `picture.js` draws the walk as a plain sketch and hands it to the map part `walk` in the browser. The street map covers the sketch once it is loaded; without a map the sketch stays. Map data comes in large blocks from the public data site, and no request to our server names a place.
 - `bar.js` is on every page. While a share is on, it keeps sending, shows the line at the top and asks "Are you OK?". Only one tab sends at a time. The walking screen fires `hatid:arrived` and listens to `hatid:changed` (`client/src/hatid/share.ts`).
 - `/hatid` reads the planned walk from `sessionStorage["landas.trip.v1"]`, which the map writes when the walker leaves it. The current share is in `localStorage["landas-hatid-share-v1"]`, without any position.
-- There are no push messages. The contact keeps the page open, and the texts say so. `HatidSubscriber` is not used yet.
+- There are no push messages. The contact keeps the page open, and the texts say so.
+- One account can share 3 walks at a time.
 
 ## Stations and buildings
 
 `Services/Stations` holds `IStationService` and `IVenueService`. A venue manager sees the stations and buildings of their area; an admin sees all and can add, change and delete facilities and buildings.
 
 - News about an elevator, ramp or gate counts for one day (`FacilityReading`). After that the page says "Not checked today". Planned repairs count on the days they last.
-- Walkers can also say if something works, on the map's station page. The latest news counts, whoever gave it.
+- Walkers can also say if something works, on the map's station page. News from the station staff wins for its one day. After that a walker may change it. An account younger than a day is thanked, but its news is not saved. Who gave the news is stored for the data export and never shown.
 - `Facility.Key` is `{station}/{facility}`, the same ids as the station list the map brings along. A facility added by an admin is in the API answer, but the map draws only the ones it knows.
 
 ## Seed data
@@ -162,6 +165,9 @@ The demo area, its reports and the demo accounts are made in Development only. T
 - **Route finding runs in the browser.** It keeps a walker's trip private and works without a signal. The server owns accounts, reports, repairs, mapathons and sharing.
 - **No repository layer over EF Core.** `DbContext` already is one; services keep the rules testable.
 - **Sign-in is username and password, with optional passkeys.** No email is collected.
+- **A wrong password never locks an account.** After five wrong passwords for one name, that address waits ten minutes and everybody else can still sign in. A name nobody has gets the same answers.
+- **The account is looked up on every request.** A new password, a removed role or a deleted account counts at once, for one small query more per request.
+- **An answer about a report counts within 66 m of its public place.** That is 50 m plus the 16 m the rounding can move it, so nobody close to the real spot is refused, and trying many positions finds only the public place.
 - **Evidence to print is a page, not a PDF library.** Every browser prints it or saves it as a PDF, it follows the page's language and headings, and there is no extra package to keep up to date.
 - **Branches:** work goes through a branch and a pull request. See `CONTRIBUTING.md`.
 - **An uploaded photo is drawn again before it is stored.** That removes the place and time a phone writes into it, and a file that only claims to be a picture fails. A photo is public only after a moderator approves it, and two people who flag it hide it again.
