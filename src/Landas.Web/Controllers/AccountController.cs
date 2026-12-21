@@ -118,7 +118,15 @@ public class AccountController(
     public async Task<IActionResult> Manage(CancellationToken cancellationToken)
     {
         var overview = await accounts.GetOverviewAsync(currentUser.RequireId(), cancellationToken);
-        return overview is null ? Challenge() : View(overview);
+        if (overview is not null)
+        {
+            return View(overview);
+        }
+
+        // The account was deleted, but this browser still holds its cookie. Without signing out, the sign-in page
+        // would send them straight back here.
+        await accounts.SignOutAsync();
+        return RedirectToAction(nameof(Login));
     }
 
     [HttpGet("password")]
