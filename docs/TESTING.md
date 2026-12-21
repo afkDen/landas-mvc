@@ -1,6 +1,6 @@
 # Testing
 
-The tests are in their own project, `tests/Landas.Tests`, and use NUnit. There are 720 of them. Each test has an Arrange, an Act and an Assert part, marked with comments, and each one makes its own people and rows so the order does not matter.
+The tests are in their own project, `tests/Landas.Tests`, and use NUnit. There are more than 700 of them. Each test has an Arrange, an Act and an Assert part, marked with comments, and each one makes its own people and rows so the order does not matter.
 
 ## Running the tests
 
