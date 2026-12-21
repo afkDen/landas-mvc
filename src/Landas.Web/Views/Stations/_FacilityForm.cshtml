@@ -1,0 +1,5 @@
+@model FacilityForm
+<div asp-validation-summary="ModelOnly"></div>
+<field asp-for="Kind" items="Model.Kinds" placeholder="@T["venue_facility_kind_choose"]" />
+<field asp-for="Label" hint="@T["venue_facility_where_hint"]" autocomplete="off" />
+<button type="submit" class="btn btn-primary">@T["ui_save"]</button>

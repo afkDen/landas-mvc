@@ -1,0 +1,42 @@
+@model StationView
+@{
+    ViewData["Title"] = Model.Name;
+}
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" asp-action="Index"><icon name="back" kind="bold" />@T["venue_title"]</a>
+            <h1>@Model.Name</h1>
+            <p>@Model.LineName@(Model.AreaName is null ? "" : $" · {Model.AreaName}")</p>
+        </div>
+        @if (Model.CanEditList)
+        {
+            <a class="btn btn-secondary" asp-action="Create" asp-route-slug="@Model.Slug">@T["venue_facility_add"]</a>
+        }
+    </header>
+    <div class="ls-grid ls-grid-2">
+        <section class="ls-section" aria-labelledby="things-title">
+            <h2 id="things-title">@T["venue_things_title"]</h2>
+            @if (Model.Facilities.Count > 0)
+            {
+                <p class="ls-sub">@T["venue_station_lead"]</p>
+                <ul class="ls-card ls-rows">
+                    @foreach (var facility in Model.Facilities)
+                    {
+                        <row-link href="@Url.Action("Status", new { id = facility.Id })" icon="@FacilityWords.Icon(facility.Kind)" tone="@FacilityWords.Tone(facility.State)"
+                                  title="@FacilityWords.Name(facility, T)" sub="@FacilityWords.State(facility, T)" />
+                    }
+                </ul>
+            }
+            else
+            {
+                <div class="ls-card">
+                    <empty-state title="@T["venue_things_empty_title"]"><p>@T["venue_things_empty_body"]</p></empty-state>
+                </div>
+            }
+        </section>
+        <ul class="ls-card ls-rows">
+            <row-link href="~/station/@Model.Slug" icon="map" tone="ok" title="@T["venue_see_public"]" sub="@T["venue_see_public_sub"]" />
+        </ul>
+    </div>
+</div>

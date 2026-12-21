@@ -1,0 +1,66 @@
+@model StationsPage
+@{
+    ViewData["Title"] = T["venue_title"].Value;
+    var stations = Model.Stations;
+}
+@section Head { <link rel="stylesheet" href="~/css/stations.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
+            <h1>@T["venue_title"]</h1>
+            <p>@T["venue_lead"]</p>
+        </div>
+    </header>
+    <div class="ls-grid ls-grid-2">
+        <section class="ls-section" aria-labelledby="stations-title">
+            <div class="ls-section-head stations-head"><h2 id="stations-title">@T["venue_stations_title"]</h2></div>
+            @if (stations.PageCount > 1 || stations.Search is not null)
+            {
+                <partial name="_Search" model="@(new SearchBox(stations.Search, "venue_search_station"))" />
+            }
+            @if (stations.Rows.Count > 0)
+            {
+                <ul class="ls-card ls-rows">
+                    @foreach (var station in stations.Rows)
+                    {
+                        var (words, tone) = FacilityWords.Summary(station.Facilities, T);
+                        <row-link href="@Url.Action("Details", new { slug = station.Slug })" icon="station" tone="@tone" title="@station.Name" sub="@($"{station.LineName} · {words}")" />
+                    }
+                </ul>
+                <partial name="_Pager" model="new PagerPage(stations.Page, stations.PageCount)" />
+            }
+            else if (stations.Search is not null)
+            {
+                <p class="ls-sub">@T["venue_search_none"]</p>
+            }
+            else
+            {
+                <div class="ls-card">
+                    <empty-state title="@T["venue_stations_none_title"]">
+                        <p>@T["venue_stations_none_body"]</p>
+                    </empty-state>
+                </div>
+            }
+        </section>
+        <section class="ls-section" aria-labelledby="buildings-title">
+            <div class="ls-section-head">
+                <h2 id="buildings-title">@T["venue_buildings_title"]</h2>
+                <a class="ls-link" asp-controller="Venues" asp-action="Index" aria-label="@T["venue_buildings_all"]: @T["venue_buildings_title"]">@T["venue_buildings_all"]</a>
+            </div>
+            @if (Model.Venues.Rows.Count > 0)
+            {
+                <ul class="ls-card ls-rows">
+                    @foreach (var venue in Model.Venues.Rows.Take(5))
+                    {
+                        <row-link href="@Url.Action("Details", "Venues", new { id = venue.Id })" icon="entrance" tone="ok" title="@venue.Name" sub="@(venue.Hours ?? T["venue_hours_unknown"].Value)" />
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="ls-card ls-card-pad ls-sub">@T["venue_buildings_none_body"]</p>
+            }
+        </section>
+    </div>
+</div>

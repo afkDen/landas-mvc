@@ -1,0 +1,13 @@
+@model FacilityPage
+@{
+    var name = FacilityWords.Name(Model.Facility, T);
+    var title = T["venue_facility_delete_title", new { name, station = Model.StationName }].Value;
+    var facility = Model.Facility;
+    ViewData["Title"] = title;
+    ViewData["HideNav"] = true;
+}
+<div class="ls-focus">
+    <confirm-delete title="@title" body="@T["venue_facility_delete_body"]" action="@Url.Action("Delete", new { id = facility.Id })" keep-href="@Url.Action("Status", new { id = facility.Id })">
+        <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(facility.RowVersion)" />
+    </confirm-delete>
+</div>

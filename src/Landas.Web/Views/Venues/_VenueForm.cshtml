@@ -1,0 +1,36 @@
+@model VenueForm
+@{
+    var pick = System.Text.Json.JsonSerializer.Serialize(new { lat = nameof(Model.Latitude), lng = nameof(Model.Longitude) });
+}
+<form method="post" class="form-page">
+    <div asp-validation-summary="ModelOnly"></div>
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="ls-grid ls-grid-2">
+        <section class="ls-card ls-card-pad" aria-labelledby="entrance-title">
+            <div>
+                <h2 id="entrance-title">@T["venue_entrance_title"]</h2>
+                <p class="ls-sub">@T["venue_entrance_body"]</p>
+            </div>
+            <div class="building-pick" data-landas-screen="pick" data-props="@pick"></div>
+            <div class="days">
+                <field asp-for="Latitude" step="any" inputmode="decimal" autocomplete="off" />
+                <field asp-for="Longitude" step="any" inputmode="decimal" autocomplete="off" />
+            </div>
+        </section>
+        <div class="ls-col">
+            <section class="ls-card ls-card-pad form-page">
+                <field asp-for="Name" autocomplete="off" />
+                <field asp-for="Hours" hint="@T["venue_hours_hint"]" autocomplete="off" />
+                @if (Model.CanChangeOsmRef)
+                {
+                    <field asp-for="OsmRef" hint="@T["venue_osm_hint"]" autocomplete="off" spellcheck="false" />
+                }
+                else
+                {
+                    <input type="hidden" asp-for="OsmRef" />
+                }
+            </section>
+            <div><button type="submit" class="btn btn-primary">@T["ui_save"]</button></div>
+        </div>
+    </div>
+</form>

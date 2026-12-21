@@ -1,0 +1,133 @@
+using System.Net;
+using Landas.Tests.Support;
+using Landas.Web.Models.Entities;
+using Landas.Web.Services.Accounts;
+using Microsoft.EntityFrameworkCore;
+
+namespace Landas.Tests.Pages;
+
+public class StationPageTests : DatabaseTest
+{
+    private const string Manila = "1380600000";
+    private const string Makati = "1380300000";
+
+    [Test]
+    public async Task StationStatus_IsOpenToEveryoneAndAWalkerCanAddNews()
+    {
+        // Arrange
+        var walker = await AddUserAsync();
+        using var browser = await App.SignInAsync(walker.UserName!, Password);
+        using var visitor = App.CreateBrowser();
+
+        // Act
+        using var said = await browser.SendJsonAsync(
+            HttpMethod.Post, "/api/stations/lrt1-balintawak/facilities/elevator-1/report", new { status = "out_of_order" });
+        var status = await visitor.GetStringAsync("/api/stations/lrt1-balintawak/status");
+        using var unknown = await visitor.GetAsync("/api/stations/nowhere/status");
+
+        // Assert
+        Assert.That(said.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+        Assert.That(status, Does.Contain("\"elevator-1\":{").And.Contain("\"status\":\"out_of_order\"").And.Contain("\"source\":\"walker\""));
+        Assert.That(status, Does.Not.Contain(walker.UserName!));
+        Assert.That(unknown.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+    }
+
+    [Test]
+    public async Task StaffNews_IsSavedAndTheStationPageShowsIt()
+    {
+        // Arrange
+        using var browser = await SignInAsync(StaffRole.VenueManager, Manila);
+        var elevator = await Db.Facilities.AsNoTracking().OrderBy(f => f.Key)
+            .FirstAsync(f => f.Kind == FacilityKind.Elevator && f.Station!.AreaCode == Manila);
+        var form = $"/venues/facilities/status/{elevator.Id}";
+
+        // Act
+        using var saved = await browser.PostFormAsync(form, form, ("Status", "working"), ("RowVersion", Convert.ToBase64String(elevator.RowVersion)));
+        var station = await browser.GetStringAsync(saved.Headers.Location!);
+
+        // Assert
+        Assert.That(saved.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
+        Assert.That(station, Does.Contain("Saved. Walkers see it now.").And.Contain("Working"));
+    }
+
+    [Test]
+    public async Task StaffNews_WithDaysTheWrongWayRound_ComesBackWithAMessage()
+    {
+        using var browser = await SignInAsync(StaffRole.VenueManager, Manila);
+        var id = await Db.Facilities.Where(f => f.Station!.AreaCode == Manila).Select(f => f.Id).FirstAsync();
+        var today = App.Clock.GetUtcNow();
+
+        using var response = await browser.PostFormAsync($"/venues/facilities/status/{id}", $"/venues/facilities/status/{id}",
+            ("RepairsFrom", $"{today.AddDays(9):yyyy-MM-dd}"), ("RepairsUntil", $"{today.AddDays(5):yyyy-MM-dd}"));
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(await response.Content.ReadAsStringAsync(), Does.Contain("Pick an end after the start, within a year."));
+    }
+
+    [Test]
+    public async Task StationPages_AreClosedToOtherCitiesAndToWalkers()
+    {
+        // Arrange
+        var walker = await AddUserAsync();
+        using var walkerBrowser = await App.SignInAsync(walker.UserName!, Password);
+        using var otherCity = await SignInAsync(StaffRole.VenueManager, Makati);
+        var station = await Db.Stations.Where(s => s.AreaCode == Manila).Select(s => s.Slug).FirstAsync();
+
+        // Act
+        using var walkerAnswer = await walkerBrowser.GetAsync("/venues");
+        using var otherAnswer = await otherCity.GetAsync($"/venues/stations/{station}");
+        using var adminPage = await otherCity.GetAsync("/venues/buildings/create");
+
+        // Assert
+        Assert.That(walkerAnswer.Headers.Location!.AbsolutePath, Is.EqualTo("/error/403"));
+        Assert.That(otherAnswer.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
+        Assert.That(adminPage.Headers.Location!.AbsolutePath, Is.EqualTo("/error/403"));
+    }
+
+    [Test]
+    public async Task ABuilding_CanBeAddedChangedAndDeletedByAnAdmin()
+    {
+        // Arrange
+        using var browser = await SignInAsync(StaffRole.Admin, null);
+        (string, string)[] fields = [("Name", "Page mall"), ("OsmRef", "w77"), ("Latitude", "14.5832"), ("Longitude", "120.9822")];
+
+        // Act and assert: add
+        using var added = await browser.PostFormAsync("/venues/buildings/create", "/venues/buildings/create", fields);
+        var page = added.Headers.Location!.ToString();
+        Assert.That(await browser.GetStringAsync(page), Does.Contain("The building is added.").And.Contain("Page mall"));
+
+        // Change
+        var row = await Db.Venues.AsNoTracking().SingleAsync(v => v.OsmRef == "w77");
+        var edit = $"/venues/buildings/edit/{row.Id}";
+        using var changed = await browser.PostFormAsync(
+            edit, edit, [.. fields, ("Hours", "8 AM to 8 PM"), ("RowVersion", Convert.ToBase64String(row.RowVersion))]);
+        Assert.That(await browser.GetStringAsync(changed.Headers.Location!), Does.Contain("8 AM to 8 PM"));
+
+        // Delete
+        var delete = $"/venues/buildings/delete/{row.Id}";
+        Assert.That(await browser.GetStringAsync(delete), Does.Contain("Delete Page mall?"));
+        row = await Db.Venues.AsNoTracking().SingleAsync(v => v.OsmRef == "w77");
+        using var deleted = await browser.PostFormAsync(delete, delete, ("RowVersion", Convert.ToBase64String(row.RowVersion)));
+        Assert.That(deleted.Headers.Location!.ToString(), Is.EqualTo("/venues/buildings"));
+        Assert.That(await Db.Venues.AnyAsync(v => v.OsmRef == "w77"), Is.False);
+    }
+
+    [Test]
+    public async Task ABuildingForm_WithMistakes_SaysWhatToFix()
+    {
+        using var browser = await SignInAsync(StaffRole.Admin, null);
+
+        using var response = await browser.PostFormAsync("/venues/buildings/create", "/venues/buildings/create", ("OsmRef", "402882918"));
+
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.That(html, Does.Contain("Start with n, w or r, then the number."));
+        Assert.That(html, Does.Not.Contain("venue_error_").And.Not.Contain("form_error_"));
+    }
+
+    private async Task<HttpClient> SignInAsync(StaffRole role, string? areaCode)
+    {
+        var user = await AddUserAsync();
+        await Get<IRoleGrantService>().GrantAsync(null, user.Id, role, areaCode);
+        return await App.SignInAsync(user.UserName!, Password);
+    }
+}

@@ -1,0 +1,95 @@
+/* Hatid: the start page, the line on every page while sharing, "Are you OK?", and the page a contact opens.
+   Late or stopped is amber with the words first, never red. Only the 911 button turns red. */
+
+/* the line at the top of every page */
+.hatid-line {
+  display: flex; align-items: center; justify-content: center; gap: var(--s3); min-height: var(--tap); padding: var(--s2) var(--s4);
+  border-bottom: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: var(--fs-label); font-weight: 700; text-decoration: none;
+}
+.hatid-line:hover { background: var(--tayum-soft); color: var(--ink); }
+.hatid-line:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: -4px; }
+/* On a full map it takes a row of its own, so it never covers a direction or a button. */
+.shell .app-main-home:has(> .hatid-bar:not([hidden])) { display: flex; flex-direction: column; padding-bottom: 0; }
+.hatid-bar:not([hidden]) ~ [data-landas-screen] { flex: 1 1 0; min-height: 0; }
+.hatid-bar:not([hidden]) ~ [data-landas-screen] :is(.map-shell, .ls-panel) { height: 100%; }
+.hatid-dot { flex: none; width: 12px; height: 12px; margin: 5px; border-radius: 50%; background: var(--tayum); box-shadow: 0 0 0 3px var(--panel), 0 0 0 4.5px var(--tayum); }
+:is([data-paused], [data-warn]) .hatid-dot { background: var(--panel); box-shadow: inset 0 0 0 3px var(--luyang), 0 0 0 1px var(--luyang); }
+
+/* "Are you OK?" */
+.hatid-checkin {
+  position: fixed; inset: auto 0 0; z-index: 60; display: grid; gap: var(--s3); max-width: 36rem; max-height: 80vh; margin-inline: auto; overflow-y: auto;
+  padding: var(--s5) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom));
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--luyang-soft); color: var(--ink); box-shadow: var(--shadow-2);
+}
+.hatid-checkin h2 { font-size: var(--fs-screen); line-height: 1.2; }
+@media (min-width: 1024px) { .hatid-checkin { inset: auto var(--s6) var(--s6) auto; border-radius: var(--r-sheet); } }
+
+/* start and send */
+.hatid-form { gap: var(--s5); }
+.hatid-state { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s3) var(--s4); font-weight: 600; }
+.hatid-state[data-warn] { background: var(--luyang-soft); }
+.hatid-state .icon { flex: none; width: 1.375rem; color: var(--tayum); }
+.hatid-dialog {
+  max-width: min(28rem, calc(100vw - var(--s8))); padding: var(--s6); border: 0; border-radius: var(--r-card);
+  background: var(--panel); color: var(--ink); box-shadow: var(--shadow-2);
+}
+.hatid-dialog h2 { font-size: var(--fs-screen); line-height: 1.2; }
+.hatid-dialog p { margin-block: var(--s3) var(--s5); color: var(--ink-2); }
+.hatid-dialog::backdrop { background: var(--scrim); }
+
+/* the three marks of a walk */
+.hatid-mark { flex: none; display: grid; place-items: center; }
+.hatid-mark[data-kind='you'] {
+  width: 1.375rem; height: 1.375rem; border: 3px solid var(--card); border-radius: 50%; background: var(--tayum);
+  box-shadow: 0 0 0 .4rem color-mix(in srgb, var(--tayum) 32%, transparent), var(--shadow-1);
+}
+.hatid-mark[data-kind='start'] { width: .875rem; height: .875rem; border: 3px solid var(--ink-2); border-radius: 50%; background: var(--card); }
+.hatid-mark[data-kind='goal'] { width: 1.625rem; height: 1.625rem; border-radius: 50% 50% 50% 0; rotate: -45deg; background: var(--ink); box-shadow: 0 0 0 2px var(--card); }
+.hatid-mark[data-kind='goal']::after { content: ''; width: .5625rem; height: .5625rem; border-radius: 50%; background: var(--card); }
+.hatid-marks .ls-row { grid-template-columns: 2.5rem minmax(0, 1fr); }
+.hatid-marks .hatid-mark { justify-self: center; }
+.hatid-marks [data-warn] { background: var(--luyang-soft); }
+
+/* the picture: a plain drawing, and the street map over it once it is there */
+.hatid-picture { position: relative; display: grid; place-items: center; background: var(--map-land); container-type: size; }
+.ls-card.hatid-picture { aspect-ratio: 360 / 230; }
+.hatid-picture[hidden] { display: none; }
+.hatid-picture > [data-sketch] { position: relative; isolation: isolate; width: min(100cqw, 138.46cqh); aspect-ratio: 360 / 260; }
+.hatid-picture [data-sketch] > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hatid-picture [data-sketch] > svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.hatid-way-edge { stroke: var(--route-casing); stroke-width: 11; }
+.hatid-way { stroke: var(--route); stroke-width: 6; }
+/* The drawing stays in view until the map is there. */
+.hatid-picture .part-map { background: none; }
+@media (max-width: 1023.98px) { .map-shell-map.hatid-picture { bottom: 50%; } }
+
+.map-shell-map.hatid-picture { position: absolute; }
+@media (min-width: 1024px) { .map-shell-map.hatid-picture { position: relative; } }
+
+/* A mark is centred on its spot, the pin stands on its tip, and the name sits beside it. */
+.hatid-pin { position: absolute; width: 0; height: 0; }
+.hatid-pin > * { position: absolute; }
+.hatid-pin > [data-kind='you'] { left: -.6875rem; top: -.6875rem; }
+.hatid-pin > [data-kind='start'] { left: -.4375rem; top: -.4375rem; }
+.hatid-pin > [data-kind='goal'] { left: -.8125rem; bottom: .3125rem; }
+.hatid-pin-label {
+  left: 0; width: max-content; max-width: 11rem; padding: .125rem var(--s2); overflow: hidden; translate: -50% 0; border-radius: var(--r-xs);
+  background: var(--card); color: var(--ink); font-size: var(--fs-sub); font-weight: 700; line-height: 1.3; text-align: center; text-overflow: ellipsis;
+  white-space: nowrap; box-shadow: var(--shadow-1);
+}
+.hatid-pin[data-kind='you'] { z-index: 2; }
+.hatid-pin[data-kind='you'] > .hatid-pin-label { bottom: 1.25rem; background: var(--tayum); color: var(--on-tayum); }
+.hatid-pin[data-kind='start'] > .hatid-pin-label { top: .875rem; color: var(--ink-2); font-size: var(--fs-cap); }
+.hatid-pin[data-kind='goal'] > .hatid-pin-label { top: .5rem; }
+/* The words beside the drawing are at full size; on the small drawing they grow less, so they stay whole. */
+html[data-text='double'] .hatid-pin-label { max-width: 8rem; font-size: .75rem !important; }
+
+/* the contact's page */
+.hatid-head { display: grid; gap: var(--s2); }
+.hatid-head h1 { font-size: var(--fs-screen); line-height: 1.2; overflow-wrap: break-word; }
+.hatid-head[data-alert] { padding: var(--s4); border-radius: var(--r-card); background: var(--luyang-soft); }
+.hatid-late { padding: var(--s3) var(--s4); border-radius: var(--r-ctl); background: var(--luyang-soft); font-weight: 600; }
+.hatid-sos { --bs-btn-bg: var(--sos); --bs-btn-color: var(--on-sos); --bs-btn-hover-bg: var(--sos); --bs-btn-hover-color: var(--on-sos); background: var(--sos); color: var(--on-sos); }
+.ls-focus[hidden], .map-shell[hidden], .ls-col[hidden], .ls-hero[hidden], .hatid-checkin[hidden], .hatid-state[hidden] { display: none; }
+/* An empty message keeps its place for screen readers without leaving a gap. */
+[data-sent]:empty { margin-top: calc(-1 * var(--s3)); }
