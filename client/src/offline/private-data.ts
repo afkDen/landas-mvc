@@ -10,6 +10,10 @@ export const COPY_KEY = 'landas.account.copy.v1';
 /** Reads of the map this device has seen. They tell where someone looked. */
 export const SEEN_CACHE = 'landas-seen';
 
+/** A walk being shared (wwwroot/js/hatid). It holds the walker's name and the key of the link. */
+const SHARE_KEY = 'landas-hatid-share-v1';
+const SHARE_OWNER_KEY = 'landas.share.owner.v1';
+
 const PRIVATE_KEYS = [
   COPY_KEY,
   'landas.trip.v1',
@@ -33,20 +37,35 @@ interface Store {
   removeItem(key: string): void;
 }
 
-export function clearPrivate(store: Store): void {
+/** `sharing`: also a walk being shared. */
+export function clearPrivate(store: Store, sharing = true): void {
   const keys = Array.from({ length: store.length }, (_, i) => store.key(i) ?? '');
   for (const key of keys) if (PRIVATE_KEYS.includes(key) || key.startsWith(PRIVATE_PREFIX)) store.removeItem(key);
   store.removeItem(ACCOUNT_KEY);
+  if (sharing) {
+    store.removeItem(SHARE_KEY);
+    store.removeItem(SHARE_OWNER_KEY);
+  }
 }
 
 /**
  * Sets the store to the account of this page ('' without one). True when another account's copies were removed. What a
  * visitor kept before signing in stays: the server offers to move it into the account.
+ *
+ * A walk being shared survives a session that ended, since its walker is asked to sign in again to go on. Nobody else may
+ * find it.
  */
 export function settleAccount(store: Store, account: string): boolean {
   const before = store.getItem(ACCOUNT_KEY);
   const other = !!before && before !== account;
-  if (other) clearPrivate(store);
-  if (account) store.setItem(ACCOUNT_KEY, account);
+  if (before && store.getItem(SHARE_KEY) && !store.getItem(SHARE_OWNER_KEY)) store.setItem(SHARE_OWNER_KEY, before);
+  if (other) clearPrivate(store, false);
+  if (account) {
+    store.setItem(ACCOUNT_KEY, account);
+    const owner = store.getItem(SHARE_OWNER_KEY);
+    if (owner && owner !== account) store.removeItem(SHARE_KEY);
+    if (store.getItem(SHARE_KEY)) store.setItem(SHARE_OWNER_KEY, account);
+    else store.removeItem(SHARE_OWNER_KEY);
+  }
   return other;
 }

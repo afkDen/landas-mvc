@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { canReload, filesIn, filesInCss, isPublicFile, mayTakeOver, neutralPage, neverChanges, pageFor } from './rules';
+import { canReload, filesIn, filesInCss, filesInScript, hasFixedContent, isPublicFile, mayTakeOver, neutralPage, neverChanges, pageFor } from './rules';
 
 describe('what is kept', () => {
   test.each([
@@ -25,6 +25,17 @@ describe('what is kept', () => {
     expect(filesIn(html)).toEqual(['/css/a.css?v=1&b=2', '/app/screens.js']);
     const css = "@font-face{src:url('../fonts/a.woff2')} a{background:url(data:x)} b{mask:url(#m)} i{background:url(https://other.test/x.png)}";
     expect(filesInCss(css, 'https://landas.test/css/fonts.css')).toEqual(['/fonts/a.woff2']);
+  });
+});
+
+describe('scripts and styles', () => {
+  test('a module brings its own files', () => {
+    const script = "import { a } from './walk.js';\nconst b = await Promise.all([import('./share.js'), import(\"../site.js\")]); import x from 'react';";
+    expect(filesInScript(script, 'https://landas.test/js/hatid/bar.js?v=1')).toEqual(['/js/hatid/walk.js', '/js/hatid/share.js', '/js/site.js']);
+  });
+  test('a file without a version in its address is asked for again', () => {
+    const at = (path: string) => hasFixedContent(new URL(path, 'https://landas.test'));
+    expect([at('/css/a.css?v=1'), at('/app/screens.js'), at('/js/hatid/share.js'), at('/lib/bootstrap/dist/css/bootstrap.min.css')]).toEqual([true, true, false, false]);
   });
 });
 

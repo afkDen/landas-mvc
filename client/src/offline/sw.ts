@@ -11,7 +11,7 @@ import { partOf } from '../map/archives';
 import { AREAS_CACHE, AREAS_CHANNEL, indexOf, listAreas, type AreaIndex } from './areas';
 import { SEEN_CACHE } from './private-data';
 import { findBlock, parseRange } from './ranges';
-import { NO_SIGNAL, PAGES, filesIn, filesInCss, isPublicFile, mayTakeOver, neutralPage, pageFor } from './rules';
+import { NO_SIGNAL, PAGES, filesIn, filesInCss, filesInScript, hasFixedContent, isPublicFile, mayTakeOver, neutralPage, pageFor } from './rules';
 import { partial, readSeen } from './seen';
 
 declare const self: ServiceWorkerGlobalScope;
@@ -27,6 +27,7 @@ const PAGES_KEPT_AT = '/offline/pages-kept-at';
 const DATA_ROOT = `${import.meta.env.VITE_DATA_BASE_URL}/`;
 /** A slow server gets this long before the kept map opens. */
 const PATIENCE_MS = 6000;
+const FILE_PATIENCE_MS = 2000;
 const PAGES_FRESH_MS = 6 * 3_600_000;
 
 type Language = 'en' | 'fil';
@@ -69,14 +70,17 @@ async function keepPages(): Promise<void> {
     });
   }
   files.add('/icons/sprite.svg');
-  await inGroups([...files], async (file) => {
-    if (await app.match(file)) return;
+  const seen = new Set<string>();
+  const keep = async (file: string): Promise<void> => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    if (hasFixedContent(new URL(file, self.location.origin)) && (await app.match(file))) return;
     const res = await get(file);
-    if (/\.css(\?|$)/.test(file)) {
-      await inGroups(filesInCss(await res.clone().text(), res.url), async (url) => (await app.match(url)) ?? app.put(url, await get(url)));
-    }
+    const text = /\.(css|js)(\?|$)/.test(file) ? await res.clone().text() : '';
     await app.put(file, res);
-  });
+    await inGroups(/\.css(\?|$)/.test(file) ? filesInCss(text, res.url) : filesInScript(text, res.url), keep);
+  };
+  await inGroups([...files], keep);
   // The pages come last, so a kept page always has its files.
   for (const [key, page] of pages) await app.put(key, page);
   await app.put(PAGES_KEPT_AT, new Response(String(Date.now())));
@@ -117,14 +121,20 @@ async function page(event: FetchEvent): Promise<Response> {
 async function publicFile(request: Request): Promise<Response> {
   const app = await caches.open(APP);
   const hit = await app.match(request.url);
-  if (hit) return hit;
+  if (hit && hasFixedContent(new URL(request.url))) return hit;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const patience = new Promise<Response>((resolve) => {
+    if (hit) timer = setTimeout(() => resolve(hit), FILE_PATIENCE_MS);
+  });
   try {
-    return await fetch(request);
+    return await Promise.race([fetch(request), patience]);
   } catch (error) {
     // Another version of a style or picture is better than none.
-    const near = await app.match(request.url, { ignoreSearch: true });
+    const near = hit ?? (await app.match(request.url, { ignoreSearch: true }));
     if (near) return near;
     throw error;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

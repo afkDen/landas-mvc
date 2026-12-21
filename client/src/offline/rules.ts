@@ -34,6 +34,15 @@ export function filesInCss(css: string, sheet: string): string[] {
   return [...new Set(found.map((url) => new URL(url, sheet)).filter((url) => url.origin === new URL(sheet).origin && isPublicFile(url.pathname)).map((url) => url.pathname + url.search))];
 }
 
+/** The other scripts a module brings in, as addresses. */
+export function filesInScript(script: string, address: string): string[] {
+  const found = [...script.matchAll(/\b(?:from\s*|import\s*\(\s*|import\s+)["'](\.{1,2}\/[^"']+)["']/g)].map((hit) => new URL(hit[1]!, address).pathname);
+  return [...new Set(found)].filter(isPublicFile);
+}
+
+/** True when a file's address changes with its content, so the kept file is always the right one. */
+export const hasFixedContent = (url: URL) => url.searchParams.has('v') || url.pathname.startsWith('/app/');
+
 const CONTEXT = /(<script type="application\/json" id="landas-context">)([\s\S]*?)(<\/script>)/;
 
 /**

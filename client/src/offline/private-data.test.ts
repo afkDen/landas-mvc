@@ -37,6 +37,23 @@ test('a page without an account after a session ended clears too', () => {
   expect(settleAccount(store, '')).toBe(false);
 });
 
+test('a shared walk waits for its walker, and nobody else finds it', () => {
+  const share = 'landas-hatid-share-v1';
+  settleAccount(store, 'ana');
+  kept.set(share, '{}');
+  settleAccount(store, ''); // the session ended
+  expect(kept.has(share)).toBe(true);
+  settleAccount(store, 'ana');
+  expect(kept.has(share)).toBe(true);
+  settleAccount(store, '');
+  settleAccount(store, 'ben');
+  expect(kept.has(share)).toBe(false);
+
+  kept.set(share, '{}');
+  clearPrivate(store); // signing out
+  expect(kept.has(share)).toBe(false);
+});
+
 test('clearing keeps the look and other choices of the device', () => {
   clearPrivate(store);
   expect([...kept.keys()]).toEqual(['landas.display.v1', 'landas.lowdata.v1']);
