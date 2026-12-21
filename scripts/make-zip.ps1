@@ -1,17 +1,21 @@
 <#
 Makes the ZIP files of a release from the last commit:
 
-  Landas-<version>.zip         the whole solution with every NuGet package, so it builds without internet
+  Landas-<version>.zip         the whole solution with every NuGet package, so it builds without internet,
+                               and the map data when -MapData is given
   Landas-<version>-source.zip  the same without the packages; the first build downloads them
 
-  ./scripts/make-zip.ps1 -Version 1.0.0 [-Out dist] [-Reports <folder with the test report>]
+  ./scripts/make-zip.ps1 -Version 1.0.0 [-Out dist] [-Reports <folder with the test report>] [-MapData <folder>]
+
+scripts/cut-map-data.mjs makes the folder for -MapData.
 
 Needs git and the .NET SDK. Works in Windows PowerShell and in PowerShell 7 on any system.
 #>
 param(
     [Parameter(Mandatory)][ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version,
     [string]$Out = 'dist',
-    [string]$Reports
+    [string]$Reports,
+    [string]$MapData
 )
 $ErrorActionPreference = 'Stop'
 
@@ -22,6 +26,10 @@ function Invoke-Checked([scriptblock]$Command) {
 
 $root = Split-Path $PSScriptRoot
 $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
+if ($MapData) {
+    $MapData = (Resolve-Path $MapData).ProviderPath
+    if (-not (Test-Path (Join-Path $MapData 'latest.json'))) { throw "There is no latest.json in $MapData" }
+}
 $work = Join-Path ([IO.Path]::GetTempPath()) "landas-zip-$PID"
 $folder = Join-Path $work "Landas-$Version"
 New-Item -ItemType Directory -Force $Out, $folder | Out-Null
@@ -66,6 +74,7 @@ try {
   </packageSources>
 </configuration>
 '@ | Set-Content (Join-Path $folder 'nuget.config') -Encoding utf8
+    if ($MapData) { Copy-Item $MapData (Join-Path $folder 'map-data') -Recurse }
     New-Zip "Landas-$Version.zip"
 }
 finally {
