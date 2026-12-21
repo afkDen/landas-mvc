@@ -2,6 +2,7 @@ import { usePageTitle } from '../app/page-title';
 import { useCallback, useId, useRef, useState } from 'react';
 import { Link, Navigate, redirect, useNavigate, type LoaderFunctionArgs } from 'react-router';
 import { activeProfileName, activeProfile } from '../app/active-profile';
+import { useDisplay } from '../app/display';
 import { pages } from '../app/nav';
 import { readyAlerts } from '../guidance/ready';
 import { m } from '../i18n';
@@ -52,6 +53,7 @@ export function Component() {
 /** Plan a walk: the ways on the map, and beside or over it one choice and one button, Start walking. */
 function Planner({ profile }: { profile: Profile }) {
   const wide = useWide();
+  const { doubleText } = useDisplay();
   const navigate = useNavigate();
   const plan = usePlan(profile);
   const [wanted, setView] = useState<View>('plan');
@@ -105,6 +107,14 @@ function Planner({ profile }: { profile: Profile }) {
   const left = route && end ? stillLeftM(route, end) : 0;
   const title = m.walk_to({ place: to?.name ?? '' });
   usePageTitle(to && title);
+  // Text twice as large on a phone: the stops and needs would push the walking time out of the sheet.
+  const timeFirst = doubleText && !wide;
+  const outcome = (
+    <>
+      <Outcome plan={plan} profile={profile} target={target} inspect={inspect} />
+      {left > 0 && end && <p className="ls-sub">{m.planner_path_ends({ place: end.name, distance: formatDistance(left) })}</p>}
+    </>
+  );
   const body = editing ? (
     <StopEditor key={editing} side={editing} plan={plan} done={() => show('plan')} picking={picking} setPicking={pick} spot={spot} noMap={noMap} />
   ) : view === 'why' && route ? (
@@ -123,11 +133,11 @@ function Planner({ profile }: { profile: Profile }) {
     />
   ) : (
     <>
+      {timeFirst && outcome}
       <Stops plan={plan} edit={show} />
       <Conditions plan={plan} profile={profile} />
       <WalkModeNote modes={plan.modes} />
-      <Outcome plan={plan} profile={profile} target={target} inspect={inspect} />
-      {left > 0 && end && <p className="ls-sub">{m.planner_path_ends({ place: end.name, distance: formatDistance(left) })}</p>}
+      {!timeFirst && outcome}
       {route && (
         <>
           <button ref={why} type="button" className="ls-link walk-start" onClick={() => show('why')}>
