@@ -15,6 +15,7 @@
   "planner_now": "Leave now",
   "planner_past": "Choose a time in the future.",
   "planner_entrance": "We used the step-free entrance for {name}. Check access to the platform before you go.",
+  "planner_path_ends": "This path ends about {distance} from {place}.",
   "planner_avoid": "Avoid this part",
   "planner_undo": "Clear places to avoid",
   "planner_avoiding": "Avoiding parts you chose for this profile.",
@@ -26,7 +27,6 @@
   "planner_reports": "We can't check all recent reports here.",
   "planner_missing": "We don't know when this passage is open.",
   "planner_number": "Part {number}",
-  "planner_tip": "We check paths against your walking profile. Some details may still be missing.",
   "planner_laterNote": "We allow five extra minutes before a passage closes. Check conditions again before you leave.",
   "planner_unverified": "We could not find a way through before closing time. Try leaving earlier.",
   "atlas_trip_from": "From",
@@ -42,7 +42,6 @@
   "atlas_trip_closest": "The closest you can get is {distance} from {place}.",
   "atlas_trip_closest_street": "The closest you can get is {street}. That is {distance} from {place}.",
   "atlas_trip_why": "Why this route?",
-  "atlas_trip_checked": "Well checked",
   "atlas_trip_warning": "Some parts may be harder to walk.",
   "atlas_trip_walk": "Your walk",
   "atlas_trip_path": "Path",
@@ -55,7 +54,7 @@
   "settings_haptic": "Vibration",
   "settings_sample": "This is a sample walking alert.",
   "settings_no_buzz": "This device could not vibrate.",
-  "atlas_needs_pin_error": "Couldn’t save your pin. Check your free space and try again.",
+  "atlas_needs_pin_error": "Couldn’t save your report. Check your free space and try again.",
   "atlas_home_manila": "Manila",
   "atlas_home_baguio": "Baguio",
   "atlas_home_cebu": "Cebu City",
@@ -140,7 +139,6 @@
   "app_icon_hazard_no_curb_ramp_aria": "No curb ramp",
   "app_icon_hazard_construction_aria": "Construction",
   "app_icon_hazard_light_out_aria": "Street light out",
-  "app_icon_checked_partly_aria": "Partly checked",
   "profile_base_wheelchair_name": "Wheelchair and stroller",
   "profile_base_cane_senior_name": "Cane and senior",
   "profile_base_blind_low_vision_name": "Blind and low vision",
@@ -393,7 +391,6 @@
   "map_checked_badge_partly": "{placeName} · Partly checked",
   "map_checked_badge_not": "{placeName} · Not checked yet",
   "map_legend_blocked": "Blocked for you",
-  "map_legend_unknown": "Not checked yet",
   "map_legend_reported_flood": "Flooding people reported. Routes go around it.",
   "map_street_why_reported_bad": "A problem people reported blocks this for you.",
   "route_why_avoids_reported": "This way goes around a problem people reported.",
@@ -613,6 +610,8 @@
   "guide_signal_unknown": "Traffic light not checked.",
   "guide_hazard": "Flood reported ahead.",
   "guide_arrived": "You’ve arrived.",
+  "guide_path_ends": "The path ends here.",
+  "guide_path_ends_spoken": "The place is still {distance} away.",
   "guide_hatid_stopped": "Hatid (safe-walk sharing) is off. People with your link now see that you arrived.",
   "guide_off": "Off route. Finding a new way.",
   "guide_reassurance": "Still on your route.",
@@ -623,7 +622,8 @@
   "guide_ahead": "Keep going.",
   "guide_remaining": "{distance} to go",
   "guide_repeat": "Repeat",
-  "guide_pocket": "Pocket view",
+  "guide_pocket": "Lock the screen for your pocket",
+  "guide_pocket_how": "The screen goes dark and ignores touch. Directions go on by voice and vibration.",
   "guide_unlock": "Hold to unlock",
   "guide_awake": "Keep your screen on. Your phone may go to sleep.",
   "guide_change": "Find another way",
@@ -637,7 +637,7 @@
   "guide_volume": "Volume",
   "guide_rate": "Voice speed",
   "guide_lock": "Screen locked for touch",
-  "guide_pin_button": "Pin a problem",
+  "guide_pin_button": "Report a problem",
   "guide_pin_saved": [
     {
       "declarations": [
@@ -648,8 +648,8 @@
         "countPlural"
       ],
       "match": {
-        "countPlural=one": "Pinned. Finish it after you arrive.",
-        "countPlural=other": "{count} pins saved. Finish them after you arrive."
+        "countPlural=one": "Reported. Finish it after you arrive.",
+        "countPlural=other": "{count} reports saved. Finish them after you arrive."
       }
     }
   ],
@@ -713,6 +713,7 @@
   "walk_mode_flood": "Flooding is reported nearby. These walks go around it.",
   "walk_mode_rain": "Rain mode is on. These walks favor covered paths.",
   "walk_mode_night": "Night walking is on. These walks favor streets with lights.",
+  "walk_reports_missing": "We couldn't check for reported problems on this way.",
   "walk_map_aria": "Map of your walk to {place}",
   "walk_follow": "Follow me",
   "walk_onto": "Onto {street}",
@@ -725,9 +726,14 @@
   "walk_then_steps": "Then stairs",
   "walk_then_elevator": "Then an elevator",
   "walk_then_barrier": "Then a barrier",
+  "walk_then_gate": "Then a gate",
+  "walk_then_posts": "Then posts to pass between",
+  "walk_then_turnstile": "Then a turnstile",
+  "walk_then_stile": "Then a step over a fence",
+  "walk_then_bike_barrier": "Then a barrier that slows bikes",
   "walk_after": "After that",
-  "walk_pin": "Pin",
-  "walk_pocket": "Pocket",
+  "walk_pin": "Report",
+  "walk_pocket": "Lock",
   "walk_voice": "Voice",
   "walk_voice_aria": "Turn on Voice",
   "walk_end": "End",
@@ -753,15 +759,26 @@
   "walk_leg_on": "Straight on, {distance}",
   "walk_arrived_done": "That was about {distance}. Well done, take a moment to rest.",
   "walk_arrived_done_short": "Well done, take a moment to rest.",
+  "walk_arrived_left": "{place} is about {distance} from here.",
   "walk_arrived_next": "Before you go",
   "walk_arrived_problem": "Was anything in the way?",
-  "walk_arrived_problem_sub": "Pin it for the next person",
+  "walk_arrived_problem_sub": "Report it for the next person",
   "walk_arrived_save": "Save {place}",
   "walk_arrived_save_sub": "Find it again under Saved",
   "walk_arrived_saved": "{place} is saved",
   "walk_arrived_saved_sub": "Tap to undo",
   "walk_name_fastest": "Fastest",
   "walk_why_nothing": "The map records nothing to watch for on this way.",
+  "walk_why_detail_lit": "street lights",
+  "walk_why_detail_surface": "the ground",
+  "walk_why_detail_width": "path width",
+  "walk_why_detail_slope": "slopes",
+  "walk_why_missing_parts": "Some details on this way.",
+  "walk_why_missing_some": "Some of this way: {things}.",
+  "walk_why_missing_most": "Most of this way: {things}.",
+  "walk_why_known": "We know most details on this way.",
+  "walk_why_unchecked": "Not checked yet",
+  "walk_why_good": "Good on this way",
   "report_arrived_pins": [
     {
       "declarations": [
@@ -772,8 +789,8 @@
         "countPlural"
       ],
       "match": {
-        "countPlural=one": "You pinned a problem on the way.",
-        "countPlural=other": "You pinned {count} problems on the way."
+        "countPlural=one": "You reported a problem on the way.",
+        "countPlural=other": "You reported {count} problems on the way."
       }
     }
   ],

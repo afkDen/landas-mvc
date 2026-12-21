@@ -30,7 +30,7 @@ public enum ReportStatus
     Merged
 }
 
-/// <summary>A problem on a street, pinned by a walker.</summary>
+/// <summary>A problem on a street, reported by a walker.</summary>
 public class Report
 {
     private Point _location = null!;

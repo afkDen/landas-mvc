@@ -7,7 +7,7 @@ It is an ASP.NET Core MVC web app that works on a phone and on a desktop, in Eng
 ## Users and jobs
 
 - Walker (wheelchair user, blind walker, senior, parent with a stroller, night-shift worker): find a walk that fits their needs, and be told honestly what is not checked yet.
-- Helper: pin a problem on a street, say whether it is still there, check a street in a mapathon.
+- Helper: report a problem on a street, say whether it is still there, check a street in a mapathon.
 - City officer (LGU or PDAO): see confirmed barriers, plan repairs, download evidence.
 - Moderator, organizer, venue manager, admin: keep reports clean, run mapathons, update station status, manage roles and areas.
 

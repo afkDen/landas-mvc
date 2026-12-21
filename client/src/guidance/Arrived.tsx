@@ -17,8 +17,10 @@ import { dropPin, type Pin } from './pins';
 const TELL_FROM_M = 50;
 
 /** The end of a walk: you are here, what you can leave behind for others or keep for yourself, and one way out. */
-export function Arrived({ to, distanceM, pins, hatidStopped, finish, children }: {
+export function Arrived({ to, leftM, distanceM, pins, hatidStopped, finish, children }: {
   to: SearchResult;
+  /** Metres still to go when the way ends short of the place, else 0. */
+  leftM: number;
   distanceM: number;
   /** Problems pinned on the way, still to be finished. */
   pins: Pin[];
@@ -34,6 +36,7 @@ export function Arrived({ to, distanceM, pins, hatidStopped, finish, children }:
   const saved = [shortcuts.home, shortcuts.work, ...places].some((p) => p?.id === to.id);
   // Offered only for a place that was not kept before; once offered, the row stays so a tap can be undone.
   const [offerSave] = useState(!saved);
+  const heading = leftM ? m.guide_path_ends() : m.guide_arrived();
   const leave = (path: string) => {
     finish(false);
     void navigate(path);
@@ -63,8 +66,8 @@ export function Arrived({ to, distanceM, pins, hatidStopped, finish, children }:
       <div className="guide-arrived">
         <Turtle size={112} state="success" />
         <div>
-          <div role="status"><h1 className="ls-title">{m.guide_arrived()}</h1></div>
-          <p>{to.name}</p>
+          <div role="status"><h1 className="ls-title">{heading}</h1></div>
+          <p>{leftM ? m.walk_arrived_left({ place: to.name, distance: formatDistance(leftM) }) : to.name}</p>
         </div>
       </div>
       <p>{distanceM >= TELL_FROM_M ? m.walk_arrived_done({ distance: formatDistance(distanceM) }) : m.walk_arrived_done_short()}</p>
@@ -75,6 +78,6 @@ export function Arrived({ to, distanceM, pins, hatidStopped, finish, children }:
   );
   const foot = <button type="button" className="ls-btn ls-btn-primary" onClick={() => finish(true)}>{m.guide_finish()}</button>;
   return wide
-    ? <Panel label={m.guide_arrived()} foot={foot}>{body}</Panel>
-    : <Sheet label={m.guide_arrived()} foot={foot}>{body}</Sheet>;
+    ? <Panel label={heading} foot={foot}>{body}</Panel>
+    : <Sheet label={heading} foot={foot}>{body}</Sheet>;
 }

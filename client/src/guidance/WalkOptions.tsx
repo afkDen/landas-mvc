@@ -7,7 +7,7 @@ import { Icon } from '../ui/Icon';
 import { Rows } from '../ui/Page';
 import type { Alerts } from './alerts';
 
-/** Behind More: voice and vibration, pocket view, live sharing. Directions keep going underneath. */
+/** Behind More: voice and vibration, the screen lock, live sharing. Directions keep going underneath. */
 export function WalkOptions({ alerts, feedback, say, sharing, pocket, close, changed }: {
   alerts: Alerts;
   feedback: string;
@@ -98,7 +98,7 @@ export function WalkOptions({ alerts, feedback, say, sharing, pocket, close, cha
           </div>
         )}
         <p role="status" className="ls-sub">{feedback}</p>
-        <Rows rows={[{ key: 'pocket', icon: 'pocket', title: m.guide_pocket(), onClick: pocket }]} />
+        <Rows rows={[{ key: 'pocket', icon: 'pocket', title: m.guide_pocket(), sub: m.guide_pocket_how(), onClick: pocket }]} />
         {!sharing && (
           <Link className="ls-btn ls-btn-secondary" to={pages.hatid}>
             <Icon name="share" />

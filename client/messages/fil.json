@@ -15,6 +15,7 @@
   "planner_now": "Umalis ngayon",
   "planner_past": "Pumili ng oras sa hinaharap.",
   "planner_entrance": "Ginamit namin ang pasukan na walang hagdan para sa {name}. Suriin ang daan paakyat sa plataporma bago umalis.",
+  "planner_path_ends": "Nagtatapos ang daang ito mga {distance} mula sa {place}.",
   "planner_avoid": "Iwasan ang bahaging ito",
   "planner_undo": "Burahin ang mga iiwasang lugar",
   "planner_avoiding": "Iniiwasan ang mga bahaging pinili mo para sa profile na ito.",
@@ -26,7 +27,6 @@
   "planner_reports": "Hindi namin masuri ang lahat ng bagong ulat dito.",
   "planner_missing": "Hindi namin alam kung kailan bukas ang daanang ito.",
   "planner_number": "Bahagi {number}",
-  "planner_tip": "Sinusuri namin ang mga daan ayon sa profile mo sa paglakad. Maaaring may kulang pa ring detalye.",
   "planner_laterNote": "Nagdaragdag kami ng limang minuto bago magsara ang daanan. Suriin ulit ang lagay bago ka umalis.",
   "planner_unverified": "Hindi kami nakahanap ng bukas na daan bago magsara. Subukang umalis nang mas maaga.",
   "atlas_trip_from": "Mula sa",
@@ -42,7 +42,6 @@
   "atlas_trip_closest": "Ang pinakamalapit mong mararating ay {distance} mula sa {place}.",
   "atlas_trip_closest_street": "Ang pinakamalapit mong mararating ay sa {street}. Iyon ay {distance} mula sa {place}.",
   "atlas_trip_why": "Bakit ang rutang ito?",
-  "atlas_trip_checked": "Maayos na nasuri",
   "atlas_trip_warning": "Maaaring mas mahirap lakarin ang ilang bahagi.",
   "atlas_trip_walk": "Ang lakad mo",
   "atlas_trip_path": "Daanan",
@@ -55,7 +54,7 @@
   "settings_haptic": "Panginginig",
   "settings_sample": "Ito ay halimbawa ng gabay sa paglakad.",
   "settings_no_buzz": "Hindi makapanginig ang device na ito.",
-  "atlas_needs_pin_error": "Hindi nai-save ang pin mo. Tingnan ang bakanteng espasyo at subukan ulit.",
+  "atlas_needs_pin_error": "Hindi nai-save ang ulat mo. Tingnan ang bakanteng espasyo at subukan ulit.",
   "atlas_home_manila": "Manila",
   "atlas_home_baguio": "Baguio",
   "atlas_home_cebu": "Cebu City",
@@ -140,7 +139,6 @@
   "app_icon_hazard_no_curb_ramp_aria": "Walang rampa sa bangketa",
   "app_icon_hazard_construction_aria": "May ginagawa",
   "app_icon_hazard_light_out_aria": "Punding ilaw sa kalye",
-  "app_icon_checked_partly_aria": "Bahagyang nasuri",
   "profile_base_wheelchair_name": "Wheelchair at stroller",
   "profile_base_cane_senior_name": "Tungkod at nakatatanda",
   "profile_base_blind_low_vision_name": "Bulag at mahina ang paningin",
@@ -393,7 +391,6 @@
   "map_checked_badge_partly": "{placeName} · Bahagyang nasuri",
   "map_checked_badge_not": "{placeName} · Hindi pa nasuri",
   "map_legend_blocked": "Sarado para sa iyo",
-  "map_legend_unknown": "Hindi pa nasuri",
   "map_legend_reported_flood": "Bahang iniulat ng mga tao. Umiiwas dito ang mga ruta.",
   "map_street_why_reported_bad": "May problemang iniulat ng mga tao na humaharang dito para sa iyo.",
   "route_why_avoids_reported": "Umiikot ang daang ito sa problemang iniulat ng mga tao.",
@@ -613,6 +610,8 @@
   "guide_signal_unknown": "Hindi pa nasusuri ang ilaw-trapiko.",
   "guide_hazard": "May ulat ng baha sa unahan.",
   "guide_arrived": "Nakarating ka na.",
+  "guide_path_ends": "Dito nagtatapos ang daan.",
+  "guide_path_ends_spoken": "Ang lugar ay {distance} pa ang layo.",
   "guide_hatid_stopped": "Patay na ang Hatid (safe-walk sharing). Makikita ng may link mo na nakarating ka na.",
   "guide_off": "Wala sa ruta. Naghahanap ng bagong daan.",
   "guide_reassurance": "Nasa ruta ka pa.",
@@ -623,7 +622,8 @@
   "guide_ahead": "Magpatuloy lang.",
   "guide_remaining": "{distance} pa",
   "guide_repeat": "Ulitin",
-  "guide_pocket": "Pocket view",
+  "guide_pocket": "I‑lock ang screen sa bulsa",
+  "guide_pocket_how": "Didilim ang screen at hindi tatanggap ng pindot. Tuloy ang direksyon sa boses at vibration.",
   "guide_unlock": "Diinan upang buksan",
   "guide_awake": "Panatilihing bukas ang screen. Baka mamatay ang telepono mo.",
   "guide_change": "Maghanap ng ibang daan",
@@ -637,7 +637,7 @@
   "guide_volume": "Lakas",
   "guide_rate": "Bilis ng boses",
   "guide_lock": "Naka-lock ang screen sa pindot",
-  "guide_pin_button": "Mag-pin ng problema",
+  "guide_pin_button": "Mag-ulat ng problema",
   "guide_pin_saved": [
     {
       "declarations": [
@@ -648,8 +648,8 @@
         "countExact"
       ],
       "match": {
-        "countExact=1": "Na-pin. Tapusin ito pagdating mo.",
-        "countExact=*": "Na-save ang {count} pin. Tapusin pagdating mo."
+        "countExact=1": "Naiulat. Tapusin ito pagdating mo.",
+        "countExact=*": "Na-save ang {count} ulat. Tapusin pagdating mo."
       }
     }
   ],
@@ -703,7 +703,7 @@
   "walk_leave_at": "Aalis nang {time}",
   "walk_all_parts": "Ipakita ang buong lakad",
   "walk_leg_crossing_signal": "Tawiran na may ilaw-trapiko",
-  "walk_watch": "Mag-ingat sa",
+  "walk_watch": "Bantayan",
   "walk_none": "Wala kaming nahanap na lakad na bagay sa iyo",
   "walk_none_gap": "Wala pa kaming nahanap na daan papunta roon",
   "walk_other_needs": "Subukan ang ibang pangangailangan",
@@ -713,6 +713,7 @@
   "walk_mode_flood": "May naiulat na baha sa malapit. Umiiwas doon ang mga lakad na ito.",
   "walk_mode_rain": "Naka-on ang rain mode. Mas pinipili ang mga daang may bubong.",
   "walk_mode_night": "Naka-on ang paglakad sa gabi. Mas pinipili ang mga kalyeng may ilaw.",
+  "walk_reports_missing": "Hindi namin masuri kung may naiulat na problema sa daang ito.",
   "walk_map_aria": "Mapa ng lakad mo papuntang {place}",
   "walk_follow": "Sundan ako",
   "walk_onto": "Papuntang {street}",
@@ -725,9 +726,14 @@
   "walk_then_steps": "Pagkatapos, hagdan",
   "walk_then_elevator": "Pagkatapos, elevator",
   "walk_then_barrier": "Pagkatapos, may harang",
+  "walk_then_gate": "Pagkatapos, isang gate",
+  "walk_then_posts": "Pagkatapos, mga poste na dadaanan sa pagitan",
+  "walk_then_turnstile": "Pagkatapos, turnstile",
+  "walk_then_stile": "Pagkatapos, hakbang sa ibabaw ng bakod",
+  "walk_then_bike_barrier": "Pagkatapos, harang na pampabagal ng bisikleta",
   "walk_after": "Kasunod nito",
-  "walk_pin": "Pin",
-  "walk_pocket": "Bulsa",
+  "walk_pin": "Mag-ulat",
+  "walk_pocket": "I‑lock",
   "walk_voice": "Boses",
   "walk_voice_aria": "I-on ang Boses",
   "walk_end": "Tapusin",
@@ -753,15 +759,26 @@
   "walk_leg_on": "Diretso, {distance}",
   "walk_arrived_done": "Mga {distance} iyon. Magaling, magpahinga ka muna.",
   "walk_arrived_done_short": "Magaling, magpahinga ka muna.",
+  "walk_arrived_left": "Mga {distance} pa ang layo ng {place}.",
   "walk_arrived_next": "Bago ka umalis",
   "walk_arrived_problem": "May nakaharang ba sa daan?",
-  "walk_arrived_problem_sub": "I-pin para sa susunod na dadaan",
+  "walk_arrived_problem_sub": "Iulat para sa susunod na dadaan",
   "walk_arrived_save": "I-save ang {place}",
   "walk_arrived_save_sub": "Makikita ulit sa Naka-save",
   "walk_arrived_saved": "Naka-save na ang {place}",
   "walk_arrived_saved_sub": "Pindutin para bawiin",
   "walk_name_fastest": "Pinakamabilis",
   "walk_why_nothing": "Walang naitala sa mapa na dapat bantayan sa daang ito.",
+  "walk_why_detail_lit": "ilaw sa kalye",
+  "walk_why_detail_surface": "lupa",
+  "walk_why_detail_width": "lapad ng daan",
+  "walk_why_detail_slope": "mga ahon",
+  "walk_why_missing_parts": "Ilang detalye sa daang ito.",
+  "walk_why_missing_some": "Ilang bahagi ng daang ito: {things}.",
+  "walk_why_missing_most": "Karamihan ng daang ito: {things}.",
+  "walk_why_known": "Alam namin ang karamihan ng detalye sa daang ito.",
+  "walk_why_unchecked": "Hindi pa nasusuri",
+  "walk_why_good": "Maganda sa daang ito",
   "report_arrived_pins": [
     {
       "declarations": [
@@ -772,8 +789,8 @@
         "countExact"
       ],
       "match": {
-        "countExact=1": "May na-pin kang problema sa daan.",
-        "countExact=*": "Nag-pin ka ng {count} problema sa daan."
+        "countExact=1": "May iniulat kang problema sa daan.",
+        "countExact=*": "Nag-ulat ka ng {count} problema sa daan."
       }
     }
   ],

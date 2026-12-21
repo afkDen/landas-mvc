@@ -6,10 +6,12 @@ import { useSyncExternalStore } from 'react';
  */
 export type SharedNow = { sharing: boolean; ended: 'arrived' | 'stopped' | null };
 
+const STORED = 'landas-hatid-share-v1';
+
 /** Also before the page's own sharing script has said so. */
 export function isSharing(): boolean {
   try {
-    return localStorage.getItem('landas-hatid-share-v1') !== null;
+    return localStorage.getItem(STORED) !== null;
   } catch {
     return false;
   }
@@ -28,5 +30,16 @@ function subscribe(listener: () => void) {
 
 export const useHatid = (): SharedNow => useSyncExternalStore(subscribe, () => now);
 
-/** Ends the share: people with the link see that the walker arrived. */
-export const sayArrived = (): boolean => window.dispatchEvent(new Event('hatid:arrived'));
+/**
+ * Ends the share: people with the link see that the walker arrived. The arrival is kept with the share first, so with no
+ * signal, or when this page closes too early, the sharing script of the next page still sends it.
+ */
+export function sayArrived(): void {
+  try {
+    const share = JSON.parse(localStorage.getItem(STORED) ?? 'null') as object | null;
+    if (share) localStorage.setItem(STORED, JSON.stringify({ ...share, arrived: true }));
+  } catch {
+    /* storage is off: only this page can say it */
+  }
+  window.dispatchEvent(new Event('hatid:arrived'));
+}
