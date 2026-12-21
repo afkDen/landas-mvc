@@ -57,6 +57,6 @@ A box is ticked once the feature is on `main` and someone has tried it in a brow
 - [x] AC11: An officer sees only their area, can plan, update and close repairs, and can download CSV evidence and print it or save it as a PDF.
 - [x] AC12: Moderators review reports and photos; admins manage roles, areas and problem kinds; every such action is in the activity log.
 - [x] AC13: Every form validates on the client and the server, uses antiforgery tokens and Post-Redirect-Get, and says plainly what went wrong or right.
-- [ ] AC14: Every screen works at 390 px and 1440 px, in light and dark, in English and Filipino, with a keyboard, and has no serious accessibility findings.
+- [x] AC14: Every screen works at 390 px and 1440 px, in light and dark, in English and Filipino, with a keyboard, and has no serious accessibility findings.
 - [x] AC15: NUnit tests cover the rules that matter (confirming reports, permissions, repairs, mapathon agreement, Hatid expiry, validation) and pass.
-- [ ] AC16: Saved areas and the last map view open without a signal.
+- [x] AC16: Saved areas and the last map view open without a signal.
