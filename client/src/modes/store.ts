@@ -7,6 +7,7 @@
  * Address parameters `?night=on|off` and `?rain=on|off` set a switch for one visit (evidence and support links).
  */
 import { useSyncExternalStore } from 'react';
+import { isOnline } from '../app/online';
 import { CELL_DEG, cellAt, type Cell } from './grid';
 import { DEFAULT_PLACE } from './sun';
 import { type ManualChoice, type ModeState, manualNight, manualRain, resolveModes } from './modes';
@@ -114,7 +115,7 @@ function saveReports() {
 /** Asks for one cell's reports. Resolves true when the cell's answer arrived. */
 async function fetchReportCell(id: string, kept = false): Promise<boolean> {
   if (reportsInflight.has(id)) return false;
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+  if (!isOnline()) return false;
   reportsInflight.add(id);
   try {
     const res = await fetch(`/api/reports?cell=${encodeURIComponent(id)}`, { headers: { accept: 'application/json' } });
@@ -157,7 +158,7 @@ async function refreshWeather(force = false) {
   const cell = cellAt(place.lat, place.lon);
   if (!placeKnown || !cell || inflight === cell.id) return;
   if (!force && weather?.cell === cell.id && Date.now() - fetchedAt < REFRESH_MS) return;
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  if (!isOnline()) return;
   inflight = cell.id;
   try {
     const res = await fetch(`/api/weather?cell=${encodeURIComponent(cell.id)}`, { headers: { accept: 'application/json' } });

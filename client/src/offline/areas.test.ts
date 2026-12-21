@@ -17,11 +17,12 @@ test('removing an area leaves the files another area still uses', () => {
 test('the index joins every area and names the newest data', () => {
   const later = area('pasig', { dataVersion: 2, latest: { v: 2 } });
   later.archives = [{ path: 'data/v1/basemap.pmtiles.gz', blocks: [{ key: 'b', start: -5, length: 2 }] }];
-  const index = indexOf([area('pateros'), later]);
+  const index = indexOf([area('pateros'), later], 'https://data.test');
   expect(index.latest).toEqual({ v: 2 });
   expect(index.blocks.get('data/v1/basemap.pmtiles.gz')!.map((block) => block.start)).toEqual([-5, 0]);
   expect(index.files.size).toBe(3);
-  expect(indexOf([]).latest).toBeNull();
+  expect(indexOf([], 'https://data.test').latest).toBeNull();
+  expect(indexOf([later], 'http://localhost/map-data').blocks.size, 'saved from another address').toBe(0);
 });
 
 test('the street graph comes with a margin around the area, search files without', () => {

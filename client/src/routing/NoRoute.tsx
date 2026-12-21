@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { pages } from '../app/nav';
 import { m } from '../i18n';
 import { formatDistance } from '../i18n/format';
+import { areaNames, holds, useLocalAreas } from '../map/local-areas';
 import { distanceM, loadStations } from '../places/data';
 import type { SearchResult } from '../search/engine';
 import { Notice, Rows } from '../ui/Page';
@@ -81,10 +82,12 @@ function NearestStation({ from, go }: { from: SearchResult; go: (place: SearchRe
 
 export function NoRoute({ plan, target, inspect }: { plan: Plan; target?: Target; inspect: (next?: Target) => void }) {
   const { result, from, to, request, online } = plan;
+  const local = useLocalAreas();
   if (!result || !from || !to) return null;
   // Without signal, missing street data means the area was never saved here, not that nobody mapped it.
   if (!online && (result.error === 'no_data_at_start' || result.error === 'no_data_at_destination')) return <NotSaved />;
-  const { title, reasons, limits } = explain(result, to.name);
+  const missing = !!local && !!result.error && !(holds(local, from) && holds(local, to));
+  const { title, reasons, limits } = missing ? { title: m.map_only_here({ places: areaNames(local) }), reasons: [], limits: false } : explain(result, to.name);
   const blockers = result.unreachable?.blockers ?? [];
   return (
     <>
@@ -105,7 +108,7 @@ export function NoRoute({ plan, target, inspect }: { plan: Plan; target?: Target
       {target && request && (
         <StreetAnswer key={JSON.stringify(target)} target={target} request={request} avoid={(ref) => plan.avoid([...plan.avoids, ref])} />
       )}
-      {result.error === 'too_far' && <NearestStation from={from} go={(next) => plan.update({ from: plan.from, to: next })} />}
+      {result.error === 'too_far' && !missing && <NearestStation from={from} go={(next) => plan.update({ from: plan.from, to: next })} />}
       {limits && (
         <Link className="ls-link walk-start" to={pages.needs('/plan')}>
           {m.walk_other_needs()}
