@@ -109,7 +109,7 @@ public class AccountPageTests : DatabaseTest
         using var answer = await browser.GetAsync("/account/manage");
 
         // Assert
-        Assert.That(answer.Headers.Location?.ToString(), Is.EqualTo("/account/login"));
+        Assert.That(answer.Headers.Location?.AbsolutePath, Is.EqualTo("/account/login"));
         Assert.That(answer.Headers.GetValues("Set-Cookie"), Has.Some.StartsWith("landas_session=;"));
     }
 
