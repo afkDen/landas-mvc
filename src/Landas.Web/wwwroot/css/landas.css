@@ -1,0 +1,184 @@
+/* The LANDAS look for ordinary Bootstrap 5 classes. Bootstrap reads its colours and sizes from --bs-* variables; here
+   they point at the LANDAS tokens, so btn, card, form-control, alert, table, badge and list-group match the app in
+   every theme. Load order: bootstrap, fonts, tokens, landas, parts, shell. */
+
+/* ---------- page basics ---------- */
+:root, [data-bs-theme='light'], [data-bs-theme='dark'] {
+  --font-ui: var(--font-sans);
+  --bs-body-font-family: var(--font-sans); --bs-body-font-size: var(--fs-body); --bs-body-line-height: var(--lh-body);
+  --bs-body-color: var(--ink); --bs-body-bg: var(--canvas); --bs-emphasis-color: var(--ink); --bs-heading-color: var(--ink);
+  --bs-secondary-color: var(--ink-2); --bs-tertiary-color: var(--ink-2); --bs-secondary-bg: var(--surface-2); --bs-tertiary-bg: var(--surface-2);
+  --bs-primary: var(--tayum); --bs-secondary: var(--ink-2); --bs-success: var(--jade); --bs-warning: var(--luyang); --bs-danger: var(--sos); --bs-info: var(--tayum);
+  --bs-link-color: var(--tayum); --bs-link-hover-color: var(--tayum-hover);
+  --bs-border-color: var(--card-line); --bs-border-color-translucent: var(--card-line);
+  --bs-border-radius: var(--r-ctl); --bs-border-radius-sm: var(--r-sm); --bs-border-radius-lg: var(--r-card); --bs-border-radius-pill: var(--r-pill);
+  --bs-box-shadow: var(--shadow-1); --bs-box-shadow-sm: var(--shadow-1); --bs-code-color: var(--ink); --bs-highlight-bg: var(--luyang-soft); --bs-highlight-color: var(--ink);
+  --bs-form-invalid-color: var(--blocked); --bs-form-invalid-border-color: var(--blocked); --bs-form-valid-color: var(--jade); --bs-form-valid-border-color: var(--jade);
+  caret-color: var(--tayum); accent-color: var(--tayum); scrollbar-color: var(--line-strong) transparent;
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+::selection { background: var(--tayum-soft); color: var(--ink); }
+::placeholder { color: var(--ink-2); opacity: 1; }
+/* Space between things comes from the layout (r2-col, vstack gap-3, mb-3), so titles and paragraphs carry none. */
+h1, h2, h3, h4, .h1, .h2, .h3, .h4 { margin: 0; font-weight: 700; line-height: var(--lh-tight); letter-spacing: -.01em; text-wrap: balance; }
+h1, .h1 { font-size: var(--fs-screen); }
+h2, .h2 { font-size: var(--fs-section); }
+h3, h4, .h3, .h4 { font-size: var(--fs-row); }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--tayum); text-underline-offset: .2em; text-decoration-thickness: 2px; }
+:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 calc(var(--focus-w) + 2px) var(--focus-halo); }
+.t-brand { font-family: var(--font-brand); font-weight: var(--wt-brand); letter-spacing: var(--tr-brand); line-height: var(--lh-title); }
+.icon { width: var(--icon); height: var(--icon); flex: none; }
+.icon-sm { --icon: 1.25rem; }
+.icon-lg { --icon: 2rem; }
+.turtle { display: block; flex: none; height: auto; pointer-events: none; }
+.turtle-sm { width: 5.5rem; }
+.turtle-lg { width: 8.75rem; }
+.turtle-xl { width: 10rem; }
+
+/* ---------- buttons ---------- */
+.btn {
+  --bs-btn-font-family: var(--font-sans); --bs-btn-font-size: var(--fs-label); --bs-btn-font-weight: 700; --bs-btn-line-height: 1.15;
+  --bs-btn-color: var(--ink); --bs-btn-border-width: 0; --bs-btn-border-radius: var(--r-ctl); --bs-btn-padding-x: var(--s5); --bs-btn-padding-y: var(--s2);
+  --bs-btn-disabled-opacity: .55;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--tap); min-width: var(--tap); text-align: center;
+  transition: background-color var(--t-ui) ease, transform var(--t-press) var(--ease-out);
+}
+.btn:active { transform: scale(.98); }
+.btn:focus-visible, .btn:first-child:active:focus-visible {
+  color: var(--bs-btn-color); background-color: var(--bs-btn-bg); outline: var(--focus-w) solid var(--focus); outline-offset: 2px;
+  box-shadow: 0 0 0 calc(var(--focus-w) + 2px) var(--focus-halo);
+}
+.btn .icon { width: var(--icon-sm); height: var(--icon-sm); }
+.btn-primary {
+  --bs-btn-color: var(--on-tayum); --bs-btn-bg: var(--tayum); --bs-btn-hover-color: var(--on-tayum); --bs-btn-hover-bg: var(--tayum-hover);
+  --bs-btn-active-color: var(--on-tayum); --bs-btn-active-bg: var(--tayum-press); --bs-btn-disabled-color: var(--on-tayum); --bs-btn-disabled-bg: var(--tayum);
+  --bs-btn-font-size: var(--fs-lead); --bs-btn-padding-x: var(--s6); min-height: var(--search-h); box-shadow: var(--shadow-primary);
+}
+.btn-success {
+  --bs-btn-color: var(--on-jade); --bs-btn-bg: var(--jade); --bs-btn-hover-color: var(--on-jade); --bs-btn-hover-bg: color-mix(in srgb, var(--jade) 88%, var(--ink));
+  --bs-btn-active-color: var(--on-jade); --bs-btn-active-bg: var(--jade); --bs-btn-disabled-color: var(--on-jade); --bs-btn-disabled-bg: var(--jade);
+}
+.btn-danger {
+  --bs-btn-color: var(--on-sos); --bs-btn-bg: var(--sos); --bs-btn-hover-color: var(--on-sos); --bs-btn-hover-bg: color-mix(in srgb, var(--sos) 88%, #000);
+  --bs-btn-active-color: var(--on-sos); --bs-btn-active-bg: var(--sos); --bs-btn-disabled-color: var(--on-sos); --bs-btn-disabled-bg: var(--sos);
+}
+.btn-secondary, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger {
+  --bs-btn-color: var(--ink); --bs-btn-bg: var(--card); --bs-btn-hover-color: var(--ink); --bs-btn-hover-bg: var(--hover);
+  --bs-btn-active-color: var(--ink); --bs-btn-active-bg: var(--hover); --bs-btn-disabled-color: var(--ink); --bs-btn-disabled-bg: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+.btn-outline-danger { --bs-btn-color: var(--blocked); --bs-btn-hover-color: var(--blocked); --bs-btn-active-color: var(--blocked); box-shadow: inset 0 0 0 1.5px var(--blocked); }
+.btn-light {
+  --bs-btn-color: var(--ink); --bs-btn-bg: var(--sunk); --bs-btn-hover-color: var(--ink); --bs-btn-hover-bg: var(--line); --bs-btn-active-color: var(--ink); --bs-btn-active-bg: var(--line);
+  --bs-btn-disabled-color: var(--ink); --bs-btn-disabled-bg: var(--sunk);
+}
+.btn-link {
+  --bs-btn-color: var(--tayum); --bs-btn-hover-color: var(--tayum-hover); --bs-btn-active-color: var(--tayum-press); --bs-btn-disabled-color: var(--ink-2);
+  --bs-btn-padding-x: var(--s2); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px;
+}
+.btn-sm { --bs-btn-font-size: var(--fs-sub); --bs-btn-padding-x: var(--s4); }
+.btn-lg { --bs-btn-font-size: var(--fs-lead); --bs-btn-padding-x: var(--s6); min-height: var(--tap-primary); }
+.btn-icon { --bs-btn-bg: var(--panel); --bs-btn-hover-bg: var(--hover); --bs-btn-active-bg: var(--hover); --bs-btn-padding-x: 0; width: var(--tap); box-shadow: var(--shadow-1); }
+.btn-icon-quiet { --bs-btn-color: var(--ink-2); --bs-btn-hover-color: var(--ink); --bs-btn-hover-bg: var(--hover); --bs-btn-active-bg: var(--hover); --bs-btn-padding-x: 0; width: var(--tap); }
+
+/* ---------- cards, lists, tables ---------- */
+.card {
+  --bs-card-bg: var(--card); --bs-card-color: var(--ink); --bs-card-border-color: var(--card-line); --bs-card-border-radius: var(--r-card); --bs-card-inner-border-radius: calc(var(--r-card) - 1px);
+  --bs-card-spacer-x: var(--s5); --bs-card-spacer-y: var(--s5); --bs-card-cap-bg: transparent; --bs-card-title-spacer-y: var(--s2);
+}
+.card-title { font-size: var(--fs-section); }
+.list-group {
+  --bs-list-group-bg: var(--card); --bs-list-group-color: var(--ink); --bs-list-group-border-color: var(--card-line); --bs-list-group-border-radius: var(--r-card);
+  --bs-list-group-item-padding-x: var(--s4); --bs-list-group-item-padding-y: var(--s3); --bs-list-group-action-color: var(--ink); --bs-list-group-action-hover-color: var(--ink);
+  --bs-list-group-action-hover-bg: var(--hover); --bs-list-group-action-active-color: var(--ink); --bs-list-group-action-active-bg: var(--hover);
+  --bs-list-group-active-bg: var(--tayum-soft); --bs-list-group-active-color: var(--ink); --bs-list-group-active-border-color: var(--tayum); --bs-list-group-disabled-bg: var(--card);
+  --bs-list-group-disabled-color: var(--ink-2);
+}
+.list-group-item { min-height: var(--row-h); align-content: center; }
+.table {
+  --bs-table-bg: transparent; --bs-table-color: var(--ink); --bs-table-border-color: var(--card-line); --bs-table-striped-bg: var(--surface-2); --bs-table-striped-color: var(--ink);
+  --bs-table-hover-bg: var(--hover); --bs-table-hover-color: var(--ink); --bs-table-active-bg: var(--tayum-soft); --bs-table-active-color: var(--ink); margin: 0; vertical-align: middle;
+}
+.table > :not(caption) > * > * { padding: var(--s3) var(--s4); }
+.table thead th { color: var(--ink-2); font-size: var(--fs-sub); font-weight: 600; }
+.table > tbody > tr:last-child > * { border-bottom-width: 0; }
+.table caption { padding-inline: var(--s4); color: var(--ink-2); font-size: var(--fs-sub); }
+
+/* ---------- messages and labels ---------- */
+.alert { --bs-alert-color: var(--ink); --bs-alert-bg: var(--surface-2); --bs-alert-border-color: transparent; --bs-alert-border-radius: var(--r-card); --bs-alert-link-color: var(--ink); --bs-alert-padding-x: var(--s4); --bs-alert-padding-y: var(--s4); --bs-alert-margin-bottom: 0; }
+.alert-primary, .alert-info { --bs-alert-bg: var(--tayum-soft); }
+.alert-success { --bs-alert-bg: var(--jade-soft); }
+.alert-warning { --bs-alert-bg: var(--luyang-soft); }
+.alert-danger { --bs-alert-bg: var(--blocked-soft); }
+.badge { --bs-badge-font-size: var(--fs-tab); --bs-badge-font-weight: 700; --bs-badge-padding-x: var(--s2); --bs-badge-padding-y: 5px; --bs-badge-border-radius: var(--r-xs); --bs-badge-color: var(--ink); background: var(--sunk); white-space: normal; }
+.text-bg-primary { background-color: var(--tayum) !important; color: var(--on-tayum) !important; }
+.text-bg-secondary, .text-bg-light { background-color: var(--sunk) !important; color: var(--ink) !important; }
+.text-bg-success { background-color: var(--jade-soft) !important; color: var(--ink) !important; }
+.text-bg-info { background-color: var(--tayum-soft) !important; color: var(--ink) !important; }
+.text-bg-warning { background-color: var(--luyang-soft) !important; color: var(--ink) !important; }
+.text-bg-danger { background-color: var(--blocked-soft) !important; color: var(--ink) !important; }
+.text-primary, .link-primary { color: var(--tayum) !important; }
+.text-success { color: var(--jade) !important; }
+.text-danger { color: var(--blocked) !important; }
+.text-muted, .text-secondary, .text-body-secondary { color: var(--ink-2) !important; }
+.bg-light, .bg-body-tertiary, .bg-body-secondary { background-color: var(--surface-2) !important; }
+.bg-white, .bg-body { background-color: var(--card) !important; }
+
+/* ---------- forms ---------- */
+.form-label { margin-bottom: var(--s1); font-size: var(--fs-row); font-weight: 700; line-height: 1.3; }
+.form-text { display: block; margin: 0 0 var(--s2); color: var(--ink-2); font-size: var(--fs-sub); line-height: 1.4; }
+.form-control, .form-select {
+  min-height: var(--search-h); padding: var(--s3) var(--s4); border: 1.5px solid var(--line-strong); border-radius: var(--r-ctl); background-color: var(--card); color: var(--ink);
+  font-size: var(--fs-body); line-height: 1.35;
+}
+.form-select { padding-inline-end: var(--s12); }
+.form-control:focus, .form-select:focus {
+  border-color: var(--tayum); background-color: var(--card); color: var(--ink); outline: var(--focus-w) solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 calc(var(--focus-w) + 2px) var(--focus-halo);
+}
+.form-control:disabled, .form-select:disabled, .form-control[readonly] { background-color: var(--surface-2); color: var(--ink-2); }
+.form-control::placeholder { color: var(--ink-2); }
+.form-control::file-selector-button { background: var(--surface-2); color: var(--ink); }
+.form-control-color { width: var(--search-h); }
+.form-check { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); margin: 0; padding: 0; }
+.form-check .form-check-input { flex: none; float: none; width: 1.5rem; height: 1.5rem; margin: 0; border: 2px solid var(--ink-2); background-color: var(--card); cursor: pointer; }
+.form-check .form-check-input:checked { border-color: var(--tayum); background-color: var(--tayum); }
+.form-check-input:focus { border-color: var(--tayum); box-shadow: none; }
+.form-check-input:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 calc(var(--focus-w) + 2px) var(--focus-halo); }
+.form-check-label { flex: 1; font-weight: 600; line-height: 1.3; cursor: pointer; }
+.form-check-label small { display: block; color: var(--ink-2); font-size: var(--fs-sub); font-weight: 400; }
+/* A switch: words on the left, control on the right. The knob is drawn here so it follows the theme. */
+.form-switch { flex-direction: row-reverse; justify-content: space-between; }
+.form-switch .form-check-input { position: relative; width: 3.5rem; height: 2rem; border-radius: var(--r-pill); background-image: none !important; transition: background-color var(--t-ui) ease; }
+.form-switch .form-check-input::before { content: ''; position: absolute; left: .25rem; top: calc(50% - .625rem); width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--ink-2); transition: transform var(--t-ui) var(--ease-out); }
+.form-switch .form-check-input::after { content: ''; position: absolute; inset: -.625rem; }
+.form-switch .form-check-input:checked::before { background: var(--on-tayum); transform: translateX(1.5rem); }
+.form-control.is-invalid, .form-select.is-invalid, .form-control.input-validation-error, .form-select.input-validation-error { border-color: var(--blocked); box-shadow: inset 0 0 0 1px var(--blocked); }
+.invalid-feedback, .field-validation-error { display: block; margin-top: var(--s2); color: var(--blocked); font-size: var(--fs-sub); font-weight: 600; line-height: 1.4; }
+.field-validation-valid { display: none; }
+.validation-summary-errors { padding: var(--s4); border-radius: var(--r-card); background: var(--blocked-soft); color: var(--ink); }
+.validation-summary-errors ul { margin: 0; padding-left: var(--s5); }
+.validation-summary-valid { display: none; }
+.input-group-text { border: 1.5px solid var(--line-strong); background: var(--surface-2); color: var(--ink); }
+
+/* ---------- navigation inside a page ---------- */
+.nav { --bs-nav-link-color: var(--ink-2); --bs-nav-link-hover-color: var(--ink); --bs-nav-link-font-size: var(--fs-label); --bs-nav-link-font-weight: 600; }
+.nav-link { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--tap); }
+.nav-pills { --bs-nav-pills-border-radius: var(--r-chip); --bs-nav-pills-link-active-bg: var(--nav-active); --bs-nav-pills-link-active-color: var(--ink); }
+.nav-tabs { --bs-nav-tabs-border-color: var(--card-line); --bs-nav-tabs-link-active-bg: transparent; --bs-nav-tabs-link-active-color: var(--ink); --bs-nav-tabs-link-active-border-color: transparent transparent var(--tayum); --bs-nav-tabs-link-hover-border-color: transparent; --bs-nav-tabs-border-width: 2px; }
+.pagination {
+  --bs-pagination-color: var(--ink); --bs-pagination-bg: var(--card); --bs-pagination-border-color: var(--card-line); --bs-pagination-hover-color: var(--ink); --bs-pagination-hover-bg: var(--hover); --bs-pagination-hover-border-color: var(--card-line);
+  --bs-pagination-focus-color: var(--ink); --bs-pagination-focus-bg: var(--card); --bs-pagination-active-bg: var(--tayum); --bs-pagination-active-color: var(--on-tayum); --bs-pagination-active-border-color: var(--tayum); --bs-pagination-disabled-bg: transparent; --bs-pagination-disabled-color: var(--ink-2);
+  margin: 0; flex-wrap: wrap;
+}
+.dropdown-menu { --bs-dropdown-bg: var(--panel); --bs-dropdown-color: var(--ink); --bs-dropdown-border-color: var(--card-line); --bs-dropdown-link-color: var(--ink); --bs-dropdown-link-hover-color: var(--ink); --bs-dropdown-link-hover-bg: var(--hover); --bs-dropdown-link-active-bg: var(--tayum-soft); --bs-dropdown-link-active-color: var(--ink); --bs-dropdown-border-radius: var(--r-ctl); --bs-dropdown-box-shadow: var(--shadow-1); }
+.dropdown-item { display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); }
+.modal { --bs-modal-bg: var(--panel); --bs-modal-color: var(--ink); --bs-modal-border-color: var(--card-line); --bs-modal-border-radius: var(--r-sheet); --bs-modal-header-border-color: var(--card-line); --bs-modal-footer-border-color: var(--card-line); --bs-modal-padding: var(--s5); }
+.accordion { --bs-accordion-bg: var(--card); --bs-accordion-color: var(--ink); --bs-accordion-border-color: var(--card-line); --bs-accordion-border-radius: var(--r-card); --bs-accordion-inner-border-radius: calc(var(--r-card) - 1px); --bs-accordion-btn-color: var(--ink); --bs-accordion-active-color: var(--ink); --bs-accordion-active-bg: var(--surface-2); --bs-accordion-btn-focus-box-shadow: none; }
+.progress { --bs-progress-height: .625rem; --bs-progress-bg: var(--sunk); --bs-progress-bar-bg: var(--jade); --bs-progress-border-radius: var(--r-pill); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .btn:active, .r2-btn:active { transform: none; }
+}
