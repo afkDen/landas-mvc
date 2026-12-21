@@ -33,6 +33,7 @@ It is an ASP.NET Core MVC web app that works on a phone and on a desktop, in Eng
 | Walking needs | `/needs` with create, edit, delete and use |
 | Account | `/account/register`, `/account/login`, `/account/manage`, recovery codes, passkeys, export, delete |
 | Live sharing (Hatid) | `/hatid`, `/h/{id}` |
+| Stations and buildings (staff) | `/venues`, `/venues/stations/{slug}`, `/venues/facilities/status/{id}`; for admins also adding, changing and deleting a facility. `/venues/buildings` with details, create, edit, delete |
 | Help out | `/help`, `/mapathons` with create, edit, delete, `/checks/{id}` |
 | Console | `/console` overview, barriers, repairs, evidence |
 | Moderation and admin | `/moderation`, `/moderation/photos`, `/moderation/duplicates`, `/admin` |
