@@ -15,18 +15,19 @@ public class StationServiceTests : DatabaseTest
     private IStationService Stations => Get<IStationService>();
 
     [Test]
-    public async Task Say_ByAWalker_ShowsForOneDayAndKeepsNoName()
+    public async Task Say_ByAWalker_ShowsForOneDay()
     {
         // Arrange
+        var walker = await AddWalkerAsync();
         var elevator = await ElevatorInAsync(Manila);
         var (slug, id) = Split(elevator.Key);
 
         // Act
-        await Stations.SayAsync(slug, id, working: false);
+        await Stations.SayAsync(walker.Id, slug, id, working: false);
 
         // Assert
         var row = await Reload().Facilities.AsNoTracking().SingleAsync(f => f.Id == elevator.Id);
-        Assert.That((row.Status, row.Source, row.UpdatedById), Is.EqualTo((FacilityStatus.OutOfOrder, FacilitySource.Walker, (Guid?)null)));
+        Assert.That((row.Status, row.Source, row.UpdatedById), Is.EqualTo((FacilityStatus.OutOfOrder, FacilitySource.Walker, walker.Id)));
         Assert.That(Read(row, 23), Is.EqualTo(FacilityState.NotWorking));
         Assert.That(Read(row, 25), Is.EqualTo(FacilityState.NotCheckedToday));
     }
@@ -34,9 +35,45 @@ public class StationServiceTests : DatabaseTest
     [Test]
     public async Task Say_AboutSomethingThatIsNotThere_IsNotFound()
     {
-        var result = await Stations.SayAsync("lrt1-monumento", "elevator-99", working: true);
+        var result = await Stations.SayAsync((await AddWalkerAsync()).Id, "lrt1-monumento", "elevator-99", working: true);
 
         Assert.That(result.Error, Is.EqualTo(ServiceError.NotFound));
+    }
+
+    [Test]
+    public async Task Say_AfterTheStaff_IsRefusedForAsLongAsTheirNewsLasts()
+    {
+        // Arrange
+        var manager = await AddStaffAsync(StaffRole.VenueManager, Manila);
+        var walker = await AddWalkerAsync();
+        var elevator = await ElevatorInAsync(Manila);
+        var (slug, id) = Split(elevator.Key);
+        await Stations.UpdateStatusAsync(manager.Id, elevator.Id, new FacilityNews(true, null, null), elevator.RowVersion);
+
+        // Act
+        var sameDay = await Stations.SayAsync(walker.Id, slug, id, working: false);
+        var kept = await Reload().Facilities.AsNoTracking().SingleAsync(f => f.Id == elevator.Id);
+        App.Clock.Advance(FacilityReading.NewsLasts + TimeSpan.FromMinutes(1));
+        var nextDay = await Stations.SayAsync(walker.Id, slug, id, working: false);
+        var changed = await Reload().Facilities.AsNoTracking().SingleAsync(f => f.Id == elevator.Id);
+
+        // Assert
+        Assert.That((sameDay.Error, sameDay.MessageKey), Is.EqualTo((ServiceError.Conflict, "station_report_staff")));
+        Assert.That((kept.Status, kept.Source), Is.EqualTo((FacilityStatus.Working, FacilitySource.VenueManager)));
+        Assert.That(nextDay.Succeeded, Is.True);
+        Assert.That((changed.Status, changed.Source), Is.EqualTo((FacilityStatus.OutOfOrder, FacilitySource.Walker)));
+    }
+
+    [Test]
+    public async Task Say_ByAnAccountMadeToday_IsThankedButNotSaved()
+    {
+        var elevator = await ElevatorInAsync(Manila);
+        var (slug, id) = Split(elevator.Key);
+
+        var result = await Stations.SayAsync((await AddUserAsync()).Id, slug, id, working: false);
+
+        Assert.That(result.Succeeded, Is.True);
+        Assert.That((await Reload().Facilities.SingleAsync(f => f.Id == elevator.Id)).UpdatedAt, Is.Null);
     }
 
     [Test]
@@ -162,6 +199,15 @@ public class StationServiceTests : DatabaseTest
         .FirstAsync();
 
     private static (string Slug, string Id) Split(string key) => (key[..key.IndexOf('/')], key[(key.IndexOf('/') + 1)..]);
+
+    /// <summary>A person whose account is old enough to have a say.</summary>
+    private async Task<ApplicationUser> AddWalkerAsync()
+    {
+        var user = await AddUserAsync();
+        user.CreatedAt = App.Clock.GetUtcNow().AddDays(-2);
+        await Db.SaveChangesAsync();
+        return user;
+    }
 
     private async Task<ApplicationUser> AddStaffAsync(StaffRole role, string? areaCode)
     {
