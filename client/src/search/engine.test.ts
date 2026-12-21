@@ -132,6 +132,10 @@ describe('data loading', () => {
     expect(r.results[0]?.kind).toBe('station');
     expect(r).toMatchObject({ incomplete: true, offline: true });
   });
+  test('a far town in the query does not hide the places in view', async () => {
+    expect((await names('Bonifacio Drive'))[0]).toBe('Bonifacio Drive | street');
+    expect((await names('San Miguel Church'))[0]).toBe('San Miguel Church | church');
+  });
   test('no gazetteer and no signal: an empty, offline answer instead of an error', async () => {
     const e = new SearchEngine(fileReader('network', () => true));
     expect(await e.search('Quiapo')).toEqual({ query: 'Quiapo', results: [], incomplete: true, offline: true });

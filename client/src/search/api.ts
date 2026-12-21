@@ -1,6 +1,6 @@
 /**
  * What the search worker exposes over Comlink. Kept apart from worker.ts so tests can run it on a MessageChannel.
- * All data is read through `readDataFile` (data.ts): device copies first (downloaded areas), then the network.
+ * All data is read through `readDataFile` (data.ts).
  */
 import { readDataFile } from './data';
 import { SearchEngine, type ReadFile, type SearchOptions, type SearchResponse } from './engine';
@@ -15,7 +15,7 @@ export class SearchApi {
   private latest = 0;
 
   init(config: SearchConfig, read?: ReadFile): void {
-    const reader: ReadFile = read ?? ((path, opts) => readDataFile(path, { baseUrl: config.dataBaseUrl, keep: opts.keep }));
+    const reader: ReadFile = read ?? ((path) => readDataFile(path, config.dataBaseUrl));
     this.engine = new SearchEngine(reader);
   }
 
