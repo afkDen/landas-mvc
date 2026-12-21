@@ -1,0 +1,19 @@
+@model ConfirmPasswordForm
+@{
+    ViewData["Title"] = T["settings_account_delete_title"].Value;
+    ViewData["HideNav"] = true;
+}
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <h1 id="task-title">@T["settings_account_delete_title"]</h1>
+        <p>@T["account_delete_body"]</p>
+        <p>@T["account_delete_kept"]</p>
+        <form method="post" asp-action="Delete" class="form-page">
+            <div asp-validation-summary="ModelOnly"></div>
+            <field asp-for="Password" autocomplete="current-password" />
+            <button type="submit" class="btn btn-danger">@T["settings_account_delete_confirm_button"]</button>
+            <a class="btn btn-secondary" asp-action="Manage">@T["settings_account_delete_keep_button"]</a>
+        </form>
+    </section>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

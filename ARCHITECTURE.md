@@ -44,13 +44,40 @@ tests/Landas.Tests/       NUnit
 
 ## Data model
 
-Identity: `ApplicationUser` (display name, language, trust, demo flag), `ApplicationRole`, `RoleGrant` (role within an area).
+Identity: `ApplicationUser` (display name, language, trust, demo flag), `ApplicationRole`, `RoleGrant` (role within an area), `RecoveryCode` (hash only).
 Places: `Area` (code, name, level, parent, boundary, demo flag), `Station`, `Facility`, `Venue`.
 Reports: `ProblemKind`, `Report`, `ReportVote`, `ReportPhoto`, `PhotoFlag`, `Repair`, `RepairUpdate`.
 Walkers: `SavedPlace`, `WalkingProfile`, `UserSetting`.
 Community: `Mapathon`, `StreetTask`, `StreetCheck`.
 Hatid: `HatidShare`, `HatidSubscriber`, `HatidEnded`.
 Other: `WeatherNotice`, `ActivityLog`.
+
+- Ids are `Guid`, except where the data already has a stable code (`Area.Code`, `ProblemKind.Code`, `HatidShare.Id`).
+- Photos are stored in the database (300 KB at most), so deleting a report or an account leaves no file behind.
+- `Report.AreaCode` is worked out from the area boundaries when a spot is saved. Officer lists filter on it.
+- Deleting an account removes the person's own rows. Reports, votes, repairs and street checks stay without a name.
+- Spatial indexes are written by hand at the end of the `InitialCreate` migration, because EF Core cannot describe them. If you regenerate that migration, add them again.
+
+## Shared services
+
+| Service | Use it for |
+|---|---|
+| `ICurrentUser` | Who is asking. Controllers pass `Id` or `RequireId()` to services |
+| `IAreaAccess` | `CanActAsync(userId, role, areaCode)` before a change, `GetScopeAsync(userId, role)` for lists |
+| `IRoleGrantService` | Give or remove a staff role |
+| `IActivityLog` | `Add(...)` before your own `SaveChangesAsync`, so the change and its record are saved together |
+| `MapCell` | Read `cell=` ids; the map asks for an 11 km square and never sends a position |
+| `GeoShapes` | Points, boxes and areas in the form SQL Server accepts |
+| `RateLimits` | `[EnableRateLimiting(RateLimits.Write)]` on actions that store something |
+| `ServiceResult` | What a service returns. Forms call `ModelState.AddErrors(result, text)`, the API returns `this.ToProblem(result, text)` |
+
+How many tries are allowed is in `appsettings.json` under `RateLimits`: sign-ins in 5 minutes, new accounts in 10, other writes in 1. A form that is refused goes to `/account/wait`; the API answers 429.
+`SecurityHeaders` sets the content policy for every page: no inline scripts or styles, and map data only from the addresses listed there. A new outside address must be added to it.
+
+## Seed data
+
+Development creates and fills the database on start. Anywhere else, run `dotnet run --project src/Landas.Web -- --seed`. Seeding again adds only what is missing.
+The demo area, its reports and the demo accounts are made in Development only. The accounts need a password, which is never in the repository: `dotnet user-secrets set "Demo:Password" "<password>" --project src/Landas.Web`.
 
 ## Interfaces
 
@@ -68,6 +95,6 @@ Other: `WeatherNotice`, `ActivityLog`.
 ## Dependencies
 
 - `Microsoft.EntityFrameworkCore.SqlServer`, `.Design`, `.Tools`, `.SqlServer.NetTopologySuite`: data and maps in SQL Server.
-- `Microsoft.AspNetCore.Identity.EntityFrameworkCore`: accounts.
+- `Microsoft.AspNetCore.Identity.EntityFrameworkCore`: accounts. The pages are our own, so `Identity.UI` is not used.
 - `Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore`: migration help page in development.
 - `NUnit`, `NUnit3TestAdapter`, `Microsoft.NET.Test.Sdk`, `Microsoft.AspNetCore.Mvc.Testing`: tests.
