@@ -108,7 +108,7 @@ public class StationServiceTests : DatabaseTest
 
         // Assert
         Assert.That(new[] { otherCity.Error, noRole.Error }, Is.All.EqualTo(ServiceError.Forbidden));
-        Assert.That((await Stations.ListAsync(manager.Id, null, 1)).Rows, Has.None.Matches<StationRow>(s => s.Slug == Split(elevator.Key).Slug));
+        Assert.That((await Stations.ListAsync(manager.Id, null, 1)).Rows, Has.None.Matches<StationRow>(s => s?.Slug == Split(elevator.Key).Slug));
     }
 
     [Test]

@@ -429,7 +429,7 @@ public class MapathonServiceTests : MapathonTest
         var onCheckPage = (await Checks.GetStreetAsync(street.Id, null))!;
 
         // Assert
-        Assert.That(mapathon.Streets, Has.All.Matches<StreetRow>(s => s.Line != null && s.Line.SRID == 4326));
+        Assert.That(mapathon.Streets, Has.All.Matches<StreetRow>(s => s?.Line?.SRID == 4326));
         foreach (var row in mapathon.Streets)
         {
             Assert.That(row.Line!.Coordinates.Select(c => new[] { c.X, c.Y }), Is.EqualTo(sent[row.Key]).Within(1e-9), row.Key);
