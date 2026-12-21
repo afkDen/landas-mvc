@@ -8,9 +8,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Landas.Tests.Journeys;
 
-/// <summary>A street check campaign from the organizer's first form to its deletion.</summary>
-[TestFixture, Category("Journey")]
-public class MapathonJourneyTests : MapathonTest
+// A street check campaign from the organizer's first form to its deletion.
+public partial class WholeJourneyTests
 {
     private string LastDay => PhilippineTime.Today(App.Clock).AddDays(14).ToString("yyyy-MM-dd");
 

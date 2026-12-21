@@ -10,9 +10,8 @@ namespace Landas.Tests.Journeys;
 
 /// <summary>People and small helpers shared by the journeys. Each journey uses its own people and its own spots.</summary>
 [Category("Journey")]
-public abstract partial class JourneyTest : DatabaseTest
+public abstract partial class JourneyTest : MapathonTest
 {
-    protected const string Manila = "1380600000";
     protected const string Makati = "1380300000";
 
     /// <summary>A place inside Manila.</summary>
@@ -27,6 +26,8 @@ public abstract partial class JourneyTest : DatabaseTest
         return (14.58 + number % 10 * 0.002, 120.985 + number / 10 * 0.002);
     }
 
+    protected DateOnly PhilippineToday() => Landas.Web.Services.PhilippineTime.Today(App.Clock);
+
     protected static string Text(double number) => number.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>A person whose account is old enough to have a say.</summary>
@@ -35,14 +36,6 @@ public abstract partial class JourneyTest : DatabaseTest
         var user = await AddUserAsync();
         (user.Trust, user.CreatedAt) = (trust, App.Clock.GetUtcNow().AddDays(-accountDays));
         await Db.SaveChangesAsync();
-        return user;
-    }
-
-    protected async Task<ApplicationUser> AddStaffAsync(StaffRole role, string? areaCode)
-    {
-        var user = await AddWalkerAsync();
-        var result = await Get<IRoleGrantService>().GrantAsync(null, user.Id, role, areaCode);
-        Assert.That(result.Succeeded, Is.True);
         return user;
     }
 

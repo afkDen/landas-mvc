@@ -6,9 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Landas.Tests.Journeys;
 
-/// <summary>Sharing a walk live with someone who only has a link.</summary>
-[TestFixture, Category("Journey")]
-public class HatidJourneyTests : DatabaseTest
+// Sharing a walk live with someone who only has a link.
+public partial class WholeJourneyTests
 {
     [Test]
     public async Task A_shared_walk_is_followed_through_its_link_until_arrival_and_then_no_position_is_left()

@@ -6,9 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Landas.Tests.Journeys;
 
-/// <summary>One person's whole life with an account, through the real forms.</summary>
-[TestFixture, Category("Journey")]
-public partial class AccountJourneyTests : DatabaseTest
+// One person's whole life with an account, through the real forms.
+public partial class WholeJourneyTests
 {
     private const string NewPassword = "a brand new password";
 

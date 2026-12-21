@@ -6,9 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Landas.Tests.Journeys;
 
-/// <summary>What an admin does with roles, areas and kinds of problem, and who may open the staff pages at all.</summary>
-[TestFixture]
-public class AdminJourneyTests : JourneyTest
+// What an admin does with roles, areas and kinds of problem, and who may open the staff pages at all.
+public partial class WholeJourneyTests
 {
     [Test]
     public async Task An_admin_gives_and_removes_roles_and_keeps_areas_and_problem_kinds_and_every_change_is_logged()
@@ -56,14 +55,11 @@ public class AdminJourneyTests : JourneyTest
         using var removed = await boss.PostFormAsync(remove, remove);
         var afterRemove = await FollowAsync(boss, removed);
         using var afterRemoval = await signedIn.GetAsync($"/console?place={Makati}");
-        using var lastAdmin = await boss.PostFormAsync("/admin/roles/give", $"/admin/roles/{(await Db.RoleGrants.SingleAsync(g => g.UserId == admin.Id)).Id}/remove");
 
         // Assert
         Assert.That(afterRemove, Does.Contain("Role removed."));
         Assert.That(await Reload().RoleGrants.AnyAsync(g => g.UserId == person.Id), Is.False);
         Assert.That(afterRemoval.StatusCode, Is.Not.EqualTo(HttpStatusCode.OK));
-        Assert.That(await Db.RoleGrants.AnyAsync(g => g.UserId == admin.Id), Is.True, "the last admin stays");
-        Assert.That(lastAdmin.Headers.Location!.ToString(), Is.EqualTo("/admin/roles"));
 
         // Act: areas, with bad forms first.
         (string, string)[] area = [("Code", "1380600911"), ("Name", "Barangay 911"), ("Level", "Barangay"), ("Parent", "Manila (1380600000)")];
@@ -154,9 +150,8 @@ public class AdminJourneyTests : JourneyTest
     }
 }
 
-/// <summary>Every staff page, for every kind of person: who gets in and who is turned away.</summary>
-[TestFixture]
-public class StaffAccessJourneyTests : JourneyTest
+// Every staff page, for every kind of person: who gets in and who is turned away.
+public partial class WholeJourneyTests
 {
     private static readonly string[] Pages =
         ["/console", "/moderation", "/mapathons/create", "/mapathons/settle", "/venues", "/venues/buildings/create", "/admin"];

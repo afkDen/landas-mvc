@@ -6,9 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Landas.Tests.Journeys;
 
-/// <summary>Stations and buildings: what an admin keeps, what station staff say and what a walker then sees.</summary>
-[TestFixture]
-public class StationJourneyTests : JourneyTest
+// Stations and buildings: what an admin keeps, what station staff say and what a walker then sees.
+public partial class WholeJourneyTests
 {
     [Test]
     public async Task An_admin_keeps_buildings_and_elevators_and_station_staff_tell_walkers_when_one_is_out_of_order()
@@ -127,6 +126,4 @@ public class StationJourneyTests : JourneyTest
         var json = JsonDocument.Parse(await browser.GetStringAsync($"/api/stations/{slug}/status"));
         return json.RootElement.GetProperty("facilities").GetProperty(key[(key.IndexOf('/') + 1)..]).Clone();
     }
-
-    private DateOnly PhilippineToday() => Landas.Web.Services.PhilippineTime.Today(App.Clock);
 }

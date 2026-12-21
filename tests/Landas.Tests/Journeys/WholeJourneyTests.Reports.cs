@@ -5,9 +5,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Landas.Tests.Journeys;
 
-/// <summary>Reports from sending to deleting, and the walk of one barrier from a walker's report to a closed one.</summary>
-[TestFixture]
-public class ReportJourneyTests : JourneyTest
+// Reports from sending to deleting, and the walk of one barrier from a walker's report to a closed one.
+public partial class WholeJourneyTests
 {
     [Test]
     public async Task A_report_is_created_read_edited_and_deleted_only_by_the_person_who_sent_it()
@@ -226,6 +225,4 @@ public class ReportJourneyTests : JourneyTest
         Assert.That(await Db.ActivityLogs.Where(a => a.ActorId == officer.Id).Select(a => a.Action).ToListAsync(),
             Is.EquivalentTo(new[] { "repair.plan", "repair.done" }));
     }
-
-    private DateOnly PhilippineToday() => Landas.Web.Services.PhilippineTime.Today(App.Clock);
 }

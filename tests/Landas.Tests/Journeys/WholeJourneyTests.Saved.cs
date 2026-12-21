@@ -7,9 +7,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Landas.Tests.Journeys;
 
-/// <summary>A walker's own places and needs: create, read, update, delete, the limits, and keeping them private.</summary>
-[TestFixture]
-public class SavedJourneyTests : JourneyTest
+// A walker's own places and needs: create, read, update, delete, the limits, and keeping them private.
+public partial class WholeJourneyTests
 {
     [Test]
     public async Task A_walker_saves_reads_changes_and_deletes_places_that_nobody_else_can_touch()

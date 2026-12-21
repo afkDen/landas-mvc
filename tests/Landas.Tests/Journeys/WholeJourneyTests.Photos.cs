@@ -6,9 +6,8 @@ using SkiaSharp;
 
 namespace Landas.Tests.Journeys;
 
-/// <summary>A picture from the walker's phone to the public map: checks on upload, moderators, flags.</summary>
-[TestFixture]
-public class PhotoJourneyTests : JourneyTest
+// A picture from the walker's phone to the public map: checks on upload, moderators, flags.
+public partial class WholeJourneyTests
 {
     [Test]
     public async Task A_photo_is_cleaned_checked_by_a_moderator_hidden_by_flags_and_erased_when_refused()
