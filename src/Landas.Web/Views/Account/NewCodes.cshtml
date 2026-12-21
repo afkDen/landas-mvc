@@ -1,0 +1,19 @@
+@model string[]
+@{
+    ViewData["Title"] = T["settings_codes_title"].Value;
+    ViewData["HideNav"] = true;
+}
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <h1 id="task-title">@T["settings_codes_title"]</h1>
+        <p>@T["account_codes_intro"]</p>
+        <ul class="list-unstyled vstack gap-2 m-0 fs-5" aria-label="@T["settings_codes_list_label"]">
+            @foreach (var code in Model)
+            {
+                <li><code class="text-body text-nowrap">@code</code></li>
+            }
+        </ul>
+        <p>@T["settings_codes_hint"]</p>
+        <a class="btn btn-primary" asp-action="Manage">@T["settings_codes_done_button"]</a>
+    </section>
+</div>

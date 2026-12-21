@@ -1,0 +1,64 @@
+using Landas.Web.Services;
+using Landas.Web.Services.Accounts;
+using Landas.Web.Services.Security;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace Landas.Web.Controllers;
+
+/// <summary>
+/// Adds, removes and signs in with passkeys. <c>wwwroot/js/passkey.js</c> asks for the options, the browser asks for the
+/// fingerprint or PIN, and an ordinary form posts the answer.
+/// </summary>
+[Authorize]
+[Route("account/passkeys")]
+public class PasskeysController(IPasskeyService passkeys, ICurrentUser currentUser) : Controller
+{
+    [HttpPost("options")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(RateLimits.Write)]
+    public async Task<IActionResult> Options() =>
+        Content(await passkeys.GetCreationOptionsAsync(currentUser.RequireId()), "application/json");
+
+    [HttpPost("add")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(RateLimits.Write)]
+    public async Task<IActionResult> Add(string? credential, string? name) =>
+        BackToAccount(await passkeys.AddAsync(currentUser.RequireId(), credential ?? "", name ?? ""));
+
+    [HttpPost("remove")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(RateLimits.Write)]
+    public async Task<IActionResult> Remove(string? id) =>
+        BackToAccount(await passkeys.RemoveAsync(currentUser.RequireId(), id ?? ""));
+
+    [AllowAnonymous]
+    [HttpPost("login-options")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(RateLimits.SignIn)]
+    public async Task<IActionResult> LoginOptions() =>
+        Content(await passkeys.GetSignInOptionsAsync(), "application/json");
+
+    [AllowAnonymous]
+    [HttpPost("login")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(RateLimits.SignIn)]
+    public async Task<IActionResult> Login(string? credential, string? returnUrl)
+    {
+        var result = await passkeys.SignInAsync(credential ?? "");
+        if (!result.Succeeded)
+        {
+            TempData["Error"] = result.MessageKey;
+            return RedirectToAction("Login", "Account", new { returnUrl });
+        }
+
+        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : LocalRedirect("~/");
+    }
+
+    private RedirectToActionResult BackToAccount(ServiceResult result)
+    {
+        TempData[result.Succeeded ? "Success" : "Error"] = result.MessageKey;
+        return RedirectToAction("Manage", "Account");
+    }
+}

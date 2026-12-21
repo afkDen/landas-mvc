@@ -7,6 +7,7 @@ using Landas.Web.Services.Accounts;
 using Landas.Web.Services.Activity;
 using Landas.Web.Services.Reports;
 using Landas.Web.Services.Security;
+using Landas.Web.Services.Walkers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -24,6 +25,7 @@ public static class ServiceRegistration
         services.AddScoped<IRoleGrantService, RoleGrantService>();
         services.AddScoped<IActivityLog, ActivityLogWriter>();
         services.AddLandasReports();
+        services.AddLandasWalkers();
 
         // Every POST needs the antiforgery token, also when an action forgets its attribute.
         services.AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
@@ -58,12 +60,20 @@ public static class ServiceRegistration
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
             })
             .AddEntityFrameworkStores<ApplicationDbContext>()
-            .AddDefaultTokenProviders();
+            .AddDefaultTokenProviders()
+            .AddUserValidator<UserNameValidator>();
+
+        // Signing in without typing a username needs a passkey that is stored on the device.
+        services.Configure<IdentityPasskeyOptions>(options =>
+        {
+            options.ResidentKeyRequirement = "required";
+            options.UserVerificationRequirement = "required";
+        });
 
         services.ConfigureApplicationCookie(options =>
         {
             options.LoginPath = "/account/login";
-            options.AccessDeniedPath = "/account/denied";
+            options.AccessDeniedPath = "/error/403";
             options.Cookie.Name = "landas_session";
             options.Cookie.HttpOnly = true;
             options.Cookie.SameSite = SameSiteMode.Lax;
@@ -71,6 +81,10 @@ public static class ServiceRegistration
             options.ExpireTimeSpan = TimeSpan.FromDays(30);
         });
 
+        services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<IAccountDataService, AccountDataService>();
+        services.AddScoped<IRecoveryCodeService, RecoveryCodeService>();
+        services.AddScoped<IPasskeyService, PasskeyService>();
         return services;
     }
 

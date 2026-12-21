@@ -1,0 +1,19 @@
+@model SavedPlaceForm
+@{
+    ViewData["Title"] = T["saved_add"].Value;
+    ViewData["HideNav"] = true;
+}
+@section Head { <link rel="stylesheet" href="~/css/saved.css" asp-append-version="true" /> }
+<div class="ls-page-inner saved-form">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" asp-action="Index"><icon name="back" kind="bold" />@T["shell_saved_title"]</a>
+            <h1>@T["saved_add"]</h1>
+        </div>
+    </header>
+    <partial name="_Form" model="Model" />
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script type="module" src="~/app/screens.js"></script>
+}

@@ -1,0 +1,21 @@
+@model RegisterForm
+@{
+    ViewData["Title"] = T["settings_signin_new_button"].Value;
+    ViewData["HideNav"] = true;
+}
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <a class="ls-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
+        <h1 id="task-title">@T["settings_signin_new_button"]</h1>
+        <p>@T["account_register_intro"]</p>
+        <form method="post" asp-action="Register" class="form-page">
+            <div asp-validation-summary="ModelOnly"></div>
+            <field asp-for="UserName" hint="@T["account_username_hint"]" autocomplete="username" autocapitalize="none" spellcheck="false" />
+            <field asp-for="Password" hint="@T["account_password_hint"]" autocomplete="new-password" />
+            <field asp-for="PasswordAgain" autocomplete="new-password" />
+            <button type="submit" class="btn btn-primary">@T["settings_signin_new_button"]</button>
+        </form>
+        <a class="btn btn-link" asp-action="Login">@T["share_signin_have"]</a>
+    </section>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

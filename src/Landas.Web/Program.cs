@@ -34,8 +34,8 @@ app.UseHttpsRedirection();
 app.UseSecurityHeaders();
 app.UseRouting();
 app.UseLandasLocalization();
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapStaticAssets();

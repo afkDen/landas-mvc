@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = T["account_wait_title"].Value;
+}
+<section class="page-state" aria-labelledby="wait-title">
+    <img class="turtle turtle-lg" src="~/images/turtle/sleeping.svg" alt="" width="256" height="256" />
+    <h1 id="wait-title">@T["account_wait_title"]</h1>
+    <p>@T["app_error_too_many_tries"]</p>
+    <a class="btn btn-primary" href="~/">@T["app_map_link"]</a>
+</section>

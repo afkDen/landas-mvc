@@ -1,0 +1,149 @@
+using Landas.Tests.Support;
+using Landas.Web.Services;
+using Landas.Web.Services.Accounts;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+
+namespace Landas.Tests.Services;
+
+public class AccountServiceTests : DatabaseTest
+{
+    private IAccountService Accounts => Get<IAccountService>();
+
+    /// <summary>Signing in writes a cookie, so the service needs a request to write it to.</summary>
+    [SetUp]
+    public void OpenRequest() =>
+        Get<IHttpContextAccessor>().HttpContext = new DefaultHttpContext { RequestServices = Services };
+
+    [Test]
+    public async Task Register_saves_the_account_and_only_hashes_of_its_codes()
+    {
+        // Act
+        var result = await Accounts.RegisterAsync(" New_Walker ", Password, "fil");
+
+        // Assert
+        var user = await Reload().Users.SingleAsync(u => u.UserName == "new_walker");
+        var stored = await Db.RecoveryCodes.Where(c => c.UserId == user.Id).Select(c => c.CodeHash).ToListAsync();
+        Assert.That(user.Language, Is.EqualTo("fil"));
+        Assert.That(result.Value, Has.Count.EqualTo(8).And.Unique);
+        Assert.That(stored, Has.Count.EqualTo(8));
+        Assert.That(stored.Intersect(result.Value), Is.Empty);
+    }
+
+    [Test]
+    public async Task Register_refuses_a_name_that_is_taken_in_any_case()
+    {
+        await AddUserAsync("ana_cruz");
+
+        var result = await Accounts.RegisterAsync("Ana_Cruz", Password, "en");
+
+        Assert.That(result.FieldErrors["UserName"], Is.EqualTo("account_error_username_taken"));
+    }
+
+    [TestCase("ab", Password, "UserName")]
+    [TestCase("name with spaces", Password, "UserName")]
+    [TestCase("a_name_that_is_longer_than_24", Password, "UserName")]
+    [TestCase("short_password", "short", "Password")]
+    [TestCase("same_letters", "aaaaaaaaaaaaaaa", "Password")]
+    public async Task Register_refuses_bad_input_and_saves_nothing(string userName, string password, string field)
+    {
+        var result = await Accounts.RegisterAsync(userName, password, "en");
+
+        Assert.That(result.FieldErrors, Contains.Key(field));
+        Assert.That(await Reload().Users.AnyAsync(u => u.UserName == userName), Is.False);
+    }
+
+    [Test]
+    public async Task Five_wrong_passwords_lock_the_account_even_for_the_right_one()
+    {
+        // Arrange
+        var user = await AddUserAsync();
+
+        // Act
+        for (var i = 0; i < 5; i++)
+        {
+            await Accounts.SignInAsync(user.UserName!, "wrong password", false);
+        }
+
+        var result = await Accounts.SignInAsync(user.UserName!, Password, false);
+
+        // Assert
+        Assert.That(result.MessageKey, Is.EqualTo("account_error_locked"));
+    }
+
+    [Test]
+    public async Task A_wrong_password_and_an_unknown_name_get_the_same_answer()
+    {
+        var user = await AddUserAsync();
+
+        var wrongPassword = await Accounts.SignInAsync(user.UserName!, "wrong password", false);
+        var unknownName = await Accounts.SignInAsync("nobody_here", Password, false);
+
+        Assert.That(wrongPassword.MessageKey, Is.EqualTo("account_error_signin"));
+        Assert.That(unknownName.MessageKey, Is.EqualTo(wrongPassword.MessageKey));
+    }
+
+    [Test]
+    public async Task A_recovery_code_sets_a_new_password_once_and_unlocks_the_account()
+    {
+        // Arrange
+        var user = await AddUserAsync();
+        var code = (await Get<IRecoveryCodeService>().ReplaceAsync(user.Id))[0];
+        for (var i = 0; i < 5; i++)
+        {
+            await Accounts.SignInAsync(user.UserName!, "wrong password", false);
+        }
+
+        // Act: people type codes in small letters and without the dashes.
+        var first = await Accounts.RecoverAsync(code.ToLowerInvariant().Replace("-", " "), "a brand new password");
+        var second = await Accounts.RecoverAsync(code, "yet another password");
+
+        // Assert
+        Assert.That(first.Value, Is.EqualTo(user.UserName));
+        Assert.That(second.FieldErrors, Contains.Key("Code"));
+        Assert.That((await Accounts.SignInAsync(user.UserName!, "a brand new password", false)).Succeeded, Is.True);
+        Assert.That(await Get<IRecoveryCodeService>().CountLeftAsync(user.Id), Is.EqualTo(7));
+    }
+
+    [Test]
+    public async Task A_weak_new_password_does_not_use_up_the_code()
+    {
+        // Arrange
+        var user = await AddUserAsync();
+        var code = (await Get<IRecoveryCodeService>().ReplaceAsync(user.Id))[0];
+
+        // Act
+        var result = await Accounts.RecoverAsync(code, "short");
+
+        // Assert
+        Assert.That(result.FieldErrors, Contains.Key("NewPassword"));
+        Assert.That(await Get<IRecoveryCodeService>().CountLeftAsync(user.Id), Is.EqualTo(8));
+    }
+
+    [Test]
+    public async Task New_codes_replace_the_old_ones()
+    {
+        // Arrange
+        var user = await AddUserAsync();
+        var codes = Get<IRecoveryCodeService>();
+        var old = (await codes.ReplaceAsync(user.Id))[0];
+
+        // Act
+        var fresh = (await codes.ReplaceAsync(user.Id))[0];
+
+        // Assert
+        Assert.That(await codes.FindOwnerAsync(old), Is.Null);
+        Assert.That(await codes.FindOwnerAsync(fresh), Is.EqualTo(user.Id));
+    }
+
+    [Test]
+    public async Task Changing_the_password_needs_the_current_one()
+    {
+        var user = await AddUserAsync();
+
+        var result = await Accounts.ChangePasswordAsync(user.Id, "wrong password", "a brand new password");
+
+        Assert.That(result.FieldErrors, Contains.Key("CurrentPassword"));
+        Assert.That((await Accounts.SignInAsync(user.UserName!, Password, false)).Succeeded, Is.True);
+    }
+}
