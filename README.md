@@ -64,7 +64,7 @@ The app answers only on `localhost`. To host it somewhere else, change these set
 dotnet test
 ```
 
-The tests need SQL Server too. In Visual Studio they appear in Test Explorer.
+The tests need SQL Server too. In Visual Studio they appear in Test Explorer. [Testing](docs/TESTING.md) lists the test groups and the whole journeys, and says how to run one group and how to make the HTML report and the coverage.
 
 ## Where things are
 
