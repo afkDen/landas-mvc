@@ -31,7 +31,7 @@ public static class StreetListReader
     {
         if (string.IsNullOrWhiteSpace(json))
         {
-            return Fail("mapathon_error_streets_none");
+            return Fail("console_mapathon_new_none");
         }
 
         if (json.Length > MaxJsonLength)
@@ -51,12 +51,12 @@ public static class StreetListReader
 
         if (streets is null || streets.Count == 0)
         {
-            return Fail("mapathon_error_streets_none");
+            return Fail("console_mapathon_new_none");
         }
 
         if (streets.Count > MaxStreets)
         {
-            return Fail("mapathon_error_streets_many");
+            return Fail("console_mapathon_new_too_big");
         }
 
         var planned = new List<PlannedStreet>();

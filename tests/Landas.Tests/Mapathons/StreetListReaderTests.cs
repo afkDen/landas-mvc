@@ -38,10 +38,10 @@ public class StreetListReaderTests
         Assert.That(result.Value.Single().Name, Is.EqualTo("A. Mabini Street"));
     }
 
-    [TestCase(null, "mapathon_error_streets_none")]
-    [TestCase("", "mapathon_error_streets_none")]
-    [TestCase("[]", "mapathon_error_streets_none")]
-    [TestCase("null", "mapathon_error_streets_none")]
+    [TestCase(null, "console_mapathon_new_none")]
+    [TestCase("", "console_mapathon_new_none")]
+    [TestCase("[]", "console_mapathon_new_none")]
+    [TestCase("null", "console_mapathon_new_none")]
     [TestCase("{", "mapathon_error_streets_read")]
     [TestCase("[null]", "mapathon_error_streets_bad")]
     [TestCase("""[{"key":"w1:5-6","line":[[120.984,14.571],[120.985,14.571]],"extra":1}]""", "mapathon_error_streets_read")]
@@ -114,7 +114,7 @@ public class StreetListReaderTests
 
         var result = StreetListReader.Read(JsonSerializer.Serialize(many), Area);
 
-        Assert.That(result.FieldErrors["StreetsJson"], Is.EqualTo("mapathon_error_streets_many"));
+        Assert.That(result.FieldErrors["StreetsJson"], Is.EqualTo("console_mapathon_new_too_big"));
     }
 
     [Test]

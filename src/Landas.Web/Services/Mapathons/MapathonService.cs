@@ -173,6 +173,11 @@ public class MapathonService(
         }
 
         var mapathon = found.Value;
+        if (IsEnded(mapathon.EndsAt, time.GetUtcNow()))
+        {
+            return ServiceResult.Fail(ServiceError.Conflict, "mapathon_error_ended");
+        }
+
         mapathon.Name = words.Value.Name;
         mapathon.Description = words.Value.Description;
         mapathon.EndsAt = ends;

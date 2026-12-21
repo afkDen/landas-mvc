@@ -416,6 +416,21 @@ public class MapathonServiceTests : MapathonTest
     }
 
     [Test]
+    public async Task An_ended_mapathon_cannot_be_edited()
+    {
+        var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
+        var id = await AddMapathonAsync(organizer, name: "Too late to edit");
+        await Mapathons.CloseAsync(organizer.Id, id, (await Mapathons.GetAsync(id, organizer.Id))!.RowVersion);
+        var ended = (await Mapathons.GetAsync(id, organizer.Id))!;
+
+        var result = await Mapathons.UpdateAsync(organizer.Id, id, new MapathonChanges("New name", null, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(3), ended.RowVersion));
+
+        Assert.That(result.Error, Is.EqualTo(ServiceError.Conflict));
+        Assert.That(result.MessageKey, Is.EqualTo("mapathon_error_ended"));
+        Assert.That((await Mapathons.GetAsync(id, null))!.Name, Is.EqualTo("Too late to edit"));
+    }
+
+    [Test]
     public async Task An_organizer_is_offered_only_the_places_of_their_role_and_places_inside_them()
     {
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
