@@ -1,0 +1,52 @@
+@model StreetToCheck
+@{
+    var name = Model.StreetName ?? T["community_audit_unnamed"].Value;
+    ViewData["Title"] = name;
+    var canStart = Model.IsOpen && !Model.IsFull && !Model.CheckedByMe;
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" asp-controller="Mapathons" asp-action="Details" asp-route-id="@Model.MapathonId"><icon name="back" kind="bold" />@Model.MapathonName</a>
+            <h1>@name</h1>
+            <p>@T["civic_audit_start_body"]</p>
+        </div>
+        @if (canStart)
+        {
+            <div class="ls-actions"><a class="btn btn-primary" asp-action="Question" asp-route-id="@Model.TaskId" asp-route-step="1">@T["community_audit_begin_button"]<icon name="chevron-right" kind="bold" /></a></div>
+        }
+    </header>
+    @if (!Model.IsOpen)
+    {
+        <notice tone="info" title="@T["community_mapathon_ended"]" />
+    }
+    else if (Model.CheckedByMe)
+    {
+        <notice tone="info" title="@T["community_audit_already"]" />
+    }
+    else if (Model.IsFull)
+    {
+        <notice tone="info" title="@T["community_audit_closed"]" />
+    }
+    <div class="ls-grid ls-grid-2">
+        <div class="mapathon-map mapathon-map-tall" data-landas-screen="view" data-props="@MapParts.ViewOf(Model.Boundary)"
+             role="img" aria-label="@T["community_audit_sketch_aria"]">
+            <p class="ls-sub p-3">@T["civic_map_off"]</p>
+        </div>
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="look-title">
+                <h2 id="look-title">@T["civic_audit_look"]</h2>
+                <ul class="ls-card ls-rows">
+                    @foreach (var question in CheckQuestions.Ids)
+                    {
+                        <row-link icon="@CheckText.Icon(question)" tone="jade" title="@T[CheckText.Label(question)]" />
+                    }
+                </ul>
+            </section>
+            <notice tone="info" title="@T["community_audit_tip"]" />
+            <a class="btn btn-link" asp-controller="Mapathons" asp-action="Details" asp-route-id="@Model.MapathonId">@T["community_audit_mapathon_link"]</a>
+        </div>
+    </div>
+</div>
+@section Scripts { <script type="module" src="~/app/screens.js"></script> }
