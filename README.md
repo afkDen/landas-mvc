@@ -1,14 +1,52 @@
-# landas-mvc
+# LANDAS
 
-Rebuild LANDAS, the accessible walking navigation app for the Philippines, as an ASP.NET Core MVC web app: C#, .NET 10, EF Core Code-First with SQL Server, ASP.NET Core Identity, Bootstrap and NUnit, reusing the finished design, map, route finder and walking guidance from apps/landas2
+LANDAS is a walking navigation web app for the Philippines. It plans walks around what a person needs, such as no stairs or a wide sidewalk, and it says so when nobody has checked a street yet.
+
+Walkers can report problems on the street, and others who pass by confirm them. City officers see the confirmed problems in their area and plan repairs.
+
+The app is still being built. [SPEC.md](SPEC.md) has the full list of features, with a checkbox for each one that works.
+
+## What you need
+
+- .NET 10 SDK
+- SQL Server LocalDB, which comes with Visual Studio (the "Data storage and processing" workload) or as a [separate download](https://learn.microsoft.com/sql/database-engine/configure-windows/sql-server-express-localdb)
+- Node.js, only if you want to change the map screens in `client/`
 
 ## Run it
 
+In Visual Studio, open `Landas.sln`, set `Landas.Web` as the startup project and press F5.
+
+From a terminal:
+
 ```bash
-cp .env.example .env.local   # then fill in values
-# install, dev, test commands are added by the first build
+git clone https://github.com/afkDen/landas-mvc.git
+cd landas-mvc
+dotnet tool restore
+dotnet restore
+dotnet ef database update --project src/Landas.Web
+dotnet run --project src/Landas.Web
 ```
 
-## Documents
+The connection string is in `src/Landas.Web/appsettings.json`. To use another SQL Server, set `ConnectionStrings__DefaultConnection` as an environment variable. To look at the data, connect SSMS to `(localdb)\MSSQLLocalDB`.
 
-- `SPEC.md` — what it does · `DESIGN.md` — look and motion · `ARCHITECTURE.md` — how it is built
+## Test it
+
+```bash
+dotnet test
+```
+
+The tests need SQL Server too. In Visual Studio they appear in Test Explorer.
+
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| `src/Landas.Web` | The ASP.NET Core MVC app |
+| `tests/Landas.Tests` | NUnit tests |
+| `client` | TypeScript source of the map screens |
+
+[ARCHITECTURE.md](ARCHITECTURE.md) explains how the parts fit together. [CONTRIBUTING.md](CONTRIBUTING.md) covers branches, commits and pull requests.
+
+## License
+
+LANDAS is free software under the [GNU AGPL, version 3](LICENSE) or later. Map data is from OpenStreetMap contributors under the ODbL.
