@@ -73,7 +73,7 @@ public partial class HatidService(ApplicationDbContext db, TimeProvider time) : 
             await transaction.CommitAsync(cancellationToken);
             return ServiceResult.Ok();
         }
-        catch (Exception error) when (SqlErrors.IsDeadlock(error))
+        catch (Exception error) when (SqlErrors.IsRace(error))
         {
             return ServiceResult.Fail(ServiceError.Conflict, "hatid_start_error");
         }

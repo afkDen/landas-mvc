@@ -58,19 +58,6 @@ public class StreetCheckConfiguration : IEntityTypeConfiguration<StreetCheck>
     }
 }
 
-public class WeatherNoticeConfiguration : IEntityTypeConfiguration<WeatherNotice>
-{
-    public void Configure(EntityTypeBuilder<WeatherNotice> builder)
-    {
-        builder.Property(n => n.AreaCode).HasMaxLength(10);
-        builder.Property(n => n.Source).HasMaxLength(120);
-        builder.Property(n => n.RowVersion).IsRowVersion();
-        builder.HasOne(n => n.Area).WithMany().HasForeignKey(n => n.AreaCode).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(n => n.SetBy).WithMany().HasForeignKey(n => n.SetById).OnDelete(DeleteBehavior.ClientSetNull);
-        builder.HasIndex(n => n.Until);
-    }
-}
-
 public class ActivityLogConfiguration : IEntityTypeConfiguration<ActivityLog>
 {
     public void Configure(EntityTypeBuilder<ActivityLog> builder)
@@ -80,5 +67,6 @@ public class ActivityLogConfiguration : IEntityTypeConfiguration<ActivityLog>
         builder.Property(a => a.Details).HasMaxLength(2000);
         builder.HasIndex(a => a.At);
         builder.HasIndex(a => new { a.Action, a.At });
+        builder.HasIndex(a => new { a.ActorId, a.At });
     }
 }

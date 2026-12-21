@@ -1,4 +1,5 @@
 using Landas.Web.Data;
+using Landas.Web.Services.Reports;
 using Microsoft.EntityFrameworkCore;
 
 namespace Landas.Web.Services.Console;
@@ -10,7 +11,6 @@ namespace Landas.Web.Services.Console;
 public class NearestStation(ApplicationDbContext db)
 {
     private const double MaxMeters = 1500;
-    private const double MetersPerDegree = 111_320;
 
     private List<(string Name, double Latitude, double Longitude)>? _stations;
 
@@ -31,17 +31,9 @@ public class NearestStation(ApplicationDbContext db)
     public string? Find(double latitude, double longitude)
     {
         var closest = _stations!
-            .Select(s => (s.Name, Meters: Distance(s.Latitude, s.Longitude, latitude, longitude)))
+            .Select(s => (s.Name, Meters: ReportRules.DistanceMeters(s.Latitude, s.Longitude, latitude, longitude)))
             .OrderBy(s => s.Meters)
             .FirstOrDefault();
         return closest.Name is not null && closest.Meters <= MaxMeters ? closest.Name : null;
-    }
-
-    /// <summary>Flat-earth distance. Good to about a meter over the few kilometers used here.</summary>
-    private static double Distance(double latitude1, double longitude1, double latitude2, double longitude2)
-    {
-        var north = (latitude1 - latitude2) * MetersPerDegree;
-        var east = (longitude1 - longitude2) * MetersPerDegree * Math.Cos(latitude1 * Math.PI / 180);
-        return Math.Sqrt((north * north) + (east * east));
     }
 }

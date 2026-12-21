@@ -141,7 +141,7 @@ export default function DrawArea({ props, host }: PartProps) {
   const wrong = problem === 'crossed' || problem === 'large';
   const hint = problem === 'crossed' ? m.part_area_crossed() : problem === 'large' ? m.part_area_large()
     : !corners.length ? m.part_area_hint_start() : problem ? m.part_area_hint_more() : m.part_area_hint_ready();
-  if (noMap) return <div className="part"><NoMap>{m.part_nomap_area()}</NoMap><Edges ring={corners} onUse={(ring) => change(() => ring)} /></div>;
+  if (noMap) return <div className="part"><NoMap onRetry={() => setNoMap(false)}>{m.part_nomap_area()}</NoMap><Edges ring={corners} onUse={(ring) => change(() => ring)} /></div>;
   return (
     <div className="part">
       <p className={wrong ? 'part-problem' : 'ls-sub'} role="status">{hint}</p>

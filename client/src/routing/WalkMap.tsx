@@ -1,5 +1,6 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { again } from '../app/again';
 import { useDisplay } from '../app/display';
 import { useOnline } from '../app/online';
 import { MapGuard } from '../map/MapGuard';
@@ -13,7 +14,8 @@ import { useModes } from '../modes/store';
 import { useLowData } from '../app/use-low-data';
 import type { LngLat, Profile } from './types';
 
-const MapView = lazy(() => import('../map/MapView').then((mod) => ({ default: mod.MapView })));
+const loadMapModule = () => again(() => import('../map/MapView'), [500, 1500]);
+const MapView = lazy(() => loadMapModule().then((mod) => ({ default: mod.MapView })));
 const NOTHING = () => undefined;
 
 /**
@@ -58,8 +60,9 @@ export function WalkMap({ center, zoom, profile, label, onMap, needed = false, o
   useEffect(() => {
     if (lowData || archives) return;
     const ctrl = new AbortController();
-    resolveArchives(dataBaseUrl(), undefined, ctrl.signal).then(
-      (found) => {
+    // The map's code comes first: a failed `lazy` would stay failed for the whole visit.
+    Promise.all([resolveArchives(dataBaseUrl(), undefined, ctrl.signal), loadMapModule()]).then(
+      ([found]) => {
         if (ctrl.signal.aborted) return;
         setArchives(found);
         if (!found) latest.current.onFail?.();

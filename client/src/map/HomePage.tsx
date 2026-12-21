@@ -2,6 +2,7 @@ import type { Map as MapLibreMap } from 'maplibre-gl';
 import { Suspense, lazy, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { activeProfile } from '../app/active-profile';
+import { again } from '../app/again';
 import { useDisplay } from '../app/display';
 import { useOnline } from '../app/online';
 import { holdForMap, mapSettled, whenIdle, whenQuiet } from '../app/quiet';
@@ -36,7 +37,7 @@ import './find.css';
 
 // The map library is most of this screen's code, so it loads right after the first paint. In low-data mode a small
 // drawing of the country stands in until the walker reaches for the map.
-const loadMapModule = () => import('./MapView');
+const loadMapModule = () => again(() => import('./MapView'), [500, 1500]);
 const MapView = lazy(() => loadMapModule().then((mod) => ({ default: mod.MapView })));
 const loadOptions = () => withMessages(() => import('./MapOptions'));
 const MapOptions = lazy(() => loadOptions().then((mod) => ({ default: mod.MapOptions })));
@@ -410,7 +411,7 @@ export function Component() {
           <div className="map-notice" role="status">
             <p>{broken ? m.map_load_error_body() : notice}</p>
             {broken && (
-              <button type="button" className="ls-btn ls-btn-secondary" onClick={loadError ? () => window.location.reload() : retry}>
+              <button type="button" className="ls-btn ls-btn-secondary" onClick={retry}>
                 {m.map_load_error_button()}
               </button>
             )}

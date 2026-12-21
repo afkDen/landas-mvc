@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Landas.Web.Services.Geo;
+using Landas.Web.Services.Reports;
 using NetTopologySuite.Geometries;
 
 namespace Landas.Web.Services.Mapathons;
@@ -95,7 +96,7 @@ public static class StreetListReader
             return false;
         }
 
-        var legs = line.Zip(line.Skip(1), (a, b) => Metres(a, b)).ToList();
+        var legs = line.Zip(line.Skip(1), (a, b) => ReportRules.DistanceMeters(a[1], a[0], b[1], b[0])).ToList();
         var length = legs.Sum();
         if (length < MinMetres || length > MaxMetres)
         {
@@ -119,15 +120,6 @@ public static class StreetListReader
         }
 
         return false;
-    }
-
-    private static double Metres(double[] a, double[] b)
-    {
-        const double EarthRadius = 6_371_000;
-        var latitude = (a[1] + b[1]) / 2 * Math.PI / 180;
-        var dx = (b[0] - a[0]) * Math.PI / 180 * Math.Cos(latitude) * EarthRadius;
-        var dy = (b[1] - a[1]) * Math.PI / 180 * EarthRadius;
-        return Math.Sqrt(dx * dx + dy * dy);
     }
 
     private sealed record StreetInput(string? Key, string? Name, List<double[]>? Line);

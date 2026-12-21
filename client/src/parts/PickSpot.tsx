@@ -84,7 +84,7 @@ export default function PickSpot({ props, host }: PartProps) {
   const state = outside ? m.part_pick_outside() : !spot ? m.part_pick_none() : street ? m.part_pick_near({ street }) : m.part_pick_done();
   return (
     <div className="part">
-      {noMap ? <NoMap>{m.part_nomap_pick()}</NoMap> : (
+      {noMap ? <NoMap onRetry={() => setNoMap(false)}>{m.part_nomap_pick()}</NoMap> : (
         <>
           <p className="ls-sub">{m.part_pick_hint()}</p>
           <PartMap center={center} zoom={first ? 17.5 : 16} label={m.part_pick_map()} onMap={setMap} onFail={() => setNoMap(true)}>

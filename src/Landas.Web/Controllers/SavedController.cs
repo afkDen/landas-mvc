@@ -37,7 +37,7 @@ public class SavedController(
     [HttpGet("create")]
     public async Task<IActionResult> Create(string? use, CancellationToken cancellationToken)
     {
-        var form = new SavedPlaceForm { UseAs = use is "home" or "work" ? use : null };
+        var form = new SavedPlaceForm { UseAs = use is "home" or "work" ? use : null, SubmissionKey = Guid.NewGuid() };
         return View(await WithStationsAsync(form, cancellationToken));
     }
 

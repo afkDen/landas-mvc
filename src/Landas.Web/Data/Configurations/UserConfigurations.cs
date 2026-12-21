@@ -80,6 +80,5 @@ public class UserSettingConfiguration : IEntityTypeConfiguration<UserSetting>
         builder.HasKey(s => s.UserId);
         builder.Property(s => s.RowVersion).IsRowVersion();
         builder.HasOne(s => s.User).WithOne().HasForeignKey<UserSetting>(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
-        builder.ToTable(t => t.HasCheckConstraint("CK_UserSettings_TextSize", "[TextSize] BETWEEN 100 AND 200"));
     }
 }

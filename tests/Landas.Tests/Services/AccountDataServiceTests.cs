@@ -156,7 +156,7 @@ public class AccountDataServiceTests : DatabaseTest
         {
             UserId = user.Id, Name = "My needs", Base = WalkingBase.CaneSenior, IsActive = true, CreatedAt = now, UpdatedAt = now
         });
-        Db.UserSettings.Add(new UserSetting { UserId = user.Id, Theme = ThemeChoice.Dark, UpdatedAt = now });
+        Db.UserSettings.Add(new UserSetting { UserId = user.Id, WalkingBase = WalkingBase.CaneSenior, UpdatedAt = now });
         Db.HatidShares.Add(new HatidShare
         {
             Id = Guid.NewGuid().ToString("N")[..22], OwnerId = user.Id, WriteTokenHash = "write-token",

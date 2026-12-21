@@ -34,7 +34,7 @@ public class AccountDataService(
                 .Select(u => new { u.UserName, u.DisplayName, u.Language, u.Trust, u.CreatedAt })
                 .SingleAsync(cancellationToken),
             Settings = await db.UserSettings.Where(s => s.UserId == userId)
-                .Select(s => new { s.Theme, s.HighContrast, s.TextSize, s.Voice, s.Vibration, s.WalkingBase, s.UpdatedAt })
+                .Select(s => new { s.WalkingBase, s.UpdatedAt })
                 .SingleOrDefaultAsync(cancellationToken),
             Roles = await db.RoleGrants.Where(g => g.UserId == userId)
                 .Select(g => new { g.Role, g.AreaCode, g.GrantedAt })
@@ -156,7 +156,5 @@ public class AccountDataService(
             .ExecuteUpdateAsync(set => set.SetProperty(f => f.UpdatedById, (Guid?)null), cancellationToken);
         await db.Venues.Where(v => v.UpdatedById == userId)
             .ExecuteUpdateAsync(set => set.SetProperty(v => v.UpdatedById, (Guid?)null), cancellationToken);
-        await db.WeatherNotices.Where(n => n.SetById == userId)
-            .ExecuteUpdateAsync(set => set.SetProperty(n => n.SetById, (Guid?)null), cancellationToken);
     }
 }

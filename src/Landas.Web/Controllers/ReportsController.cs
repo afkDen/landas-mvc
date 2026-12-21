@@ -89,7 +89,7 @@ public class ReportsController(
         if (ModelState.IsValid)
         {
             var result = await reports.UpdateAsync(currentUser.RequireId(), id, form, cancellationToken);
-            if (result.Succeeded || result.Error != ServiceError.Invalid)
+            if (result.Succeeded || result.Error is not (ServiceError.Invalid or ServiceError.Conflict))
             {
                 return BackToReport(id, result);
             }
@@ -103,7 +103,9 @@ public class ReportsController(
             return BackToReport(id, saved);
         }
 
-        (form.Kinds, form.PhotoId) = (saved.Value.Kinds, saved.Value.PhotoId);
+        // After a lost conflict the typed words stay, and the next Save counts as made on the newest version.
+        (form.Kinds, form.PhotoId, form.RowVersion) = (saved.Value.Kinds, saved.Value.PhotoId, saved.Value.RowVersion);
+        ModelState.Remove(nameof(form.RowVersion));
         return View(form);
     }
 

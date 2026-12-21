@@ -40,12 +40,15 @@ public class SavedPlaceForm
 
     public byte[] RowVersion { get; set; } = [];
 
+    /// <summary>Made with the empty form, so pressing Save twice makes one place.</summary>
+    public Guid SubmissionKey { get; set; }
+
     [BindNever]
     public IReadOnlyList<SelectListItem> StationItems { get; set; } = [];
 
     public SavedPlaceInput ToInput() => new(
         Name, AreaName, Kind, Latitude, Longitude, StationSlug,
-        UseAs switch { "home" => Entities.PlaceShortcut.Home, "work" => Entities.PlaceShortcut.Work, _ => null });
+        UseAs switch { "home" => Entities.PlaceShortcut.Home, "work" => Entities.PlaceShortcut.Work, _ => null }, SubmissionKey);
 }
 
 /// <summary>Carries what a phone kept, as JSON written by the page's own script.</summary>

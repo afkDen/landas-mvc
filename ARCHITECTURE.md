@@ -50,7 +50,7 @@ Reports: `ProblemKind`, `Report`, `ReportVote`, `ReportPhoto`, `PhotoFlag`, `Rep
 Walkers: `SavedPlace`, `WalkingProfile`, `UserSetting`.
 Community: `Mapathon`, `StreetTask`, `StreetCheck`.
 Hatid: `HatidShare`, `HatidEnded`.
-Other: `WeatherNotice`, `ActivityLog`.
+Other: `ActivityLog`.
 
 - Ids are `Guid`, except where the data already has a stable code (`Area.Code`, `ProblemKind.Code`, `HatidShare.Id`).
 - Photos are stored in the database (300 KB at most), so deleting a report or an account leaves no file behind.
@@ -66,6 +66,8 @@ Other: `WeatherNotice`, `ActivityLog`.
 
 - `opening.js` runs in the head. On a first visit it shows a still picture of the first map view until the live map has drawn over it.
 - Three smaller parts work inside other pages and forms: `pick` (a spot), `area` (a polygon) and `view` (places from a list). Each has a version without a map. `client/README.md` has the examples and the JSON the screens expect.
+- A read of the map data that fails is tried again a few times. One missing tile, icon or font never closes a map (`client/src/map/try-again.ts`). Without any street tile the page says so and offers "Try again".
+- The phone keeps the reports of a square for ten minutes. A person's own report, change, removal or answer makes it ask again at once (`reports.js`, `client/src/modes/store.ts`).
 - Streets, search and routing data come from the address in `client/.env`, or from this server when it has its own copy. Routes are worked out in the browser.
 - The build gives the same bytes every time, with Unix line ends. CI builds it again and compares.
 
@@ -99,6 +101,8 @@ Other: `WeatherNotice`, `ActivityLog`.
 | `ICurrentUser` | Who is asking. Controllers pass `Id` or `RequireId()` to services |
 | `IAreaAccess` | `CanActAsync(userId, role, areaCode)` before a change, `GetScopeAsync(userId, role)` for lists |
 | `IRoleGrantService` | Give or remove a staff role |
+| `AdminCheck` | `IsAdminAsync(userId)`: is this person an admin now |
+| `SqlErrors` | Tell a double press (`IsDuplicate`, `IsRace`) from a real fault |
 | `IActivityLog` | `Add(...)` before your own `SaveChangesAsync`, so the change and its record are saved together |
 | `MapCell` | Read `cell=` ids; the map asks for an 11 km square and never sends a position |
 | `IAreaFinder` | The city a spot is in, from the area boundaries |

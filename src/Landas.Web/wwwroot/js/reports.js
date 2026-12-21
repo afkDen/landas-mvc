@@ -17,6 +17,17 @@
     });
   }
 
+  // The map keeps the reports for ten minutes. After a change of one's own it asks for them again
+  // (client/src/modes/store.ts reads this).
+  document.addEventListener('submit', function (event) {
+    if (event.defaultPrevented || event.target.method !== 'post') return;
+    try {
+      localStorage.setItem('landas.reports.changed.v1', String(Date.now()));
+    } catch (error) {
+      // Storage is off, so the map kept nothing either.
+    }
+  });
+
   // Six decimals are about 10 cm. The change event tells the map and the form checks.
   function fill(input, degrees) {
     input.value = degrees.toFixed(6);

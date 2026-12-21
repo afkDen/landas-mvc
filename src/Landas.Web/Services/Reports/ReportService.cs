@@ -499,8 +499,10 @@ public class ReportService(
             await db.SaveChangesAsync(cancellationToken);
             return ServiceResult.Ok(successKey);
         }
-        catch (DbUpdateConcurrencyException)
+        catch (DbUpdateException error) when (error is DbUpdateConcurrencyException || SqlErrors.IsDuplicate(error))
         {
+            // Forget this try, so the page can show the row as it is stored.
+            db.ChangeTracker.Clear();
             return ServiceResult.Fail(ServiceError.Conflict, "report_error_changed");
         }
     }

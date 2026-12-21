@@ -3,6 +3,7 @@ import { api, ApiError } from '../app/api';
 import { pageContext } from '../app/context';
 import { m } from '../i18n';
 import { cellAt } from '../modes/grid';
+import { reportsChanged } from '../modes/store';
 import { ASK } from './hazards';
 import { pickQuestions, type Candidate, type Fix, type Question } from './post-trip';
 import { isHazard } from './rules';
@@ -69,6 +70,7 @@ export function PostTrip({ walked }: { walked: () => readonly Fix[] }) {
       setBusy(true);
       try {
         await api('POST', '/api/reports/' + encodeURIComponent(q.id) + '/votes', { answer: value, lon: q.at.lon, lat: q.at.lat });
+        reportsChanged();
       } catch (error) {
         // A report that is gone needs no answer.
         if (!(error instanceof ApiError) || error.status !== 404) {

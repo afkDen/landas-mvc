@@ -120,7 +120,7 @@ export default function ViewMap({ props }: PartProps) {
     };
   }, [map]);
 
-  if (noMap) return <NoMap>{m.part_nomap_view()}</NoMap>;
+  if (noMap) return <NoMap onRetry={() => setNoMap(false)}>{m.part_nomap_view()}</NoMap>;
   return (
     <div className="part" data-fill={props.fill === true || undefined}>
       <PartMap center={START} zoom={12} label={m.part_view_map()} onMap={setMap} onFail={() => setNoMap(true)}>

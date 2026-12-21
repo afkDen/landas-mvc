@@ -1,3 +1,4 @@
+using System.Data;
 using Landas.Web.Data;
 using Landas.Web.Models.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -159,6 +160,23 @@ public class WalkingProfileService(ApplicationDbContext db, IStringLocalizer tex
     public async Task<int> ImportAsync(
         Guid userId, IReadOnlyList<DeviceNeeds> sets, string? activeDeviceId, CancellationToken cancellationToken = default)
     {
+        try
+        {
+            return await ImportOnceAsync(userId, sets, activeDeviceId, cancellationToken);
+        }
+        catch (Exception error) when (SqlErrors.IsRace(error))
+        {
+            // The button was pressed twice. The second look finds what the first press saved.
+            db.ChangeTracker.Clear();
+            return await ImportOnceAsync(userId, sets, activeDeviceId, cancellationToken);
+        }
+    }
+
+    /// <summary>Reads and saves in one serializable transaction, so two presses cannot both add the same needs.</summary>
+    private async Task<int> ImportOnceAsync(
+        Guid userId, IReadOnlyList<DeviceNeeds> sets, string? activeDeviceId, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
         var mine = await db.WalkingProfiles.AsNoTracking().Where(p => p.UserId == userId).ToListAsync(cancellationToken);
         var added = new List<(WalkingProfile Profile, string DeviceId)>();
         foreach (var device in sets)
@@ -187,6 +205,7 @@ public class WalkingProfileService(ApplicationDbContext db, IStringLocalizer tex
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return added.Count;
     }
 
