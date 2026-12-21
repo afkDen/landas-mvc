@@ -11,8 +11,6 @@ export interface Candidate {
   hazard: string;
   lasting: boolean;
   confirmed: boolean;
-  /** The signed-in walker made this report. */
-  mine?: boolean;
   lon: number;
   lat: number;
 }
@@ -55,13 +53,12 @@ export function closestApproach(track: readonly Fix[], p: Fix): { distance: numb
 }
 
 /**
- * Picks up to two questions: never about the walker's own reports, only about places the walk passed within ASK_M,
+ * Picks up to two questions: only about places the walk passed within ASK_M,
  * reports that still need checking first, then the nearest. One question per problem kind and place.
  */
 export function pickQuestions(track: readonly Fix[], candidates: readonly Candidate[]): Question[] {
   const near: Question[] = [];
   for (const c of candidates) {
-    if (c.mine) continue;
     const pass = closestApproach(track, c);
     if (!pass || pass.distance > ASK_M || distanceM(pass.at, c) > PROXIMITY_M) continue;
     near.push({ ...c, at: pass.at, distance: pass.distance });

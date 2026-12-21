@@ -44,7 +44,7 @@ In Development, `/dev/ui/map-parts` shows all three parts working.
 | Prop | Meaning |
 |---|---|
 | `lat`, `lng` | Fields for the spot, six decimals with a point. Empty until a spot in the Philippines is chosen |
-| `street` | Optional field for the name of the nearest street |
+| `street` | Optional field for the name of the nearest street, such as "Quezon Boulevard". It is not a street key like `w123:0-5` |
 | `near` | Optional `{"lat":14.58,"lng":120.98}`: where the map opens when the fields are empty |
 
 Fields that already hold a spot are shown (edit pages). Otherwise the part reads `#lat=14.58262&lng=120.98452` from the address. The map uses `/reports/create#lat=…&lng=…&kind=flooding&what=…` for a new report, so the spot does not reach the server before the form is sent. `kind` and `what` are for your own script.
@@ -127,13 +127,13 @@ Someone without an account keeps their needs on the device, under `landas.profil
 
 Every write sends the token in the `RequestVerificationToken` header. Errors are problem details; `detail` is shown to the walker. Until an address answers, the screens leave that part out.
 
-`GET /api/reports?cell=145_1209` lists live problems in one square of 0.1 degrees. Times are left out on purpose. `mine` is true for the signed-in walker's own reports. `hazard` is `blocked_sidewalk`, `broken_surface`, `no_curb_ramp`, `flooding`, `construction` or `light_out`.
+`GET /api/reports?cell=145_1209` lists live problems in one square of 0.1 degrees. Times are left out on purpose. `hazard` is `blocked_sidewalk`, `broken_surface`, `no_curb_ramp`, `flooding`, `construction` or `light_out`.
 
 ```json
-{ "reports": [ { "id": "7f3a", "hazard": "flooding", "lasting": false, "confirmed": true, "mine": false, "lon": 120.9835, "lat": 14.5987 } ] }
+{ "reports": [ { "id": "7f3a", "hazard": "flooding", "lasting": false, "confirmed": true, "lon": 120.9835, "lat": 14.5987 } ] }
 ```
 
-`GET /api/reports/{id}` answers one object of the same shape. The map does not ask for it yet; it links to `/reports/details/{id}`.
+`GET /api/reports/{id}` answers one of them with `yours`, which is true for the signed-in walker's own report.
 
 `POST /api/reports/{id}/votes` answers "Was it still there?" after a walk, with the one position closest to the problem. `answer` is `yes` or `no`:
 

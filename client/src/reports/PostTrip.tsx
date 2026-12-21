@@ -26,6 +26,12 @@ async function candidates(track: readonly Fix[]): Promise<Candidate[]> {
   return lists.flat();
 }
 
+/** Reports by the walker themself get no question. When the server cannot say, neither does an answer count. */
+async function byOthers(question: Question): Promise<boolean> {
+  const report = await api<{ yours?: boolean }>('GET', '/api/reports/' + encodeURIComponent(question.id)).catch(() => null);
+  return report?.yours === false;
+}
+
 /**
  * After arrival: at most two yes/no questions about problems reported on the streets just walked. Asked only
  * when signed in and online; answers carry the one recorded position nearest to the problem, and the server ignores
@@ -44,8 +50,9 @@ export function PostTrip({ walked }: { walked: () => readonly Fix[] }) {
     if (!pageContext().user || navigator.onLine === false || snapshot.current.length < 2) return;
     let live = true;
     (async () => {
-      const picked = pickQuestions(snapshot.current, await candidates(snapshot.current));
-      if (live) setQuestions(picked.filter((q) => isHazard(q.hazard)));
+      const picked = pickQuestions(snapshot.current, await candidates(snapshot.current)).filter((q) => isHazard(q.hazard));
+      const asked = await Promise.all(picked.map(byOthers));
+      if (live) setQuestions(picked.filter((_, i) => asked[i]));
     })().catch(() => undefined);
     return () => {
       live = false;
