@@ -14,7 +14,7 @@
             <div asp-validation-summary="ModelOnly"></div>
             <partial name="_DraftArea" model="(MapathonAreaForm)Model" />
             <ul class="ls-card ls-rows">
-                <row-link icon="state-ok" tone="jade" title="@Model.Name" sub="@(Model.LastDay is { } day ? T["civic_until", new { date = day.ToString("d") }].Value : "")" />
+                <row-link icon="state-ok" tone="jade" title="@Model.Name" sub="@(Model.LastDay is { } day ? T["civic_until", new { date = day.ToLongPhilippineDate() }].Value : "")" />
             </ul>
             <field asp-for="StreetsJson" rows="8" hint="@T["mapathon_streets_hint"]" spellcheck="false" autocomplete="off" />
             <button type="submit" class="btn btn-primary">@T["console_mapathon_new_start_button"]</button>

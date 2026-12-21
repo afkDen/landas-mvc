@@ -68,7 +68,7 @@ public class ReportsController(
                 return RedirectToAction(nameof(Details), new { id = result.Value.ShownId });
             }
 
-            ShowErrors(result);
+            ModelState.AddErrors(result, text);
         }
 
         form.Kinds = await reports.GetKindsAsync(cancellationToken);
@@ -94,7 +94,7 @@ public class ReportsController(
                 return BackToReport(id, result);
             }
 
-            ShowErrors(result);
+            ModelState.AddErrors(result, text);
         }
 
         var saved = await reports.GetForEditAsync(currentUser.RequireId(), id, cancellationToken);
@@ -152,19 +152,6 @@ public class ReportsController(
         };
         TempData[tone] = message;
         return RedirectToAction(nameof(Details), new { id });
-    }
-
-    private void ShowErrors(ServiceResult result)
-    {
-        foreach (var (field, key) in result.FieldErrors)
-        {
-            ModelState.AddModelError(field, text[key]);
-        }
-
-        if (result.FieldErrors.Count == 0)
-        {
-            ModelState.AddModelError("", text[result.MessageKey!]);
-        }
     }
 
     private IActionResult BackToReport(Guid id, ServiceResult result)

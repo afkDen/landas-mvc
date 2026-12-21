@@ -1,7 +1,7 @@
 @model MapathonAboutForm
 @{
     ViewData["Title"] = T["console_mapathon_new_title"].Value;
-    var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(8));
+    var today = PhilippineTime.Today(Clock);
 }
 @section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
 <div class="ls-focus">

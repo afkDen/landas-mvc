@@ -1,3 +1,4 @@
+using System.Text;
 using Landas.Tests.Support;
 using Landas.Web.Models.Entities;
 using Landas.Web.Services;
@@ -90,11 +91,12 @@ public class MapathonResultsTests : MapathonTest
         var csv = await Results.ExportCsvAsync(organizer.Id, id);
 
         Assert.That(csv.Succeeded, Is.True);
-        var lines = csv.Value.Content.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        var text = Encoding.UTF8.GetString(csv.Value.Content).TrimStart('\uFEFF');
+        var lines = text.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
         Assert.That(lines[0], Is.EqualTo("street_key,street_name,status,sidewalk,surface,curbs,ramps,crossings,lighting,obstacles"));
         Assert.That(lines, Has.Length.EqualTo(4));
         Assert.That(lines.Single(l => l.Contains(",agreed,")), Does.Contain(",lit,"));
-        Assert.That(csv.Value.Content, Does.Not.Contain("unsure"));
+        Assert.That(text, Does.Not.Contain("unsure"));
         Assert.That(csv.Value.FileName, Is.EqualTo("malate-walk-streets.csv"));
     }
 
@@ -104,10 +106,10 @@ public class MapathonResultsTests : MapathonTest
         var organizer = await AddStaffAsync(StaffRole.Organizer, Malate);
         var street = MalateStreets.All[0] with { Name = "=HYPERLINK(\"http://example.test\",\"x\")" };
         var created = await Mapathons.CreateAsync(organizer.Id, new NewMapathon(
-            "Formula walk", null, DateOnly.FromDateTime(App.Clock.GetUtcNow().AddHours(8).DateTime).AddDays(3), MalatePlace(), MalateStreets.Json([street])));
+            "Formula walk", null, PhilippineTime.Today(App.Clock).AddDays(3), MalatePlace(), MalateStreets.Json([street])));
 
         var csv = await Results.ExportCsvAsync(organizer.Id, created.Value);
 
-        Assert.That(csv.Value.Content, Does.Contain("\"'=HYPERLINK(\"\"http://example.test\"\",\"\"x\"\")\""));
+        Assert.That(Encoding.UTF8.GetString(csv.Value.Content), Does.Contain("\"'=HYPERLINK(\"\"http://example.test\"\",\"\"x\"\")\""));
     }
 }

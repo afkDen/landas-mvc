@@ -22,15 +22,10 @@ public static class CsvText
 
     public static string Row(params IEnumerable<string?> fields) => string.Join(',', fields.Select(Field));
 
-    /// <summary>The lines joined with CRLF, as spreadsheets expect.</summary>
-    public static string Join(IEnumerable<string> rows)
-    {
-        var text = new StringBuilder();
-        foreach (var row in rows)
-        {
-            text.Append(row).Append("\r\n");
-        }
-
-        return text.ToString();
-    }
+    /// <summary>
+    /// The lines joined with CRLF, as spreadsheets expect. The byte order mark in front makes them read names such as
+    /// Parañaque correctly.
+    /// </summary>
+    public static byte[] ToFile(IEnumerable<string> rows) =>
+        [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(string.Concat(rows.Select(row => row + "\r\n")))];
 }

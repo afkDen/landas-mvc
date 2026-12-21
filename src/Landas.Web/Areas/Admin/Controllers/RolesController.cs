@@ -20,10 +20,10 @@ public class RolesController(
 {
     [HttpGet("admin")]
     [HttpGet("admin/roles")]
-    public async Task<IActionResult> Index(string? search, StaffRole? role, int page = 1, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Index(string? q, StaffRole? role, int page = 1, CancellationToken cancellationToken = default)
     {
-        var list = await staff.ListAsync(search, role, page, PageSize, cancellationToken);
-        return View(new RoleIndex(list.Items, search, role, PagerPage.For(page, list.Total, PageSize)));
+        var list = await staff.ListAsync(q, role, page, PageSize, cancellationToken);
+        return View(new RoleIndex(list.Items, q, role, PagerPage.For(page, list.Total, PageSize)));
     }
 
     [HttpGet("admin/roles/give")]

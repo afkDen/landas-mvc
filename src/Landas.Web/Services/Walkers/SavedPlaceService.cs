@@ -1,5 +1,6 @@
 using Landas.Web.Data;
 using Landas.Web.Models.Entities;
+using Landas.Web.Models.ViewModels;
 using Landas.Web.Services.Geo;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,17 +26,16 @@ public class SavedPlaceService(ApplicationDbContext db, TimeProvider time) : ISa
         }
 
         var total = await others.CountAsync(cancellationToken);
-        var pageCount = Math.Max(1, (int)Math.Ceiling(total / (double)ISavedPlaceService.PageSize));
-        page = Math.Clamp(page, 1, pageCount);
-        var rows = await others.OrderByDescending(p => p.UpdatedAt).ThenBy(p => p.Name)
-            .Skip((page - 1) * ISavedPlaceService.PageSize).Take(ISavedPlaceService.PageSize)
+        var pager = PagerPage.For(page, total, ISavedPlaceService.PageSize);
+        var rows = await others.OrderByDescending(p => p.UpdatedAt).ThenBy(p => p.Name).ThenBy(p => p.Id)
+            .Skip((pager.Page - 1) * ISavedPlaceService.PageSize).Take(ISavedPlaceService.PageSize)
             .ToListAsync(cancellationToken);
 
         return new SavedPlacePage(
             ToItem(shortcuts.SingleOrDefault(p => p.Shortcut == PlaceShortcut.Home)),
             ToItem(shortcuts.SingleOrDefault(p => p.Shortcut == PlaceShortcut.Work)),
             [.. rows.Select(p => ToItem(p)!)],
-            search, page, pageCount, total);
+            search, pager.Page, pager.PageCount, total);
     }
 
     public async Task<ServiceResult<SavedPlaceItem>> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
@@ -60,7 +60,16 @@ public class SavedPlaceService(ApplicationDbContext db, TimeProvider time) : ISa
             return ServiceResult<Guid>.Invalid(problem.Value.Field, problem.Value.Key);
         }
 
-        await SaveAsync(userId, place, input.Shortcut, isNew: true, cancellationToken);
+        try
+        {
+            await SaveAsync(userId, place, input.Shortcut, isNew: true, cancellationToken);
+        }
+        catch (DbUpdateException error) when (SqlErrors.IsDuplicate(error))
+        {
+            // Another place became home or work at the same moment.
+            return ServiceResult<Guid>.Fail(ServiceError.Conflict, "saved_error_changed");
+        }
+
         return ServiceResult<Guid>.Ok(place.Id, "saved_added");
     }
 
@@ -84,7 +93,7 @@ public class SavedPlaceService(ApplicationDbContext db, TimeProvider time) : ISa
         {
             await SaveAsync(userId, place, input.Shortcut, isNew: false, cancellationToken);
         }
-        catch (DbUpdateConcurrencyException)
+        catch (DbUpdateException error) when (error is DbUpdateConcurrencyException || SqlErrors.IsDuplicate(error))
         {
             return ServiceResult.Fail(ServiceError.Conflict, "saved_error_changed");
         }

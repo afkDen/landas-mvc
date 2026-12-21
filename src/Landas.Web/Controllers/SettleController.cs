@@ -24,7 +24,14 @@ public class SettleController(IStreetCheckService checks, ICurrentUser currentUs
     public async Task<IActionResult> Decide(Guid taskId, CancellationToken cancellationToken)
     {
         var street = await checks.GetDisputedAsync(currentUser.RequireId(), taskId, cancellationToken);
-        return street.Succeeded ? View(street.Value) : Refused(street);
+        if (street.Error == ServiceError.Conflict)
+        {
+            // Another moderator was faster.
+            TempData["Info"] = street.MessageKey;
+            return RedirectToAction(nameof(Index));
+        }
+
+        return street.Succeeded ? View(street.Value) : this.ToErrorPage(street);
     }
 
     [HttpPost("{taskId:guid}")]
@@ -42,7 +49,7 @@ public class SettleController(IStreetCheckService checks, ICurrentUser currentUs
 
         if (result.Error is ServiceError.NotFound or ServiceError.Forbidden)
         {
-            return Refused(result);
+            return this.ToErrorPage(result);
         }
 
         // Already decided by someone else, or an answer is missing: say so and show the street again.
@@ -56,6 +63,4 @@ public class SettleController(IStreetCheckService checks, ICurrentUser currentUs
         ModelState.AddModelError("", text[result.MessageKey!]);
         return View(street.Value);
     }
-
-    private IActionResult Refused(ServiceResult result) => result.Error == ServiceError.NotFound ? NotFound() : Forbid();
 }

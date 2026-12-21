@@ -44,19 +44,19 @@ It is an ASP.NET Core MVC web app that works on a phone and on a desktop, in Eng
 
 A box is ticked once the feature is on `main` and someone has tried it in a browser.
 
-- [ ] AC1: The solution builds without warnings in Visual Studio or with `dotnet build`, and one command creates and fills the database.
-- [ ] AC2: A visitor can register, sign in, sign out, change a password, recover the account with a code, export their data and delete the account.
-- [ ] AC3: A signed-in walker can create, read, update and delete a report, picking the spot on a map; the row is in SQL Server.
-- [ ] AC4: Other walkers can say a report is still there or gone, and enough answers confirm or close it.
-- [ ] AC5: A walker can create, read, update and delete saved places and walking-needs profiles, and planning uses them.
-- [ ] AC6: The map shows real streets, reports and stations, and search finds places in Metro Manila and Cebu.
-- [ ] AC7: Planning returns route choices that differ for a real reason, and confirmed barriers change them.
-- [ ] AC8: Walking guidance gives turn-by-turn directions with voice, vibration and a map.
-- [ ] AC9: Hatid shares a live walk through a link that the server cannot read, and says when the walker arrived.
-- [ ] AC10: An organizer can create, edit and delete a mapathon; helpers can check its streets; disagreements can be settled.
-- [ ] AC11: An officer sees only their area, can plan, update and close repairs, and can download CSV evidence and print it or save it as a PDF.
-- [ ] AC12: Moderators review reports and photos; admins manage roles, areas and problem kinds; every such action is in the activity log.
-- [ ] AC13: Every form validates on the client and the server, uses antiforgery tokens and Post-Redirect-Get, and says plainly what went wrong or right.
+- [x] AC1: The solution builds without warnings in Visual Studio or with `dotnet build`, and one command creates and fills the database.
+- [x] AC2: A visitor can register, sign in, sign out, change a password, recover the account with a code, export their data and delete the account.
+- [x] AC3: A signed-in walker can create, read, update and delete a report, picking the spot on a map; the row is in SQL Server.
+- [x] AC4: Other walkers can say a report is still there or gone, and enough answers confirm or close it.
+- [x] AC5: A walker can create, read, update and delete saved places and walking-needs profiles, and planning uses them.
+- [x] AC6: The map shows real streets, reports and stations, and search finds places in Metro Manila and Cebu.
+- [x] AC7: Planning returns route choices that differ for a real reason, and confirmed barriers change them.
+- [x] AC8: Walking guidance gives turn-by-turn directions with voice, vibration and a map.
+- [x] AC9: Hatid shares a live walk through a link that the server cannot read, and says when the walker arrived.
+- [x] AC10: An organizer can create, edit and delete a mapathon; helpers can check its streets; disagreements can be settled.
+- [x] AC11: An officer sees only their area, can plan, update and close repairs, and can download CSV evidence and print it or save it as a PDF.
+- [x] AC12: Moderators review reports and photos; admins manage roles, areas and problem kinds; every such action is in the activity log.
+- [x] AC13: Every form validates on the client and the server, uses antiforgery tokens and Post-Redirect-Get, and says plainly what went wrong or right.
 - [ ] AC14: Every screen works at 390 px and 1440 px, in light and dark, in English and Filipino, with a keyboard, and has no serious accessibility findings.
-- [ ] AC15: NUnit tests cover the rules that matter (confirming reports, permissions, repairs, mapathon agreement, Hatid expiry, validation) and pass.
+- [x] AC15: NUnit tests cover the rules that matter (confirming reports, permissions, repairs, mapathon agreement, Hatid expiry, validation) and pass.
 - [ ] AC16: Saved areas and the last map view open without a signal.

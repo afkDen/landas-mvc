@@ -4,7 +4,7 @@ LANDAS is a walking navigation web app for the Philippines. It plans walks aroun
 
 Walkers can report problems on the street, and others who pass by confirm them. City officers see the confirmed problems in their area and plan repairs.
 
-The app is still being built. [SPEC.md](SPEC.md) has the full list of features, with a checkbox for each one that works.
+[SPEC.md](SPEC.md) lists every feature. A ticked box means someone has tried it in a browser.
 
 ## What you need
 
@@ -25,9 +25,11 @@ dotnet user-secrets set "Demo:Password" "<a password of 10 or more characters>" 
 dotnet run --project src/Landas.Web
 ```
 
-The first start creates the database and fills it with areas, stations and a small demo city. The password is for the demo accounts: `demo_walker`, `demo_helper`, `demo_organizer`, `demo_moderator`, `demo_officer`, `demo_venue` and `demo_admin`. Without it the app still runs, but those accounts are not made.
+Then open <http://localhost:5044>. The first start takes a little longer: it creates the database and fills it with areas, stations and a small demo city.
 
-To create the database yourself instead, run `dotnet tool restore`, `dotnet restore` and `dotnet ef database update --project src/Landas.Web`.
+The password is for the demo accounts: `demo_walker`, `demo_helper`, `demo_organizer`, `demo_moderator`, `demo_officer`, `demo_venue` and `demo_admin`. Without it the app still runs, but those accounts are not made.
+
+To create the database yourself instead, run `dotnet tool restore`, `dotnet restore` and `dotnet ef database update --project src/Landas.Web`. That makes the empty tables; the app fills them when it starts.
 
 The connection string is in `src/Landas.Web/appsettings.json`. To use another SQL Server, set `ConnectionStrings__DefaultConnection` as an environment variable. To look at the data, connect SSMS to `(localdb)\MSSQLLocalDB`.
 

@@ -1,5 +1,6 @@
 using System.Net;
 using Landas.Tests.Support;
+using Landas.Web.Services;
 using Landas.Web.Models.Entities;
 using Landas.Web.Services.Mapathons;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +9,7 @@ namespace Landas.Tests.Pages;
 
 public class MapathonPageTests : MapathonTest
 {
-    private string LastDay => DateOnly.FromDateTime(App.Clock.GetUtcNow().AddHours(8).DateTime).AddDays(14).ToString("yyyy-MM-dd");
+    private string LastDay => PhilippineTime.Today(App.Clock).AddDays(14).ToString("yyyy-MM-dd");
 
     private async Task<HttpClient> SignedInAsync(ApplicationUser user)
     {
@@ -225,11 +226,10 @@ public class MapathonPageTests : MapathonTest
         using var stale = await browser.PostFormAsync($"/mapathons/{id}/edit", $"/mapathons/{id}/edit",
             ("Id", id.ToString()), ("RowVersion", System.Net.WebUtility.HtmlDecode(version)), ("Name", "Edited again"), ("LastDay", LastDay));
 
-        var html = await stale.Content.ReadAsStringAsync();
+        var html = await browser.GetStringAsync(stale.Headers.Location);
         Assert.That(saved.Headers.Location!.ToString(), Is.EqualTo($"/mapathons/{id}"));
         Assert.That(afterSave, Does.Contain("Changes saved."), "one message after the redirect");
-        Assert.That(stale.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That(html, Does.Contain("Someone changed this a moment ago").And.Not.Contain("_error_"));
+        Assert.That(html, Does.Contain("Someone changed this a moment ago").And.Contain("value=\"Edited walk\""), "the form as it is now");
         Assert.That((await Db.Mapathons.AsNoTracking().SingleAsync(m => m.Id == id)).Name, Is.EqualTo("Edited walk"));
     }
 

@@ -9,4 +9,4 @@ public sealed record StreetResult(string Key, string? Name, StreetTaskStatus Sta
 public sealed record MapathonResultsPage(
     Guid Id, string Name, MapathonCounts Counts, StreetTaskStatus? Status, PagedList<StreetResult> Streets);
 
-public sealed record CsvFile(string FileName, string Content);
+public sealed record CsvFile(string FileName, byte[] Content);

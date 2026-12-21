@@ -98,6 +98,22 @@ public class AccountPageTests : DatabaseTest
     }
 
     [Test]
+    public async Task A_browser_whose_account_was_deleted_elsewhere_is_signed_out()
+    {
+        // Arrange
+        var walker = await AddUserAsync("gone_walker");
+        using var browser = await App.CreateBrowserForAsync(walker);
+        await Db.Users.Where(u => u.Id == walker.Id).ExecuteDeleteAsync();
+
+        // Act
+        using var answer = await browser.GetAsync("/account/manage");
+
+        // Assert
+        Assert.That(answer.Headers.Location?.AbsolutePath, Is.EqualTo("/account/login"));
+        Assert.That(answer.Headers.GetValues("Set-Cookie"), Has.Some.StartsWith("landas_session=;"));
+    }
+
+    [Test]
     public async Task Too_many_tries_lead_to_the_wait_page()
     {
         // Arrange: the same app, but with only two sign-in tries allowed.

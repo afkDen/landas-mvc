@@ -38,15 +38,21 @@ public class WalkingProfileService(ApplicationDbContext db, IStringLocalizer tex
         }
 
         // A set that was just made is a set the person wants to use.
-        await using (var transaction = await db.Database.BeginTransactionAsync(cancellationToken))
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await SwitchOffAsync(userId, except: null, cancellationToken);
+        profile.IsActive = true;
+        db.WalkingProfiles.Add(profile);
+        try
         {
-            await SwitchOffAsync(userId, except: null, cancellationToken);
-            profile.IsActive = true;
-            db.WalkingProfiles.Add(profile);
             await db.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
+        }
+        catch (DbUpdateException error) when (SqlErrors.IsDuplicate(error))
+        {
+            // Another set was switched on at the same moment, for example by pressing "Save" twice.
+            return ServiceResult<Guid>.Fail(ServiceError.Conflict, "needs_error_changed");
         }
 
+        await transaction.CommitAsync(cancellationToken);
         return ServiceResult<Guid>.Ok(profile.Id, "needs_added");
     }
 
@@ -127,8 +133,10 @@ public class WalkingProfileService(ApplicationDbContext db, IStringLocalizer tex
             return ServiceResult.Fail(ServiceError.Invalid, "form_error_format");
         }
 
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await SwitchOffAsync(userId, except: null, cancellationToken);
         await SetReadyMadeAsync(userId, walkingBase, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return ServiceResult.Ok("needs_in_use");
     }
 
@@ -262,7 +270,18 @@ public class WalkingProfileService(ApplicationDbContext db, IStringLocalizer tex
 
         setting.WalkingBase = walkingBase;
         setting.UpdatedAt = time.GetUtcNow();
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException error) when (SqlErrors.IsDuplicate(error))
+        {
+            // The button was pressed twice and the first press made the row a moment ago.
+            db.Entry(setting).State = EntityState.Detached;
+            await db.UserSettings.Where(s => s.UserId == userId).ExecuteUpdateAsync(set => set
+                .SetProperty(s => s.WalkingBase, walkingBase)
+                .SetProperty(s => s.UpdatedAt, setting.UpdatedAt), cancellationToken);
+        }
     }
 
     private async Task<WalkingBase> ReadyMadeInUseAsync(Guid userId, CancellationToken cancellationToken) =>

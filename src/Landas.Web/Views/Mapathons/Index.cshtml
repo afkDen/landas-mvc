@@ -30,12 +30,7 @@
                        aria-current="@(Model.Show == show ? "true" : null)"><span>@T[key]</span></a>
                 }
             </nav>
-            <form method="get" role="search" class="d-flex gap-2">
-                <input type="hidden" name="show" value="@Model.Show" />
-                <label class="visually-hidden" for="q">@T["mapathon_search_label"]</label>
-                <input class="form-control" id="q" name="q" type="search" value="@Model.Search" placeholder="@T["mapathon_search_label"]" autocomplete="off" maxlength="80" />
-                <button type="submit" class="btn btn-secondary">@T["ui_search"]</button>
-            </form>
+            <partial name="_Search" model="@(new SearchBox(Model.Search, "mapathon_search_label"))" />
             @if (Model.Mapathons.Items.Count > 0)
             {
                 <partial name="_MapathonRows" model="Model.Mapathons.Items" />

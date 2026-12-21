@@ -13,7 +13,7 @@ public partial class MapathonResultsService(ApplicationDbContext db, MapathonAcc
         var found = await LoadAsync(userId, mapathonId, cancellationToken);
         if (!found.Succeeded)
         {
-            return Failures.Forward<MapathonResultsPage>(found);
+            return ServiceResult<MapathonResultsPage>.From(found);
         }
 
         var (mapathon, results) = found.Value;
@@ -30,7 +30,7 @@ public partial class MapathonResultsService(ApplicationDbContext db, MapathonAcc
         var found = await LoadAsync(userId, mapathonId, cancellationToken);
         if (!found.Succeeded)
         {
-            return Failures.Forward<CsvFile>(found);
+            return ServiceResult<CsvFile>.From(found);
         }
 
         var (mapathon, results) = found.Value;
@@ -38,7 +38,7 @@ public partial class MapathonResultsService(ApplicationDbContext db, MapathonAcc
         var rows = results.Select(r => CsvText.Row(
             [r.Key, r.Name, r.Status.ToString().ToLowerInvariant(), .. CheckQuestions.Ids.Select(q => r.Verified.GetValueOrDefault(q))]));
         var name = SlugPattern().Replace(mapathon.Name.ToLowerInvariant(), "-").Trim('-');
-        return ServiceResult<CsvFile>.Ok(new CsvFile($"{(name.Length == 0 ? "mapathon" : name)}-streets.csv", CsvText.Join([header, .. rows])));
+        return ServiceResult<CsvFile>.Ok(new CsvFile($"{(name.Length == 0 ? "mapathon" : name)}-streets.csv", CsvText.ToFile([header, .. rows])));
     }
 
     private async Task<ServiceResult<(Mapathon, List<StreetResult>)>> LoadAsync(Guid userId, Guid mapathonId, CancellationToken cancellationToken)

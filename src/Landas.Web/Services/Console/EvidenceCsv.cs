@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using Landas.Web.Localization;
 using Microsoft.Extensions.Localization;
 
@@ -47,8 +46,7 @@ public static class EvidenceCsv
         lines.Add(CsvText.Row(text["console_export_hidden", new { count = evidence.Hidden }]));
         lines.Add(CsvText.Row(text["console_export_privacy"]));
 
-        // The byte order mark tells spreadsheet programs to read names such as Parañaque correctly.
-        return [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(CsvText.Join(lines))];
+        return CsvText.ToFile(lines);
     }
 
     public static string Coordinates(double latitude, double longitude) =>

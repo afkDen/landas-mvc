@@ -50,8 +50,8 @@ public class StationsController(
         return View(new FacilityNewsForm
         {
             Page = result.Value,
-            RepairsFrom = repairsAhead ? facility.PlannedFrom?.ToPhilippineDay() : null,
-            RepairsUntil = repairsAhead ? facility.PlannedUntil?.ToPhilippineDay() : null,
+            RepairsFrom = repairsAhead && facility.PlannedFrom is { } first ? PhilippineTime.DayOf(first) : null,
+            RepairsUntil = repairsAhead && facility.PlannedUntil is { } last ? PhilippineTime.DayOf(last) : null,
             RowVersion = facility.RowVersion
         });
     }

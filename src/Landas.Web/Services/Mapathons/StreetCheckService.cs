@@ -110,7 +110,7 @@ public class StreetCheckService(
         var total = await query.CountAsync(cancellationToken);
         page = PagedList<DisputedStreet>.Clamp(page, total);
         var tasks = await query
-            .OrderBy(t => t.Mapathon!.CreatedAt).ThenBy(t => t.StreetKey)
+            .OrderBy(t => t.Mapathon!.CreatedAt).ThenBy(t => t.StreetKey).ThenBy(t => t.Id)
             .Skip((page - 1) * PagedList<DisputedStreet>.PageSize)
             .Take(PagedList<DisputedStreet>.PageSize)
             .Include(t => t.Mapathon)
@@ -122,7 +122,7 @@ public class StreetCheckService(
     public async Task<ServiceResult<DisputedStreet>> GetDisputedAsync(Guid moderatorId, Guid taskId, CancellationToken cancellationToken = default)
     {
         var found = await FindDisputedAsync(moderatorId, taskId, cancellationToken);
-        return found.Succeeded ? ServiceResult<DisputedStreet>.Ok(Describe(found.Value)) : Failures.Forward<DisputedStreet>(found);
+        return found.Succeeded ? ServiceResult<DisputedStreet>.Ok(Describe(found.Value)) : ServiceResult<DisputedStreet>.From(found);
     }
 
     public async Task<ServiceResult> SettleAsync(
@@ -131,7 +131,7 @@ public class StreetCheckService(
         var found = await FindDisputedAsync(moderatorId, taskId, cancellationToken);
         if (!found.Succeeded)
         {
-            return Failures.Forward(found);
+            return found;
         }
 
         var task = found.Value;

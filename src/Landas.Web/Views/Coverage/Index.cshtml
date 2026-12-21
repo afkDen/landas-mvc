@@ -22,12 +22,8 @@
     }
     else
     {
-        <section class="ls-section" aria-labelledby="find-title">
-            <form method="get" role="search" class="d-flex gap-2">
-                <label class="visually-hidden" id="find-title" for="q">@T["atlas_civic_find"]</label>
-                <input class="form-control" id="q" name="q" type="search" value="@Model.Search" placeholder="@T["atlas_civic_find"]" autocomplete="off" maxlength="80" />
-                <button type="submit" class="btn btn-secondary">@T["ui_search"]</button>
-            </form>
+        <section class="ls-section" aria-label="@T["atlas_civic_find"]">
+            <partial name="_Search" model="@(new SearchBox(Model.Search, "atlas_civic_find"))" />
             <p class="ls-sub" role="status">@T["atlas_civic_results", new { count = Model.Areas.Total }]</p>
             @if (Model.Areas.Items.Count == 0)
             {
