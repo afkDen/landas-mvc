@@ -70,6 +70,17 @@ Other: `WeatherNotice`, `ActivityLog`.
 | `GeoShapes` | Points, boxes and areas in the form SQL Server accepts |
 | `RateLimits` | `[EnableRateLimiting(RateLimits.Write)]` on actions that store something |
 
+## Saved places and walking needs
+
+`Services/Walkers` holds `ISavedPlaceService` and `IWalkingProfileService`. Pages are `/saved` and `/needs` (list, details, create, edit, delete).
+
+- The map page reads two calls: `ISavedPlaceService.ListForMapAsync(userId)` and `IWalkingProfileService.GetForMapAsync(userId)`. Serialized with the web defaults (camelCase) they have the shape the client reads: a saved place is `{ id, name, kind, area, lon, lat, fromDevice, approx, shortcut }`, and `own` is `{ id: "custom:<guid>", name, base, missingData, limits }`. `base` is the ready-made set in use (`standard`, `wheelchair`, `cane_senior`, `blind_low_vision`, `ligtas_night`), also when no own set is on.
+- `WalkingStandards` holds the five ready-made sets and where each limit comes from. The slope and curb are stored in per mille and millimetres and typed in centimetres.
+- Only one set of needs is in use. Choosing a ready-made set switches the own set off and keeps it. Deleting the set in use puts Standard back.
+- A saved place has one id the map knows: the id search gave it, or `saved-<guid>`. "Open on map" is `/place/{id}?name=&kind=&at=lat,lng&area=` and "Directions" is `/plan?to={id}&name=&kind=&at=&area=`.
+- "Keep the places on this phone?" is `Views/Shared/_KeepQuestion.cshtml` with `wwwroot/js/keep-places.js`. It shows once per phone, only when the phone holds places or needs, and posts them to `POST /saved/keep`. Without the script the question never shows and nothing is lost.
+- The data export and account deletion in `AccountDataService` already include both tables.
+
 ## Seed data
 
 Development creates and fills the database on start. Anywhere else, run `dotnet run --project src/Landas.Web -- --seed`. Seeding again adds only what is missing.

@@ -6,8 +6,8 @@
     </div>
     <form method="post" asp-controller="Saved" asp-action="Keep" class="d-flex flex-wrap gap-3">
         <input type="hidden" name="Copy" />
-        <button type="submit" class="btn btn-primary">@T["saved_keep_yes"]</button>
-        <button type="button" class="btn btn-secondary" data-keep-no>@T["saved_keep_no"]</button>
+        <button type="submit" class="btn btn-secondary">@T["saved_keep_yes"]</button>
+        <button type="button" class="btn btn-link" data-keep-no>@T["saved_keep_no"]</button>
     </form>
 </section>
 <script src="~/js/keep-places.js" asp-append-version="true"></script>
