@@ -1,0 +1,10 @@
+@* Who sent it, without saying who they are. *@
+@model ReporterAlias
+@if (Model.Code is null)
+{
+    <li>@T["console_mod_reporter_gone"]</li>
+}
+else
+{
+    <li>@T["console_mod_reporter", new { alias = T["console_mod_alias", new { code = Model.Code }].Value }] · @T[$"console_mod_band_{Model.Band.ToString().ToLowerInvariant()}"]</li>
+}

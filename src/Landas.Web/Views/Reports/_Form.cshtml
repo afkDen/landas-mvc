@@ -1,0 +1,52 @@
+@* The fields shared by the new report and the change page. The place works in three ways: on the map, with the
+   person's own location, or typed. *@
+@model ReportForm
+@{
+    var map = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        lat = nameof(Model.Latitude), lng = nameof(Model.Longitude), street = nameof(Model.StreetKey)
+    });
+}
+<div asp-validation-summary="ModelOnly"></div>
+<fieldset class="rp-tiles" aria-describedby="kind-message">
+    <legend class="ls-section-title">@T["share_report_what"]</legend>
+    <div class="rp-tile-grid">
+        @foreach (var kind in Model.Kinds)
+        {
+            <label class="rp-tile">
+                <input type="radio" asp-for="KindCode" id="kind-@kind.Code" value="@kind.Code" />
+                <icon name="@kind.Icon" kind="tint" class="icon-lg" />
+                <span>@kind.Name()</span>
+            </label>
+        }
+    </div>
+    <span asp-validation-for="KindCode" id="kind-message"></span>
+</fieldset>
+<fieldset class="rp-where">
+    <legend class="ls-section-title">@T["share_report_where_title"]</legend>
+    <p class="form-text">@T["report_spot_hint"]</p>
+    <div class="rp-map" data-landas-screen="pick" data-props="@map"></div>
+    <div class="rp-here">
+        <button type="button" class="btn btn-secondary" hidden data-use-location data-found="@T["report_spot_found"]"
+                data-looking="@T["offline_pin_locating"]" data-failed="@T["offline_pin_location_error"]">
+            <icon name="locate" kind="bold" />@T["share_report_here_button"]
+        </button>
+        <p class="ls-sub" role="status" data-location-status></p>
+    </div>
+    <div class="rp-numbers">
+        <field asp-for="Latitude" type="number" step="any" inputmode="decimal" autocomplete="off" />
+        <field asp-for="Longitude" type="number" step="any" inputmode="decimal" autocomplete="off" />
+    </div>
+    <input type="hidden" asp-for="StreetKey" />
+</fieldset>
+<field asp-for="Note" rows="3" hint="@T["report_note_hint"]" maxlength="500" />
+@if (Model.PhotoId is { } photoId)
+{
+    <figure class="rp-photo">
+        <img src="@Url.Action("Show", "ReportPhotos", new { id = photoId })" alt="@T["report_photo_yours_alt"]" />
+        <figcaption>@T["report_photo_replace_hint"]</figcaption>
+    </figure>
+    <field asp-for="RemovePhoto" />
+}
+<field asp-for="Photo" type="file" hint="@T["report_photo_hint"]" accept="image/jpeg,image/png,image/webp"
+       data-max-bytes="@Landas.Web.Services.Reports.PhotoCleaner.MaxUploadBytes" data-too-large="@T["report_photo_error_large"]" />

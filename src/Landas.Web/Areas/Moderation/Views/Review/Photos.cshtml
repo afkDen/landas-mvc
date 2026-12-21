@@ -1,0 +1,76 @@
+@model WaitingPhotosPage
+@{
+    ViewData["Title"] = T["console_mod_tab_photos"].Value;
+}
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div><h1>@T["console_mod_tab_photos"]</h1><p>@T["report_view_more_photo"]</p></div>
+    </header>
+    @if (Model.Flagged.Count > 0)
+    {
+        <section class="ls-section" aria-labelledby="flagged-title">
+            <h2 id="flagged-title">@T["console_mod_flagged"]</h2>
+            <ul class="rp-queue">
+                @foreach (var photo in Model.Flagged)
+                {
+                    <li class="ls-card rp-photo">
+                        <img src="~/reports/photos/@photo.Id" alt="@T["console_mod_photo_alt"]" width="@photo.Width" height="@photo.Height" />
+                        <div class="ls-card-pad">
+                            <h3 class="rp-kind"><icon name="@photo.Kind.Icon" kind="tint" />@photo.Kind.Name()</h3>
+                            <p>@(photo.IsHidden ? T["console_mod_flag_hidden"] : T["console_mod_flag_showing"])</p>
+                            <ul class="rp-facts">
+                                <li>@T["console_mod_flag_people", new { count = photo.People }]</li>
+                                @foreach (var reason in photo.Reasons)
+                                {
+                                    <li>@T[$"console_mod_flag_{reason.ToString().ToLowerInvariant()}"]</li>
+                                }
+                            </ul>
+                            <div class="d-flex flex-wrap gap-3">
+                                <form method="post" asp-action="KeepPhoto" asp-route-id="@photo.Id">
+                                    <button type="submit" class="btn btn-secondary">@T["console_mod_flag_keep"]</button>
+                                </form>
+                                <a class="btn btn-link" asp-action="RejectPhoto" asp-route-id="@photo.Id">@T["console_mod_flag_remove"]</a>
+                            </div>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+    <section class="ls-section" aria-labelledby="waiting-title">
+        <h2 id="waiting-title">@T["console_mod_photos"]</h2>
+        @if (Model.Waiting.Count == 0)
+        {
+            <div class="ls-card">
+                <empty-state title="@T["console_mod_photos_empty"]" turtle="success"><a class="btn btn-link" href="~/moderation">@T["console_mod_reports"]</a></empty-state>
+            </div>
+        }
+        else
+        {
+            <ul class="rp-queue">
+                @foreach (var photo in Model.Waiting)
+                {
+                    <li class="ls-card rp-photo">
+                        <img src="~/reports/photos/@photo.Id" alt="@T["console_mod_photo_alt"]" width="@photo.Width" height="@photo.Height" />
+                        <div class="ls-card-pad">
+                            <h3 class="rp-kind"><icon name="@photo.Kind.Icon" kind="tint" />@photo.Kind.Name()</h3>
+                            <ul class="rp-facts"><partial name="_Reporter" model="photo.Reporter" /></ul>
+                            <form method="post" asp-action="ApprovePhoto" asp-route-id="@photo.Id" class="form-page">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="Checked" value="true" id="checked-@photo.Id" required />
+                                    <label class="form-check-label" for="checked-@photo.Id">@T["console_mod_photo_confirm"]</label>
+                                </div>
+                                <div class="d-flex flex-wrap gap-3">
+                                    <button type="submit" class="btn btn-secondary">@T["console_mod_approve"]</button>
+                                    <a class="btn btn-link" asp-action="RejectPhoto" asp-route-id="@photo.Id">@T["console_mod_reject_photo"]</a>
+                                </div>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ul>
+            <partial name="_Pager" model="Model.Pager" />
+        }
+    </section>
+</div>
+@section Head { <link rel="stylesheet" href="~/css/reports.css" asp-append-version="true" /> }

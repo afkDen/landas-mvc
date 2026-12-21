@@ -1,0 +1,16 @@
+@model WalkingProfileForm
+@{
+    ViewData["Title"] = T["needs_new_page"].Value;
+    ViewData["HideNav"] = true;
+}
+@section Head { <link rel="stylesheet" href="~/css/needs.css" asp-append-version="true" /> }
+<div class="ls-page-inner needs-form">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" asp-action="Index"><icon name="back" kind="bold" />@T["atlas_needs_title"]</a>
+            <h1>@T["needs_new_page"]</h1>
+        </div>
+    </header>
+    <partial name="_Form" model="Model" />
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -6,6 +6,7 @@
 }
 <div class="ls-focus">
     <section class="ls-focus-card" aria-labelledby="task-title">
+        <a class="ls-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
         <h1 id="task-title">@T["settings_signin_title"]</h1>
         <p>@T["settings_signin_body_no_account"]</p>
         <form method="post" asp-action="Login" asp-route-returnUrl="@returnUrl" class="form-page">

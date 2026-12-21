@@ -1,0 +1,65 @@
+@using Landas.Web.Models.Entities
+@model MyReportsPage
+@{
+    ViewData["Title"] = T["route_my_reports"].Value;
+    string StateText(MyReportRow report) => report.HasJoined ? T["report_state_joined"] : report.State switch
+    {
+        MyReportState.Review => T["report_state_review"],
+        MyReportState.Live => T["report_state_live"],
+        MyReportState.Checking => T["report_state_checking"],
+        MyReportState.Confirmed => T["report_state_confirmed"],
+        MyReportState.Ended => T["report_state_ended"],
+        _ => T["report_state_declined"]
+    };
+    string? PhotoText(MyReportRow report) => report.Photo switch
+    {
+        PhotoStatus.Pending => T["report_photo_state_review"].Value,
+        PhotoStatus.Approved => T["report_photo_state_shown"].Value,
+        PhotoStatus.Rejected => T["report_photo_state_declined"].Value,
+        _ => null
+    };
+}
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" href="~/help"><icon name="back" kind="bold" />@T["shell_help_title"]</a>
+            <h1>@T["route_my_reports"]</h1>
+            <p>@T["shell_sub_my_reports"]</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Create"><icon name="report" kind="bold" />@T["offline_pin_title"]</a>
+    </header>
+    <div class="ls-grid ls-grid-2">
+        <div class="ls-col">
+            <div class="ls-card">
+                @if (Model.Reports.Count == 0)
+                {
+                    <empty-state title="@T["report_mine_empty_title"]" object="report">
+                        <p>@T["share_reports_none_body"]</p>
+                        <a class="btn btn-link" asp-action="Create">@T["offline_pin_title"]</a>
+                    </empty-state>
+                }
+                else
+                {
+                    <ul class="ls-rows">
+                        @foreach (var report in Model.Reports)
+                        {
+                            <row-link href="@Url.Action("Details", new { id = report.ShownId })" icon="@report.Kind.Icon" tone="warn"
+                                      title="@report.Kind.Name()" sub="@($"{report.SentAt.ToPhilippineDate()} · {StateText(report)} {PhotoText(report)}")">
+                                @if (report.HasUpdate)
+                                {
+                                    <span class="badge text-bg-primary">@T["report_sent_updated"]</span>
+                                }
+                                @if (report.IsDemo)
+                                {
+                                    <span class="badge">@T["report_demo"]</span>
+                                }
+                            </row-link>
+                        }
+                    </ul>
+                }
+            </div>
+            <partial name="_Pager" model="Model.Pager" />
+        </div>
+        <partial name="_Steps" />
+    </div>
+</div>

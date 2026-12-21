@@ -1,0 +1,44 @@
+/* Your needs: the ready-made sets as tiles, then what the set in use changes. */
+.needs-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+.needs-tiles > li { min-width: 0; }
+.needs-tiles form { height: 100%; }
+.needs-tile {
+  display: grid; grid-template-rows: auto auto 1fr auto; justify-items: start; gap: var(--s2); width: 100%; height: 100%; padding: var(--s4);
+  border: 1.5px solid var(--card-line); border-radius: var(--r-card); background: var(--card); color: var(--ink); font: inherit; text-align: start;
+  transition: border-color var(--t-ui) ease, background-color var(--t-ui) ease, transform var(--t-press) var(--ease-out);
+}
+button.needs-tile { cursor: pointer; }
+.needs-tile > .icon { --icon: 3rem; color: var(--tayum); }
+.needs-tile b { font-size: var(--fs-lead); line-height: 1.2; overflow-wrap: anywhere; }
+.needs-line { color: var(--ink-2); font-size: var(--fs-sub); line-height: 1.4; overflow-wrap: anywhere; }
+.needs-use { display: inline-flex; align-items: center; gap: var(--s1); min-height: 2rem; color: var(--tayum); font: 700 var(--fs-label)/1.2 var(--font-sans); }
+.needs-use .icon { width: var(--icon-sm); height: var(--icon-sm); }
+.needs-tile[aria-pressed='true'] {
+  border-color: var(--tayum); box-shadow: inset 0 0 0 1px var(--tayum); background: color-mix(in srgb, var(--tayum-soft) 55%, var(--card));
+}
+button.needs-tile:active { transform: scale(.985); }
+@media (hover: hover) and (pointer: fine) { button.needs-tile:not([aria-pressed='true']):hover { background: var(--hover); border-color: var(--line-strong); } }
+
+/* On a phone the tiles lie down, so all five are in reach without a long scroll. */
+@media (max-width: 639.98px) {
+  .needs-tiles { grid-template-columns: minmax(0, 1fr); }
+  .needs-tile { grid-template: auto auto / auto minmax(0, 1fr) auto; column-gap: var(--s4); row-gap: 2px; align-items: center; padding: var(--s3) var(--s4); }
+  .needs-tile > .icon { --icon: 2.5rem; grid-row: span 2; }
+  .needs-tile b { font-size: var(--fs-row); align-self: end; }
+  .needs-line { grid-column: 2; align-self: start; }
+  .needs-use { grid-column: 3; grid-row: 1 / span 2; }
+  html[data-text='double'] .needs-tile { grid-template: none / minmax(0, 1fr); }
+  html[data-text='double'] .needs-tile > * { grid-area: auto; }
+}
+
+/* "Where these come from" */
+.needs-facts summary { min-height: var(--tap); padding-block: var(--s3); color: var(--tayum); font-weight: 700; cursor: pointer; }
+.needs-facts dl { margin: 0; }
+.needs-facts dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1) var(--s3); padding-block: var(--s2); border-top: 1px solid var(--card-line); }
+.needs-facts dt { font-weight: 600; }
+.needs-facts dd { margin: 0; color: var(--ink-2); font-size: var(--fs-sub); overflow-wrap: anywhere; }
+
+.ls-page-inner.needs-form { max-width: 48rem; }
+
+/* At twice the text size on a phone the icon tile leaves a row, so a long Filipino word keeps its line. */
+@media (max-width: 639.98px) { html[data-text='double'] .needs-page .ls-row .lead { display: none; } }

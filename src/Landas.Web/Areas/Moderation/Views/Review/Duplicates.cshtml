@@ -1,0 +1,74 @@
+@using System.Globalization
+@model IReadOnlyList<ReportPair>
+@{
+    ViewData["Title"] = T["console_mod_pairs"].Value;
+}
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div><h1>@T["console_mod_pairs"]</h1></div>
+    </header>
+    @if (Model.Count == 0)
+    {
+        <div class="ls-card">
+            <empty-state title="@T["console_mod_pairs_empty"]" turtle="success"><a class="btn btn-link" href="~/moderation">@T["console_mod_reports"]</a></empty-state>
+        </div>
+    }
+    else
+    {
+        <details class="ls-card rp-more">
+            <summary>@T["console_mod_pair_how"]</summary>
+            <p>@T["console_mod_pair_how_body"]</p>
+        </details>
+        <ul class="rp-queue">
+            @foreach (var pair in Model)
+            {
+                // Suggest the report more people confirmed. The moderator decides.
+                var suggested = pair.B.StillThere > pair.A.StillThere ? pair.B : pair.A;
+                var sides = new[] { (Name: T["console_mod_pair_a"].Value, Side: pair.A), (Name: T["console_mod_pair_b"].Value, Side: pair.B) };
+                <li class="ls-card ls-card-pad">
+                    <h2 class="rp-kind"><icon name="@pair.Kind.Icon" kind="tint" />@pair.Kind.Name()</h2>
+                    <p>@T["console_mod_pair_apart", new { meters = pair.MetersApart }]</p>
+                    <div class="rp-pair">
+                        @foreach (var (name, side) in sides)
+                        {
+                            <div>
+                                <h3>@name</h3>
+                                <ul class="rp-facts">
+                                    <partial name="_Reporter" model="side.Reporter" />
+                                    <li>@(side.Status switch
+                                    {
+                                        ReportStatus.Held => T["console_mod_held_short"],
+                                        ReportStatus.Verified => T["console_mod_pair_confirmed"],
+                                        ReportStatus.Open when side.StillThere > 0 => T["console_mod_pair_confirmed"],
+                                        _ => T["console_mod_pair_unconfirmed"]
+                                    })</li>
+                                    <li>@T["console_mod_pair_yes", new { yes = side.StillThere.ToString("0.#", CultureInfo.InvariantCulture) }]</li>
+                                    @if (side.HasPhoto)
+                                    {
+                                        <li>@T["console_mod_pair_photo"]</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    </div>
+                    <form method="get" asp-action="Merge">
+                        <input type="hidden" name="FirstId" value="@pair.A.Id" />
+                        <input type="hidden" name="SecondId" value="@pair.B.Id" />
+                        <fieldset>
+                            <legend class="form-label">@T["console_mod_pair_keep_question"]</legend>
+                            @foreach (var (name, side) in sides)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="KeepId" value="@side.Id" id="keep-@pair.A.Id-@side.Id" checked="@(side == suggested)" />
+                                    <label class="form-check-label" for="keep-@pair.A.Id-@side.Id">@T["console_mod_pair_keep", new { report = name }]</label>
+                                </div>
+                            }
+                        </fieldset>
+                        <button type="submit" class="btn btn-secondary mt-3">@T["console_mod_pair_merge"]</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+</div>
+@section Head { <link rel="stylesheet" href="~/css/reports.css" asp-append-version="true" /> }

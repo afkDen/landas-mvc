@@ -1,0 +1,8 @@
+@model Guid
+@{
+    ViewData["Title"] = T["console_mod_reject_photo"].Value;
+}
+<div class="ls-focus">
+    <confirm-delete title="@T["console_mod_reject_ask"]" action="@Url.Action("RejectPhoto", new { id = Model })"
+                    keep-href="~/moderation/photos" delete-label="@T["console_mod_reject_photo"]" />
+</div>
