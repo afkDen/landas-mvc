@@ -1,5 +1,7 @@
 @using Landas.Web.Services.Display
+@using Landas.Web.Services.Map
 @inject Landas.Web.Services.Accounts.ICurrentUser Walker
+@inject LocalMapData LocalMap
 @{
     // Pages may set: Title, FullMap (the map fills the screen), HideNav (a task with its own Back button).
     var look = DisplaySettings.FromCookie(Context.Request.Cookies[DisplaySettings.CookieName]);
@@ -29,6 +31,11 @@
     <link rel="stylesheet" href="~/css/landas.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/parts.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/shell.css" asp-append-version="true" />
+    @if (LocalMap.Folder is not null)
+    {
+        @* Large and small maps then read the map from this server instead of the published address. *@
+        <meta name="landas-map-data" content="@LocalMapData.Address" />
+    }
     @await RenderSectionAsync("Head", required: false)
 </head>
 <body>

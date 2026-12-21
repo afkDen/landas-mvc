@@ -144,4 +144,20 @@ public class LocalMapDataTests
         Assert.That(pointer.Headers.GetValues("Content-Security-Policy").Single(), Does.Contain("connect-src 'self';").And.Not.Contain("https://"));
         Assert.That(coverage!.Areas.Single().Name, Is.EqualTo("Makati"));
     }
+
+    /// <summary>Small maps sit on ordinary pages too, such as the console, so no page may leave this out.</summary>
+    [TestCase("/privacy")]
+    [TestCase("/offline")]
+    public async Task With_the_folder_every_page_says_once_where_the_map_is(string page)
+    {
+        // Arrange
+        using var app = AppWithMap();
+        using var browser = BrowserOf(app);
+
+        // Act
+        var html = await browser.GetStringAsync(page);
+
+        // Assert
+        Assert.That(html.Split("<meta name=\"landas-map-data\" content=\"/map-data\"").Length - 1, Is.EqualTo(1));
+    }
 }
