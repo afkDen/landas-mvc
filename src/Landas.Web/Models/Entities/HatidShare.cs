@@ -39,5 +39,4 @@ public class HatidShare
     /// <summary>At most 12 hours after the start.</summary>
     public DateTimeOffset ExpiresAt { get; set; }
     public byte[] RowVersion { get; set; } = [];
-    public List<HatidSubscriber> Subscribers { get; set; } = [];
 }

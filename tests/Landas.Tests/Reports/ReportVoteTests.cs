@@ -57,7 +57,7 @@ public class ReportVoteTests : ReportDatabaseTest
     {
         var report = await AddReportAsync((await AddWalkerAsync()).Id);
 
-        var result = await CastAsync(await AddWalkerAsync(), report, VoteKind.Cleared, metersAway: 60);
+        var result = await CastAsync(await AddWalkerAsync(), report, VoteKind.Cleared, metersAway: 70);
 
         Assert.That(result.Value, Is.EqualTo(VoteEligibility.TooFar));
         Assert.That((await LoadAsync(report)).Votes, Is.Empty);

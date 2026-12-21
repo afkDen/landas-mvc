@@ -16,6 +16,12 @@ public class ReportPhoto
     public Guid ReportId { get; set; }
     public Report? Report { get; set; }
 
+    /// <summary>
+    /// Who sent the picture. Not always the reporter, because a photo can come with a second report of the same problem.
+    /// </summary>
+    public Guid? UploadedById { get; set; }
+    public ApplicationUser? UploadedBy { get; set; }
+
     /// <summary>The picture itself. Leave it out of list queries with a projection.</summary>
     public byte[] Content { get; set; } = [];
 

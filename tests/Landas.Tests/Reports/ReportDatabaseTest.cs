@@ -66,12 +66,12 @@ public abstract class ReportDatabaseTest : DatabaseTest
         return report;
     }
 
-    protected async Task<ReportPhoto> AddPhotoAsync(Report report, PhotoStatus status = PhotoStatus.Pending)
+    protected async Task<ReportPhoto> AddPhotoAsync(Report report, PhotoStatus status = PhotoStatus.Pending, Guid? uploadedBy = null)
     {
         var photo = new ReportPhoto
         {
             ReportId = report.Id, Content = MakePicture(80, 80), ContentType = "image/jpeg", Width = 80, Height = 80,
-            Status = status, CreatedAt = App.Clock.GetUtcNow()
+            Status = status, CreatedAt = App.Clock.GetUtcNow(), UploadedById = uploadedBy ?? report.ReporterId
         };
         Db.ReportPhotos.Add(photo);
         await Db.SaveChangesAsync();

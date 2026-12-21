@@ -58,7 +58,7 @@ public class ModerationService(
         var pager = PagerPage.For(page, await waiting.CountAsync(cancellationToken), PageSize);
         var rows = await waiting.OrderBy(p => p.CreatedAt).ThenBy(p => p.Id)
             .Skip((pager.Page - 1) * PageSize).Take(PageSize)
-            .Select(p => new { p.Id, p.ReportId, p.Report!.Kind, p.Width, p.Height, p.Report.Reporter, p.Report.IsDemo })
+            .Select(p => new { p.Id, p.ReportId, p.Report!.Kind, p.Width, p.Height, p.UploadedBy, p.Report.IsDemo })
             .ToListAsync(cancellationToken);
         var flagged = await photos.Where(p => p.Status == PhotoStatus.Approved && p.Flags.Count > 0)
             .OrderByDescending(p => p.HiddenAt != null).ThenByDescending(p => p.Flags.Count).ThenBy(p => p.Id)
@@ -71,7 +71,7 @@ public class ModerationService(
         return new WaitingPhotosPage(
             [.. flagged.Select(p => new FlaggedPhoto(
                 p.Id, p.Kind!, p.Width, p.Height, p.IsHidden, p.Reasons.Count, [.. p.Reasons.Distinct().Order()]))],
-            [.. rows.Select(p => new WaitingPhoto(p.Id, p.Kind!, p.Width, p.Height, MakeAlias(p.ReportId, p.Reporter, now), p.IsDemo))],
+            [.. rows.Select(p => new WaitingPhoto(p.Id, p.Kind!, p.Width, p.Height, MakeAlias(p.ReportId, p.UploadedBy, now), p.IsDemo))],
             pager);
     }
 
@@ -195,7 +195,7 @@ public class ModerationService(
             return ServiceResult.Fail(ServiceError.NotFound, "error_not_found");
         }
 
-        if (photo.Report.ReporterId == moderatorId)
+        if (photo.Report.ReporterId == moderatorId || photo.UploadedById == moderatorId)
         {
             return ServiceResult.Fail(ServiceError.Forbidden, "console_mod_error_own");
         }

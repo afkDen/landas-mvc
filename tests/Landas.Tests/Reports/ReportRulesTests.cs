@@ -43,14 +43,41 @@ public class ReportRulesTests
     }
 
     [TestCase(49, VoteEligibility.Counted)]
-    [TestCase(50, VoteEligibility.Counted)]
-    [TestCase(50.1, VoteEligibility.TooFar)]
+    [TestCase(66, VoteEligibility.Counted)]
+    [TestCase(66.1, VoteEligibility.TooFar)]
     [TestCase(double.NaN, VoteEligibility.TooFar)]
     public void Eligibility_NeedsSomeoneCloseToTheSpot(double metersAway, VoteEligibility expected)
     {
         var eligibility = ReportRules.Eligibility(Temporary(), Reporter, Voter, metersAway, weight: 1, Now);
 
         Assert.That(eligibility, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void SomeoneWithin50MetersOfTheRealSpot_IsAlwaysCloseEnoughToThePublicOne()
+    {
+        // Arrange: spots spread over one square of the public grid, each with a person 50 m away in every direction.
+        var tooFar = new List<double>();
+        for (var step = 0; step <= 10; step++)
+        {
+            var (latitude, longitude) = (14.5 + step * 0.00002, 121.0 + step * 0.00002);
+            var place = (Latitude: ReportRules.ToPublicPlace(latitude), Longitude: ReportRules.ToPublicPlace(longitude));
+
+            // Act
+            for (var angle = 0; angle < 360; angle += 15)
+            {
+                var north = 50 * Math.Cos(angle * Math.PI / 180) / 111_195;
+                var east = 50 * Math.Sin(angle * Math.PI / 180) / (111_195 * Math.Cos(latitude * Math.PI / 180));
+                var meters = ReportRules.DistanceMeters(place.Latitude, place.Longitude, latitude + north, longitude + east);
+                if (meters > ReportRules.ProximityMeters)
+                {
+                    tooFar.Add(meters);
+                }
+            }
+        }
+
+        // Assert
+        Assert.That(tooFar, Is.Empty);
     }
 
     [Test]

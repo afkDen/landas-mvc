@@ -5,6 +5,7 @@ using Landas.Web.Models.Entities;
 using Landas.Web.Services;
 using Landas.Web.Services.Hatid;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Landas.Tests.Services;
 
@@ -179,25 +180,6 @@ public class HatidServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task RemoveExpired_TakesTheMessageSignUpsWithTheShare()
-    {
-        // Arrange
-        var walk = await StartAsync();
-        Db.HatidSubscribers.Add(new HatidSubscriber
-        {
-            ShareId = walk.Id, Endpoint = "https://push.example/1", P256dh = "a", Auth = "b", CreatedAt = App.Clock.GetUtcNow()
-        });
-        await Db.SaveChangesAsync();
-        App.Clock.Advance(HatidTiming.LongestShare);
-
-        // Act
-        await Hatid.RemoveExpiredAsync();
-
-        // Assert
-        Assert.That(await Reload().HatidSubscribers.AnyAsync(s => s.ShareId == walk.Id), Is.False);
-    }
-
-    [Test]
     public async Task View_CountsEachBrowserOnce()
     {
         // Arrange
@@ -285,6 +267,43 @@ public class HatidServiceTests : DatabaseTest
         var result = await Hatid.StartAsync(user.Id, Request(SealedBox.RandomText(16), SealedBox.RandomText(32), hours));
 
         Assert.That(result.MessageKey, Is.EqualTo("hatid_error_arrive"));
+    }
+
+    [Test]
+    public async Task Start_AFourthWalk_IsRefusedUntilOneHasEnded()
+    {
+        // Arrange
+        var owner = (await AddUserAsync()).Id;
+        var first = await StartAsync(ownerId: owner);
+        await StartAsync(ownerId: owner);
+        await StartAsync(ownerId: owner);
+
+        // Act
+        var fourth = await Hatid.StartAsync(owner, Request(SealedBox.RandomText(16), SealedBox.RandomText(32)));
+        await Hatid.EndAsync(owner, first.Id, HatidEndReason.Arrived);
+        var afterOneEnded = await Hatid.StartAsync(owner, Request(SealedBox.RandomText(16), SealedBox.RandomText(32)));
+
+        // Assert
+        Assert.That((fourth.Error, fourth.MessageKey), Is.EqualTo((ServiceError.Conflict, "hatid_error_many")));
+        Assert.That(afterOneEnded.Succeeded, Is.True);
+    }
+
+    [Test]
+    public async Task Start_ManyAtTheSameMoment_NeverPassesTheLimit()
+    {
+        // Arrange
+        var owner = (await AddUserAsync()).Id;
+
+        // Act: each start has its own database session, like separate requests.
+        await Task.WhenAll(Enumerable.Range(0, 6).Select(async _ =>
+        {
+            await using var scope = App.Services.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<IHatidService>()
+                .StartAsync(owner, Request(SealedBox.RandomText(16), SealedBox.RandomText(32)));
+        }));
+
+        // Assert
+        Assert.That(await Db.HatidShares.CountAsync(s => s.OwnerId == owner), Is.InRange(1, 3));
     }
 
     private async Task<Walk> StartAsync(double arriveInHours = 1, Guid? ownerId = null)
