@@ -1,0 +1,63 @@
+# Pushing a tag such as v1.0.0 tests that commit, then publishes a GitHub release with the ZIP files.
+# Started by hand, it does everything except publishing.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zip:
+    name: Test and make the ZIP files
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    services:
+      sql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: 'Y'
+          # Throwaway password for a database that lives only as long as this job.
+          MSSQL_SA_PASSWORD: Ci-only-Passw0rd
+        ports: ['1433:1433']
+    env:
+      TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.0.0' }}
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Test and write the reports
+        env:
+          ConnectionStrings__DefaultConnection: Server=localhost,1433;Database=LandasCi;User Id=sa;Password=Ci-only-Passw0rd;TrustServerCertificate=True
+        run: |
+          dotnet test Landas.sln -c Release --logger "html;LogFileName=tests.html" --collect "XPlat Code Coverage" --results-directory "$RUNNER_TEMP/results"
+          mkdir -p "$RUNNER_TEMP/report"
+          cp "$RUNNER_TEMP/results/tests.html" "$RUNNER_TEMP/report/"
+          dotnet tool install dotnet-reportgenerator-globaltool --version 5.6.3 --tool-path "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/reportgenerator" "-reports:$RUNNER_TEMP/results/*/coverage.cobertura.xml" "-targetdir:$RUNNER_TEMP/coverage" "-reporttypes:HtmlSummary" "-filefilters:-*Migrations*;-*.g.cs"
+          cp "$RUNNER_TEMP/coverage/summary.html" "$RUNNER_TEMP/report/coverage.html"
+      - name: Make the ZIP files
+        shell: pwsh
+        run: ./scripts/make-zip.ps1 -Version ($env:TAG -replace '^v') -Out dist -Reports "$env:RUNNER_TEMP/report"
+      - name: The full ZIP builds without internet
+        run: |
+          mkdir "$RUNNER_TEMP/try" && unzip -q "dist/Landas-${TAG#v}.zip" -d "$RUNNER_TEMP/try"
+          cd "$RUNNER_TEMP"/try/Landas-*
+          NUGET_PACKAGES="$RUNNER_TEMP/try/cache" dotnet build Landas.sln -c Release
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum *.zip > SHA256SUMS.txt)
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --title "LANDAS ${TAG#v}" --notes-file docs/release-notes.md
