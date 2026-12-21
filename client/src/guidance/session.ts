@@ -190,6 +190,9 @@ export function watchWalk(
   }
   function lost(error?: GeolocationPositionError) {
     if (!active) return;
+    // Phones send "position unavailable" or "timeout" for a moment under weak signal. A fix that is still fresh stands;
+    // the timer set with it reports a signal that is really gone.
+    if (error && error.code !== 1 && fix && Date.now() - fix.timestamp < 15000) return;
     fix = undefined;
     losses++;
     if (routing !== 'pending') routing = undefined;

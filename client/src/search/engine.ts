@@ -71,7 +71,7 @@ export interface SearchOptions {
   limit?: number;
 }
 
-export type ReadFile = (path: string, opts: { keep?: boolean }) => Promise<DataFile>;
+export type ReadFile = (path: string) => Promise<DataFile>;
 
 interface Loaded {
   body: Columns;
@@ -184,7 +184,7 @@ export class SearchEngine {
 
   private gazetteer() {
     this.gaz ??= (async () => {
-      const file = await this.read(GAZETTEER, { keep: true });
+      const file = await this.read(GAZETTEER);
       const g = await decodeJson<GazetteerBody>(file.bytes);
       this.terms = g.terms;
       this.stop = new Set(g.stopwords);
@@ -221,7 +221,7 @@ export class SearchEngine {
       return p;
     }
     p = (async () => {
-      const file = await this.read(shardPath(z, x, y), {});
+      const file = await this.read(shardPath(z, x, y));
       return this.build(await decodeJson<Columns>(file.bytes), file.from);
     })();
     p.catch(() => this.shards.delete(key));
@@ -236,7 +236,8 @@ export class SearchEngine {
     await this.gazetteer();
   }
 
-  async search(query: string, o: SearchOptions = {}): Promise<SearchResponse> {
+  /** `areas`: a town named in the query moves the search there. */
+  async search(query: string, o: SearchOptions = {}, areas = true): Promise<SearchResponse> {
     const limit = o.limit ?? 8;
     const empty = (offline = false): SearchResponse => ({ query, results: [], incomplete: offline, offline });
     let gz: Awaited<ReturnType<SearchEngine['gazetteer']>>;
@@ -254,7 +255,7 @@ export class SearchEngine {
     let focusBox: BBox | null = null;
     let qualifier: number | null = null;
     let rest: string[] = tokens;
-    for (let len = Math.min(4, tokens.length - 1); len >= 1 && qualifier === null; len--) {
+    for (let len = areas ? Math.min(4, tokens.length - 1) : 0; len >= 1 && qualifier === null; len--) {
       for (const start of qualifierStarts(tokens.length - len)) {
         const hits = gz.qualifiers.get(tokens.slice(start, start + len).join(' '));
         if (!hits?.length) continue;
@@ -294,6 +295,13 @@ export class SearchEngine {
         }
       }),
     );
+
+    // Nothing of the named town can be read, but the places in view may be on this device: "San Roque Barangay Hall" is around the
+    // corner, and San Roque is also a town far away.
+    if (qualifier !== null && sets.length === 1 && (o.bbox || o.near)) {
+      const inView = await this.search(query, o, false);
+      return { ...inView, incomplete: incomplete || inView.incomplete, offline: offline || inView.offline };
+    }
 
     type Scored = SearchResult & { score: number; far: boolean };
     const onlyPlaceWords = tokens.every((t) => this.placeWords.has(t));

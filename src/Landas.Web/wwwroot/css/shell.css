@@ -296,3 +296,6 @@ html[data-text='double'] .choice-size[data-size='double'] { font-size: 1.5rem; }
 .pic-card { fill: var(--card); stroke: var(--card-line); }
 .pic-text { stroke: var(--ink); stroke-width: 3; }
 .pic-button { fill: var(--tayum); }
+
+/* A page opened from the phone's own copy knows no account, and signing in needs a signal. */
+html[data-kept-page] .app-nav-account { display: none; }

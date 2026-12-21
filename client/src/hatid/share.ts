@@ -6,7 +6,8 @@ import { useSyncExternalStore } from 'react';
  */
 export type SharedNow = { sharing: boolean; ended: 'arrived' | 'stopped' | null };
 
-function kept(): boolean {
+/** Also before the page's own sharing script has said so. */
+export function isSharing(): boolean {
   try {
     return localStorage.getItem('landas-hatid-share-v1') !== null;
   } catch {
@@ -14,7 +15,7 @@ function kept(): boolean {
   }
 }
 
-let now: SharedNow = { sharing: kept(), ended: null };
+let now: SharedNow = { sharing: isSharing(), ended: null };
 
 function subscribe(listener: () => void) {
   const hear = (event: Event) => {

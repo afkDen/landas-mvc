@@ -29,6 +29,8 @@ public class StaticPagesTests
     [TestCase("/privacy")]
     [TestCase("/safety")]
     [TestCase("/about/data")]
+    [TestCase("/offline")]
+    [TestCase("/offline/no-signal")]
     public async Task Page_Opens(string address)
     {
         var response = await _client.GetAsync(address);
@@ -100,6 +102,18 @@ public class StaticPagesTests
         var response = await _client.PostAsync("/settings/language", form);
 
         Assert.That(response.Headers.Location?.OriginalString, Is.EqualTo("/you"));
+    }
+
+    [Test]
+    public async Task ServiceWorker_MayServeTheWholeSite()
+    {
+        var response = await _client.GetAsync("/app/sw.js");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Headers.GetValues("Service-Worker-Allowed"), Is.EqualTo(new[] { "/" }));
+        });
     }
 
     [Test]

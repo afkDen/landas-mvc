@@ -222,7 +222,7 @@ function Conditions({ plan, profile }: { plan: Plan; profile: Profile }) {
   return (
     <>
       <div className="walk-chips">
-        <Link className="ls-chip is-on" to={pages.needs}>
+        <Link className="ls-chip is-on" to={pages.needs('/plan')}>
           <Icon name={profileIcon(profile.base)} />
           <span className="visually-hidden">{m.atlas_trip_profile()}</span>
           <span>{activeProfileName() ?? message(profile.nameKey)}</span>

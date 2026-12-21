@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { pages } from '../app/nav';
 import { m } from '../i18n';
 import type { Profile } from '../routing/types';
@@ -16,6 +16,7 @@ const BASE = {
 export function NeedsRow({ profile, name }: { profile: Profile; name?: string }) {
   const [icon, baseName, summary] = BASE[profile.base];
   const title = name ?? baseName();
+  const { pathname } = useLocation();
   return (
     <div className="ls-needs">
       <Icon name={icon} />
@@ -23,7 +24,7 @@ export function NeedsRow({ profile, name }: { profile: Profile; name?: string })
         <b>{title}</b>
         <span>{summary()}</span>
       </span>
-      <Link className="ls-link" to={pages.needs} aria-label={`${m.shell_needs_change()}: ${m.shell_needs_label()}, ${title}`}>
+      <Link className="ls-link" to={pages.needs(pathname)} aria-label={`${m.shell_needs_change()}: ${m.shell_needs_label()}, ${title}`}>
         {m.shell_needs_change()}
       </Link>
     </div>

@@ -78,7 +78,8 @@ public class StationService(ApplicationDbContext db, IAreaAccess access, IActivi
         }
 
         return ServiceResult<StationView>.Ok(new StationView(
-            station.Slug, station.Name, station.LineName, station.Area?.Name, Views(station), await IsAdminAsync(userId, cancellationToken)));
+            station.Slug, station.Name, station.LineName, station.Area?.Name, Views(station), await IsAdminAsync(userId, cancellationToken),
+            OnMap: station.Area?.IsDemo != true));
     }
 
     public async Task<ServiceResult<FacilityPage>> GetFacilityAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)

@@ -17,15 +17,19 @@ namespace Landas.Web.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class NeedsController(IWalkingProfileService needs, ICurrentUser currentUser, IStringLocalizer text) : Controller
 {
-    /// <summary>Signed-out visitors see the ready-made sets and a way to sign in.</summary>
+    /// <summary>
+    /// Without an account a ready-made set can be used too: the page keeps the choice on the phone. <c>?back=</c> is the
+    /// map screen that asked, and choosing a set returns there.
+    /// </summary>
     [AllowAnonymous]
     [HttpGet("")]
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(string? back, CancellationToken cancellationToken)
     {
+        back = Url.IsLocalUrl(back) ? back : null;
         if (currentUser.Id is not { } userId)
         {
             var standard = WalkingStandards.For(WalkingBase.Standard);
-            return View(new NeedsPage(false, WalkingBase.Standard, null, [], LimitWords.Lines(WalkingBase.Standard, standard.Limits, text), MissingDataChoice.Optimistic));
+            return View(new NeedsPage(false, WalkingBase.Standard, null, [], LimitWords.Lines(WalkingBase.Standard, standard.Limits, text), MissingDataChoice.Optimistic, back));
         }
 
         var overview = await needs.GetOverviewAsync(userId, cancellationToken);
@@ -33,16 +37,21 @@ public class NeedsController(IWalkingProfileService needs, ICurrentUser currentU
         var shownBase = overview.Active?.Base ?? overview.Base;
         return View(new NeedsPage(
             true, overview.Base, overview.Active, overview.Own, LimitWords.Lines(shownBase, limits, text),
-            overview.Active?.MissingData ?? MissingDataChoice.Optimistic));
+            overview.Active?.MissingData ?? MissingDataChoice.Optimistic, back));
     }
 
     /// <summary>One of the ready-made sets becomes the one in use.</summary>
     [HttpPost("ready/{walkingBase}")]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(RateLimits.Write)]
-    public async Task<IActionResult> UseReadyMade(WalkingBase walkingBase, CancellationToken cancellationToken)
+    public async Task<IActionResult> UseReadyMade(WalkingBase walkingBase, string? back, CancellationToken cancellationToken)
     {
         var result = await needs.UseReadyMadeAsync(currentUser.RequireId(), walkingBase, cancellationToken);
+        if (result.Succeeded && Url.IsLocalUrl(back))
+        {
+            return LocalRedirect(back);
+        }
+
         TempData[result.Succeeded ? "Success" : "Error"] = result.Succeeded ? "needs_in_use" : result.MessageKey;
         return RedirectToAction(nameof(Index));
     }

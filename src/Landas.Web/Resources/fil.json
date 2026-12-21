@@ -1394,5 +1394,12 @@
   "mapathon_error_streets_read": "Hindi namin mabasa ang listahan ng kalye.",
   "mapathon_error_streets_bad": "May kalyeng hindi tama sa listahan. Hingin muli sa mapa ang listahan.",
   "mapathon_error_streets_outside": "May kalye sa listahan na nasa labas ng area mo.",
-  "mapathon_error_streets_twice": "May kalyeng dalawang beses na nasa listahan."
+  "mapathon_error_streets_twice": "May kalyeng dalawang beses na nasa listahan.",
+  "offline_page_title": "Wala kang signal",
+  "offline_page_body": "Kailangan ng signal ang pahinang ito. Gumagana pa rin ang mapa at ang mga naka-save mong lugar.",
+  "offline_open_map": "Buksan ang mapa",
+  "needs_phone_title": "Pumili ng gagamitin sa teleponong ito",
+  "needs_phone_body": "Mananatili sa teleponong ito ang pinili mo. Kapag may account ka, maaari kang magtakda at mag-save ng sarili mong mga limitasyon.",
+  "needs_phone_script": "Kailangan ng JavaScript para pumili nang walang account. Maaari ka ring mag-sign in.",
+  "needs_phone_blocked": "Hinaharang ng browser na ito ang storage kaya hindi mase-save ang pinili mo. Mag-sign in na lang."
 }

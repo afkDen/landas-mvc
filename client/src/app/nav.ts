@@ -1,8 +1,10 @@
 /** Addresses of the server's own pages that the map screens lead to. */
 export const pages = {
   saved: '/saved',
+  offline: '/offline',
   hatid: '/hatid',
-  needs: '/needs',
+  /** Your needs, with the way back to this screen. */
+  needs: (backTo: string) => `/needs?back=${encodeURIComponent(backTo)}`,
   settings: '/settings',
   aboutData: '/about/data',
   coverage: '/about/coverage',
