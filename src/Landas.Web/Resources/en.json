@@ -1401,5 +1401,10 @@
   "needs_phone_title": "Choose a set to use on this phone",
   "needs_phone_body": "Your choice stays on this phone. With an account you can set and keep your own limits.",
   "needs_phone_script": "Choosing without an account needs JavaScript. You can also sign in.",
-  "needs_phone_blocked": "This browser blocks storage, so your choice can't be kept. Sign in instead."
+  "needs_phone_blocked": "This browser blocks storage, so your choice can't be kept. Sign in instead.",
+  "station_report_staff": "The station staff gave news about this today, so theirs stays for now.",
+  "account_passkey_password_hint": "So nobody else can add one on your phone.",
+  "report_photo_error_daily": "You sent many photos today. Try again tomorrow, or send the report without a photo.",
+  "hatid_error_many": "You are already sharing 3 walks. Stop one first.",
+  "community_settle_own": "You answered for this street yourself, so another moderator decides."
 }

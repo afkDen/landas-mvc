@@ -33,6 +33,11 @@ public class AccountController(
     [EnableRateLimiting(RateLimits.Register)]
     public async Task<IActionResult> Register(RegisterForm form, CancellationToken cancellationToken)
     {
+        if (currentUser.IsSignedIn)
+        {
+            return RedirectToAction(nameof(Manage));
+        }
+
         if (!ModelState.IsValid)
         {
             return View(form);
@@ -134,7 +139,7 @@ public class AccountController(
 
     [HttpPost("password")]
     [ValidateAntiForgeryToken]
-    [EnableRateLimiting(RateLimits.SignIn)]
+    [EnableRateLimiting(RateLimits.PasswordCheck)]
     public async Task<IActionResult> Password(ChangePasswordForm form)
     {
         if (!ModelState.IsValid)
@@ -161,7 +166,7 @@ public class AccountController(
 
     [HttpPost("codes")]
     [ValidateAntiForgeryToken]
-    [EnableRateLimiting(RateLimits.SignIn)]
+    [EnableRateLimiting(RateLimits.PasswordCheck)]
     public async Task<IActionResult> Codes(ConfirmPasswordForm form, CancellationToken cancellationToken)
     {
         if (!await IsConfirmedAsync(form))
@@ -186,7 +191,7 @@ public class AccountController(
 
     [HttpPost("delete")]
     [ValidateAntiForgeryToken]
-    [EnableRateLimiting(RateLimits.SignIn)]
+    [EnableRateLimiting(RateLimits.PasswordCheck)]
     public async Task<IActionResult> Delete(ConfirmPasswordForm form, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)

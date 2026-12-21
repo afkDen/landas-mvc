@@ -1,6 +1,7 @@
 using Landas.Web.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.ValueGeneration;
 
 namespace Landas.Web.Data.Configurations;
 
@@ -30,11 +31,14 @@ public class ReportConfiguration : IEntityTypeConfiguration<Report>
 {
     public void Configure(EntityTypeBuilder<Report> builder)
     {
+        // Random, because the usual ids for SQL Server go up and would tell which report came first.
+        builder.Property(r => r.Id).HasValueGenerator<GuidValueGenerator>();
         builder.Property(r => r.KindCode).HasMaxLength(40);
         builder.Property(r => r.AreaCode).HasMaxLength(10);
         builder.Property(r => r.StreetKey).HasMaxLength(64);
         builder.Property(r => r.Note).HasMaxLength(500);
         builder.Property(r => r.Location).HasColumnType("geography");
+        builder.Property(r => r.PublicLocation).HasColumnType("geography");
         builder.Property(r => r.RowVersion).IsRowVersion();
         builder.HasOne(r => r.Reporter).WithMany().HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.ClientSetNull);
         builder.HasOne(r => r.Kind).WithMany().HasForeignKey(r => r.KindCode).OnDelete(DeleteBehavior.Restrict);
@@ -62,9 +66,11 @@ public class ReportPhotoConfiguration : IEntityTypeConfiguration<ReportPhoto>
 {
     public void Configure(EntityTypeBuilder<ReportPhoto> builder)
     {
+        builder.Property(p => p.Id).HasValueGenerator<GuidValueGenerator>();
         builder.Property(p => p.ContentType).HasMaxLength(20);
         builder.Property(p => p.RowVersion).IsRowVersion();
         builder.HasOne(p => p.Report).WithOne(r => r.Photo).HasForeignKey<ReportPhoto>(p => p.ReportId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(p => p.UploadedBy).WithMany().HasForeignKey(p => p.UploadedById).OnDelete(DeleteBehavior.ClientSetNull);
         builder.HasIndex(p => new { p.Status, p.CreatedAt });
         builder.ToTable(t => t.HasCheckConstraint("CK_ReportPhotos_Size", $"DATALENGTH([Content]) BETWEEN 1 AND {ReportPhoto.MaxBytes}"));
     }

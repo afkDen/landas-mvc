@@ -1,3 +1,4 @@
+using System.Net;
 using Landas.Tests.Support;
 using Landas.Web.Services;
 using Landas.Web.Services.Accounts;
@@ -54,21 +55,67 @@ public class AccountServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task Five_wrong_passwords_lock_the_account_even_for_the_right_one()
+    public async Task Five_wrong_passwords_make_that_address_wait_but_nobody_else()
     {
         // Arrange
         var user = await AddUserAsync();
-
-        // Act
+        ComeFrom("203.0.113.5");
         for (var i = 0; i < 5; i++)
         {
             await Accounts.SignInAsync(user.UserName!, "wrong password", false);
         }
 
-        var result = await Accounts.SignInAsync(user.UserName!, Password, false);
+        // Act
+        var sameAddress = await Accounts.SignInAsync(user.UserName!, Password, false);
+        ComeFrom("198.51.100.7");
+        var atHome = await Accounts.SignInAsync(user.UserName!, Password, false);
+        ComeFrom("203.0.113.5");
+        App.Clock.Advance(SignInTries.Wait);
+        var later = await Accounts.SignInAsync(user.UserName!, Password, false);
 
         // Assert
-        Assert.That(result.MessageKey, Is.EqualTo("account_error_locked"));
+        Assert.That(sameAddress.MessageKey, Is.EqualTo("account_error_locked"));
+        Assert.That(atHome.Succeeded, Is.True, "a stranger cannot keep the person out");
+        Assert.That(later.Succeeded, Is.True);
+    }
+
+    [Test]
+    public async Task Tries_for_a_name_nobody_has_are_answered_the_same_way()
+    {
+        // Arrange
+        var user = await AddUserAsync();
+
+        async Task<List<string?>> TryAsync(string userName)
+        {
+            var answers = new List<string?>();
+            for (var i = 0; i < 7; i++)
+            {
+                answers.Add((await Accounts.SignInAsync(userName, "wrong password", false)).MessageKey);
+            }
+
+            return answers;
+        }
+
+        // Act
+        var known = await TryAsync(user.UserName!);
+        var unknown = await TryAsync("no_such_walker");
+
+        // Assert
+        Assert.That(unknown, Is.EqualTo(known));
+        Assert.That(known.Last(), Is.EqualTo("account_error_locked"));
+    }
+
+    [Test]
+    public async Task Wrong_passwords_while_signed_in_do_not_stop_a_later_sign_in()
+    {
+        var user = await AddUserAsync();
+
+        for (var i = 0; i < 8; i++)
+        {
+            await Accounts.CheckPasswordAsync(user.Id, "wrong password");
+        }
+
+        Assert.That((await Accounts.SignInAsync(user.UserName!, Password, false)).Succeeded, Is.True);
     }
 
     [Test]
@@ -84,7 +131,7 @@ public class AccountServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task A_recovery_code_sets_a_new_password_once_and_unlocks_the_account()
+    public async Task A_recovery_code_sets_a_new_password_once_and_ends_the_wait()
     {
         // Arrange
         var user = await AddUserAsync();
@@ -135,6 +182,9 @@ public class AccountServiceTests : DatabaseTest
         Assert.That(await codes.FindOwnerAsync(old), Is.Null);
         Assert.That(await codes.FindOwnerAsync(fresh), Is.EqualTo(user.Id));
     }
+
+    private void ComeFrom(string address) =>
+        Get<IHttpContextAccessor>().HttpContext!.Connection.RemoteIpAddress = IPAddress.Parse(address);
 
     [Test]
     public async Task Changing_the_password_needs_the_current_one()

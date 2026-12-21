@@ -45,6 +45,42 @@ public class AccountDataServiceTests : DatabaseTest
     }
 
     [Test]
+    public async Task A_photo_goes_with_the_person_who_sent_it_not_with_the_reporter()
+    {
+        // Arrange: each of them sent a photo for the other one's report.
+        var (user, neighbor) = (await AddUserAsync(), await AddUserAsync());
+        var (own, others) = (await AddPhotoAsync(user, neighbor), await AddPhotoAsync(neighbor, user));
+
+        // Act
+        var export = Encoding.UTF8.GetString(await Get<IAccountDataService>().ExportAsync(user.Id));
+        await Get<IAccountDataService>().DeleteAsync(user.Id, Password);
+
+        // Assert
+        Assert.That(export, Does.Contain(own.Id.ToString()).And.Not.Contain(others.Id.ToString()));
+        var left = await Reload().ReportPhotos.Where(p => p.Id == own.Id || p.Id == others.Id).Select(p => p.Id).ToListAsync();
+        Assert.That(left, Is.EqualTo(new[] { others.Id }));
+    }
+
+    [Test]
+    public async Task News_about_an_elevator_is_in_the_export_and_loses_its_name_with_the_account()
+    {
+        // Arrange
+        var user = await AddUserAsync();
+        var elevator = await Db.Facilities.FirstAsync(f => f.Kind == FacilityKind.Elevator);
+        (elevator.Status, elevator.Source, elevator.UpdatedById) = (FacilityStatus.Working, FacilitySource.Walker, user.Id);
+        await Db.SaveChangesAsync();
+
+        // Act
+        var export = Encoding.UTF8.GetString(await Get<IAccountDataService>().ExportAsync(user.Id));
+        await Get<IAccountDataService>().DeleteAsync(user.Id, Password);
+
+        // Assert
+        Assert.That(export, Does.Contain(elevator.Key));
+        var row = await Reload().Facilities.SingleAsync(f => f.Id == elevator.Id);
+        Assert.That((row.Status, row.UpdatedById), Is.EqualTo((FacilityStatus.Working, (Guid?)null)));
+    }
+
+    [Test]
     public async Task Delete_needs_the_password()
     {
         var user = await AddUserAsync();
@@ -89,6 +125,22 @@ public class AccountDataServiceTests : DatabaseTest
         Assert.That(json, Does.Not.Contain(user.PasswordHash).And.Not.Contain(codeHash).And.Not.Contain("write-token"));
     }
 
+    private async Task<ReportPhoto> AddPhotoAsync(ApplicationUser sender, ApplicationUser reporter)
+    {
+        var photo = new ReportPhoto
+        {
+            Content = [1, 2, 3], ContentType = "image/jpeg", CreatedAt = App.Clock.GetUtcNow(), UploadedById = sender.Id,
+            Report = new Report
+            {
+                ReporterId = reporter.Id, KindCode = "no_curb_ramp", Tier = ProblemTier.Permanent, Status = ReportStatus.Verified,
+                Location = GeoShapes.Point(120.98, 14.58), CreatedAt = App.Clock.GetUtcNow()
+            }
+        };
+        Db.ReportPhotos.Add(photo);
+        await Db.SaveChangesAsync();
+        return photo;
+    }
+
     private async Task AddRowsForAsync(ApplicationUser user, ApplicationUser neighbor)
     {
         var now = App.Clock.GetUtcNow();
@@ -105,8 +157,7 @@ public class AccountDataServiceTests : DatabaseTest
         Db.HatidShares.Add(new HatidShare
         {
             Id = Guid.NewGuid().ToString("N")[..22], OwnerId = user.Id, WriteTokenHash = "write-token",
-            CreatedAt = now, UpdatedAt = now, ExpiresAt = now.AddHours(1),
-            Subscribers = [new HatidSubscriber { Endpoint = "https://push.example/1", CreatedAt = now }]
+            CreatedAt = now, UpdatedAt = now, ExpiresAt = now.AddHours(1)
         });
         Db.Reports.Add(new Report
         {
@@ -119,7 +170,7 @@ public class AccountDataServiceTests : DatabaseTest
             Note = "near the gate",
             CreatedAt = now,
             Votes = [new ReportVote { UserId = neighbor.Id, Kind = VoteKind.StillThere, Weight = 1, CreatedAt = now }],
-            Photo = new ReportPhoto { Content = [1, 2, 3], ContentType = "image/jpeg", CreatedAt = now },
+            Photo = new ReportPhoto { Content = [1, 2, 3], ContentType = "image/jpeg", CreatedAt = now, UploadedById = user.Id },
             Repair = new Repair
             {
                 AreaCode = Manila, OfficerId = user.Id, CreatedAt = now, UpdatedAt = now,

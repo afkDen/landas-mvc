@@ -22,8 +22,14 @@ public class PhotoCleaner : IPhotoCleaner
     private const int MaxEdge = 1600;
     private const int MinEdge = 64;
 
-    /// <summary>A small file can unpack into a huge picture, so the size is checked before opening it.</summary>
-    private const long MaxPixels = 50_000_000;
+    /// <summary>
+    /// A small file can unpack into a huge picture, so the size is checked before opening it. Phones make photos of 12 to
+    /// 24 million pixels, and each million takes 4 MB of memory once opened.
+    /// </summary>
+    private const long MaxPixels = 25_000_000;
+
+    /// <summary>Two pictures open at a time. The next one waits, so a burst of uploads cannot use up the memory.</summary>
+    private static readonly SemaphoreSlim Places = new(2, 2);
 
     private static readonly int[] Qualities = [85, 75, 60, 45];
 
@@ -34,9 +40,22 @@ public class PhotoCleaner : IPhotoCleaner
             return Refuse("report_photo_error_large");
         }
 
-        using var upload = new MemoryStream((int)file.Length);
-        await file.CopyToAsync(upload, cancellationToken);
-        upload.Position = 0;
+        await Places.WaitAsync(cancellationToken);
+        try
+        {
+            using var upload = new MemoryStream((int)file.Length);
+            await file.CopyToAsync(upload, cancellationToken);
+            upload.Position = 0;
+            return Clean(upload);
+        }
+        finally
+        {
+            Places.Release();
+        }
+    }
+
+    private static ServiceResult<CleanPhoto> Clean(MemoryStream upload)
+    {
         using var codec = SKCodec.Create(upload);
         if (codec is null
             || codec.EncodedFormat is not (SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Png or SKEncodedImageFormat.Webp)

@@ -12,7 +12,7 @@ namespace Landas.Web.Controllers;
 [Route("reports/photos/{id:guid}")]
 public class ReportPhotosController(IReportPhotoService photos, ICurrentUser currentUser) : Controller
 {
-    [HttpGet("")]
+    [HttpGet(""), EnableRateLimiting(RateLimits.Read)]
     public async Task<IActionResult> Show(Guid id, CancellationToken cancellationToken)
     {
         var photo = await photos.GetAsync(id, currentUser.Id, cancellationToken);

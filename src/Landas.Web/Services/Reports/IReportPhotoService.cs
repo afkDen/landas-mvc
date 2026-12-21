@@ -3,7 +3,7 @@ using Landas.Web.Models.Entities;
 namespace Landas.Web.Services.Reports;
 
 /// <summary>A stored picture, ready to send.</summary>
-/// <param name="IsPublic">Everyone may see it. Otherwise only its reporter and the moderators of the area.</param>
+/// <param name="IsPublic">Everyone may see it. Otherwise only who sent it and the moderators of the area.</param>
 public sealed record PhotoFile(byte[] Content, string ContentType, bool IsPublic);
 
 public interface IReportPhotoService

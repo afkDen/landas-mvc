@@ -33,6 +33,14 @@ To create the database yourself instead, run `dotnet tool restore`, `dotnet rest
 
 The connection string is in `src/Landas.Web/appsettings.json`. To use another SQL Server, set `ConnectionStrings__DefaultConnection` as an environment variable. To look at the data, connect SSMS to `(localdb)\MSSQLLocalDB`.
 
+The app answers only on `localhost`. To host it somewhere else, change these settings in `appsettings.json` or as environment variables:
+
+| Setting | What to put there |
+|---|---|
+| `AllowedHosts` | The host name of the site |
+| `Passkeys__Domain` | The same name. Passkeys made for another name stop working |
+| `ForwardedHeaders__KnownProxies__0` | The address of the proxy in front of the app, if there is one. Without it all visitors count as one address |
+
 ## Test it
 
 ```bash

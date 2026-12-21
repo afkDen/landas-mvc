@@ -9,6 +9,7 @@ namespace Landas.Web.Areas.Admin.Controllers;
 /// <summary>What every admin page shares: only admins may open it.</summary>
 [Area("Admin")]
 [Authorize(Roles = nameof(StaffRole.Admin))]
+[TypeFilter<AdminsNowFilter>]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public abstract class AdminController(ICurrentUser currentUser) : Controller
 {

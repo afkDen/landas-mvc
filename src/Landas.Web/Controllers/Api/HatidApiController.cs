@@ -66,6 +66,7 @@ public class HatidApiController(IHatidService hatid, ICurrentUser currentUser, I
 
     [AllowAnonymous]
     [HttpGet("{id}")]
+    [EnableRateLimiting(RateLimits.Read)]
     public async Task<IActionResult> View(
         string id, [FromHeader(Name = "X-Hatid-Viewer")] string? viewer, CancellationToken cancellationToken)
     {

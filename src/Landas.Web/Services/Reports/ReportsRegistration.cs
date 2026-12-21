@@ -14,6 +14,7 @@ public static class ReportsRegistration
         services.AddScoped<IReportPhotoService, ReportPhotoService>();
         services.AddScoped<IModerationService, ModerationService>();
         services.AddScoped<IReportExpiry, ReportExpiry>();
+        services.AddSingleton<PhotoLimit>();
         services.AddSingleton<IPhotoCleaner, PhotoCleaner>();
         services.AddHostedService<ReportExpiryJob>();
         return services;

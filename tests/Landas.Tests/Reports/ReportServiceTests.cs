@@ -73,6 +73,29 @@ public class ReportServiceTests : ReportDatabaseTest
         Assert.That(kept.Photo, Is.Not.Null);
     }
 
+    [Test]
+    public async Task Photo_SentWithAJoinedReport_BelongsToWhoSentIt()
+    {
+        // Arrange
+        var (first, second) = (await AddWalkerAsync(), await AddWalkerAsync());
+        var spot = NewSpot();
+        await AddReportAsync(first.Id, spot: spot);
+        var form = Form(spot);
+        form.Photo = Upload(MakePicture(100, 100));
+
+        // Act
+        var joined = await Reports.CreateAsync(second.Id, form);
+
+        // Assert: until it is approved only the sender sees it, not the person whose report it joined.
+        var photo = await Reload().ReportPhotos.AsNoTracking().SingleAsync(p => p.ReportId == joined.Value.ShownId);
+        var photos = Get<IReportPhotoService>();
+        Assert.That(photo.UploadedById, Is.EqualTo(second.Id));
+        Assert.That(await photos.GetAsync(photo.Id, second.Id), Is.Not.Null);
+        Assert.That(await photos.GetAsync(photo.Id, first.Id), Is.Null);
+        Assert.That((await Reports.GetDetailsAsync(joined.Value.ShownId, second.Id))!.Photo, Is.Not.Null);
+        Assert.That((await Reports.GetDetailsAsync(joined.Value.ShownId, first.Id))!.Photo, Is.Null);
+    }
+
     [TestCase("blocked_sidewalk", 24, true)]
     [TestCase("blocked_sidewalk", 26, false)]
     [TestCase("no_curb_ramp", 14, true)]
@@ -200,6 +223,35 @@ public class ReportServiceTests : ReportDatabaseTest
     }
 
     [Test]
+    public async Task List_IsTheSameFromEverySpotInsideOneRoundedSquare()
+    {
+        // Arrange: reports a few meters apart, right where the list ends 2 km north of the visitor.
+        var square = (Latitude: 14.5, Longitude: 121.03);
+        for (var i = 0; i < 6; i++)
+        {
+            await AddReportAsync(null, spot: (square.Latitude + 0.01796 + i * 0.00006, square.Longitude + i * 0.00003), areaCode: Makati);
+        }
+
+        // Act: someone tries to find the real spots by asking from slightly different places.
+        var answers = new List<Guid[]>();
+        foreach (var north in new[] { -0.00009, -0.00004, 0, 0.00005, 0.00009 })
+        {
+            foreach (var east in new[] { -0.00009, 0, 0.00009 })
+            {
+                var page = await Reports.GetListAsync(new ReportFilter
+                {
+                    Kind = "blocked_sidewalk", Latitude = square.Latitude + north, Longitude = square.Longitude + east
+                });
+                answers.Add([.. page.Reports.Select(r => r.Id)]);
+            }
+        }
+
+        // Assert
+        Assert.That(answers[0], Is.Not.Empty.And.Length.LessThan(6), "the edge of the list runs between these reports");
+        Assert.That(answers, Is.All.EqualTo(answers[0]));
+    }
+
+    [Test]
     public async Task List_FiltersByKindAreaStateAndDistance()
     {
         // Arrange: no other test here lists floods.
@@ -283,6 +335,54 @@ public class ReportServiceTests : ReportDatabaseTest
         var report = await Reload().Reports.SingleAsync(r => r.Id == sent.Value.Id);
         Assert.That((report.Note, report.Tier, report.Status, report.ExpiresAt),
             Is.EqualTo(("changed", ProblemTier.Permanent, ReportStatus.Pending, (DateTimeOffset?)null)));
+    }
+
+    [Test]
+    public async Task Edit_FromAnOldPage_IsRefusedBeforeThePhotoIsOpened()
+    {
+        // Arrange
+        var walker = await AddWalkerAsync();
+        var report = await AddReportAsync(walker.Id);
+        var oldPage = (await Reports.GetForEditAsync(walker.Id, report.Id)).Value;
+        report.Note = "from another tab";
+        await Db.SaveChangesAsync();
+        Reload();
+
+        // Act: opening this file would complain about the file, not about the page.
+        oldPage.Photo = Upload("not a picture"u8.ToArray());
+        var result = await Reports.UpdateAsync(walker.Id, report.Id, oldPage);
+
+        // Assert
+        Assert.That(result.MessageKey, Is.EqualTo("report_error_changed"));
+    }
+
+    [Test]
+    public async Task PhotosOfOneDay_AreLimited_AlsoWhenAReportIsOnlyChanged()
+    {
+        // Arrange: everything but the last photo of the day is used up.
+        var (walker, neighbor) = (await AddWalkerAsync(), await AddWalkerAsync());
+        var sent = await Reports.CreateAsync(walker.Id, Form(NewSpot()));
+        for (var i = 0; i < PhotoLimit.PhotosPerDay - 1; i++)
+        {
+            Get<PhotoLimit>().TryTake(walker.Id);
+        }
+
+        async Task<ServiceResult> ChangePhotoAsync()
+        {
+            Reload();
+            var form = (await Reports.GetForEditAsync(walker.Id, sent.Value.Id)).Value;
+            form.Photo = Upload(MakePicture(100, 100));
+            return await Reports.UpdateAsync(walker.Id, sent.Value.Id, form);
+        }
+
+        // Act
+        var last = await ChangePhotoAsync();
+        var tooMany = await ChangePhotoAsync();
+
+        // Assert
+        Assert.That(last.Succeeded, Is.True, last.MessageKey);
+        Assert.That(tooMany.FieldErrors["Photo"], Is.EqualTo("report_photo_error_daily"));
+        Assert.That(Get<PhotoLimit>().TryTake(neighbor.Id), Is.True, "everybody has their own limit");
     }
 
     [Test]

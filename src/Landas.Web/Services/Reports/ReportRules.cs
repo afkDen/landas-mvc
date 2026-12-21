@@ -1,4 +1,6 @@
 using Landas.Web.Models.Entities;
+using Landas.Web.Services.Geo;
+using NetTopologySuite.Geometries;
 
 namespace Landas.Web.Services.Reports;
 
@@ -47,8 +49,11 @@ public static class ReportRules
     /// <summary>"Still there" keeps a temporary problem live for at most this many lifespans after it was first seen.</summary>
     public const int ExtendLimit = 10;
 
-    /// <summary>An answer counts only from this close to the spot.</summary>
-    public const double ProximityMeters = 50;
+    /// <summary>
+    /// An answer counts from this close to the public place. That place is up to 16 m away from the real one, so everybody
+    /// within 50 m of the problem has a say, and trying many positions finds no more than the public place.
+    /// </summary>
+    public const double ProximityMeters = 50 + 16;
 
     /// <summary>A new report this close to a live one of the same kind joins it.</summary>
     public const double TemporaryMergeMeters = 25;
@@ -276,6 +281,8 @@ public static class ReportRules
     }
 
     public static double ToPublicPlace(double degrees) => SnapTo(degrees, PublicGridDegrees);
+
+    public static Point ToPublicPoint(Point spot) => GeoShapes.Point(ToPublicPlace(spot.X), ToPublicPlace(spot.Y));
 
     public static double SnapTo(double degrees, double grid) => Math.Round(Math.Round(degrees / grid) * grid, 5);
 

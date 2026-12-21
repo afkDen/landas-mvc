@@ -12,8 +12,7 @@ public enum FacilityStatus
 {
     Unknown,
     Working,
-    OutOfOrder,
-    PlannedClosure
+    OutOfOrder
 }
 
 public enum FacilitySource
@@ -42,7 +41,7 @@ public class Facility
     /// <summary>Who said it last. Null while nobody has.</summary>
     public FacilitySource? Source { get; set; }
 
-    /// <summary>Set for venue managers only: a walker's id here would say where they have been.</summary>
+    /// <summary>Who said it, for limits, the data export and account deletion. Never shown: it would say where a walker has been.</summary>
     public Guid? UpdatedById { get; set; }
     public ApplicationUser? UpdatedBy { get; set; }
 

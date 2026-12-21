@@ -1401,5 +1401,10 @@
   "needs_phone_title": "Pumili ng gagamitin sa teleponong ito",
   "needs_phone_body": "Mananatili sa teleponong ito ang pinili mo. Kapag may account ka, maaari kang magtakda at mag-save ng sarili mong mga limitasyon.",
   "needs_phone_script": "Kailangan ng JavaScript para pumili nang walang account. Maaari ka ring mag-sign in.",
-  "needs_phone_blocked": "Hinaharang ng browser na ito ang storage kaya hindi mase-save ang pinili mo. Mag-sign in na lang."
+  "needs_phone_blocked": "Hinaharang ng browser na ito ang storage kaya hindi mase-save ang pinili mo. Mag-sign in na lang.",
+  "station_report_staff": "May balita na ngayon ang mga tauhan ng istasyon tungkol dito, kaya iyon muna ang ipapakita.",
+  "account_passkey_password_hint": "Para walang ibang makapagdagdag sa telepono mo.",
+  "report_photo_error_daily": "Marami ka nang naipadalang larawan ngayon. Subukan ulit bukas, o ipadala ang ulat nang walang larawan.",
+  "hatid_error_many": "Tatlong lakad na ang ibinabahagi mo. Itigil muna ang isa.",
+  "community_settle_own": "Ikaw mismo ang sumagot para sa kalyeng ito, kaya ibang moderator ang magpapasya."
 }

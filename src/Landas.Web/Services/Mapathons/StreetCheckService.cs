@@ -105,7 +105,8 @@ public class StreetCheckService(
 
         var query = db.StreetTasks.AsNoTracking()
             .Where(t => t.Status == StreetTaskStatus.Disputed)
-            .Where(t => scope.Everywhere || scope.Codes.Contains(t.Mapathon!.AreaCode));
+            .Where(t => scope.Everywhere || scope.Codes.Contains(t.Mapathon!.AreaCode))
+            .Where(t => !t.Checks.Any(c => c.UserId == moderatorId && c.Kind == StreetCheckKind.Check));
         var total = await query.CountAsync(cancellationToken);
         page = PagedList<DisputedStreet>.Clamp(page, total);
         var tasks = await query
@@ -169,6 +170,12 @@ public class StreetCheckService(
         if (!await access.CanSettleAsync(moderatorId, task.Mapathon!.AreaCode, cancellationToken))
         {
             return ServiceResult<StreetTask>.Fail(ServiceError.Forbidden, "community_settle_denied");
+        }
+
+        // One of the two answers is their own, so somebody else has to choose.
+        if (task.Checks.Any(c => c.UserId == moderatorId && c.Kind == StreetCheckKind.Check))
+        {
+            return ServiceResult<StreetTask>.Fail(ServiceError.Forbidden, "community_settle_own");
         }
 
         return task.Status == StreetTaskStatus.Disputed

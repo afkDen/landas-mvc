@@ -19,11 +19,11 @@ public class ReportsController(
     /// <summary>One photo and a few short fields.</summary>
     private const long MaxFormBytes = PhotoCleaner.MaxUploadBytes + 1024 * 1024;
 
-    [HttpGet("/reports")]
+    [HttpGet("/reports"), EnableRateLimiting(RateLimits.Read)]
     public async Task<IActionResult> Index(ReportFilter filter, CancellationToken cancellationToken) =>
         View(await reports.GetListAsync(filter, cancellationToken));
 
-    [HttpGet("{id:guid}")]
+    [HttpGet("{id:guid}"), EnableRateLimiting(RateLimits.Read)]
     public async Task<IActionResult> Details(Guid id, CancellationToken cancellationToken)
     {
         var report = await reports.GetDetailsAsync(id, currentUser.Id, cancellationToken);
