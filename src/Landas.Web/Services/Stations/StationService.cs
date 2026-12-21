@@ -3,12 +3,14 @@ using Landas.Web.Data;
 using Landas.Web.Models.Entities;
 using Landas.Web.Services.Accounts;
 using Landas.Web.Services.Activity;
+using Landas.Web.Services.Admin;
 using Landas.Web.Services.Reports;
 using Microsoft.EntityFrameworkCore;
 
 namespace Landas.Web.Services.Stations;
 
-public class StationService(ApplicationDbContext db, IAreaAccess access, IActivityLog activity, TimeProvider time) : IStationService
+public class StationService(
+    ApplicationDbContext db, IAreaAccess access, AdminCheck admins, IActivityLog activity, TimeProvider time) : IStationService
 {
     public const int PageSize = 10;
 
@@ -100,7 +102,7 @@ public class StationService(ApplicationDbContext db, IAreaAccess access, IActivi
         }
 
         return ServiceResult<StationView>.Ok(new StationView(
-            station.Slug, station.Name, station.LineName, station.Area?.Name, Views(station), await IsAdminAsync(userId, cancellationToken),
+            station.Slug, station.Name, station.LineName, station.Area?.Name, Views(station), await admins.IsAdminAsync(userId, cancellationToken),
             OnMap: station.Area?.IsDemo != true));
     }
 
@@ -109,7 +111,7 @@ public class StationService(ApplicationDbContext db, IAreaAccess access, IActivi
         var found = await FindAsync(userId, id, cancellationToken);
         return found.Succeeded
             ? ServiceResult<FacilityPage>.Ok(new FacilityPage(
-                View(found.Value), found.Value.Station!.Slug, found.Value.Station.Name, await IsAdminAsync(userId, cancellationToken)))
+                View(found.Value), found.Value.Station!.Slug, found.Value.Station.Name, await admins.IsAdminAsync(userId, cancellationToken)))
             : ServiceResult<FacilityPage>.Fail(found.Error, found.MessageKey!);
     }
 
@@ -146,7 +148,7 @@ public class StationService(ApplicationDbContext db, IAreaAccess access, IActivi
     public async Task<ServiceResult> AddFacilityAsync(
         Guid userId, string slug, FacilityKind kind, string? label, CancellationToken cancellationToken = default)
     {
-        if (!await IsAdminAsync(userId, cancellationToken))
+        if (!await admins.IsAdminAsync(userId, cancellationToken))
         {
             return Forbidden();
         }
@@ -176,7 +178,7 @@ public class StationService(ApplicationDbContext db, IAreaAccess access, IActivi
     public async Task<ServiceResult> EditFacilityAsync(
         Guid userId, Guid id, FacilityKind kind, string? label, byte[] rowVersion, CancellationToken cancellationToken = default)
     {
-        if (!await IsAdminAsync(userId, cancellationToken))
+        if (!await admins.IsAdminAsync(userId, cancellationToken))
         {
             return Forbidden();
         }
@@ -195,7 +197,7 @@ public class StationService(ApplicationDbContext db, IAreaAccess access, IActivi
     public async Task<ServiceResult> DeleteFacilityAsync(
         Guid userId, Guid id, byte[] rowVersion, CancellationToken cancellationToken = default)
     {
-        if (!await IsAdminAsync(userId, cancellationToken))
+        if (!await admins.IsAdminAsync(userId, cancellationToken))
         {
             return Forbidden();
         }
@@ -230,7 +232,7 @@ public class StationService(ApplicationDbContext db, IAreaAccess access, IActivi
     {
         // The row must still be the one the person saw on the page.
         db.Entry(facility).Property(f => f.RowVersion).OriginalValue = rowVersion;
-        var role = await IsAdminAsync(userId, cancellationToken) ? StaffRole.Admin : StaffRole.VenueManager;
+        var role = await admins.IsAdminAsync(userId, cancellationToken) ? StaffRole.Admin : StaffRole.VenueManager;
         activity.Add(userId, role, action, $"facility:{facility.Key}", details);
         try
         {
@@ -243,9 +245,6 @@ public class StationService(ApplicationDbContext db, IAreaAccess access, IActivi
 
         return ServiceResult.Ok(message);
     }
-
-    private Task<bool> IsAdminAsync(Guid userId, CancellationToken cancellationToken) =>
-        access.CanActAsync(userId, StaffRole.Admin, null, cancellationToken);
 
     private IReadOnlyList<FacilityView> Views(Station station) =>
         [.. station.Facilities.OrderBy(f => f.Kind).ThenBy(f => f.Key).Select(View)];
