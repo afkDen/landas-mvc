@@ -3,7 +3,7 @@
     ViewData["Title"] = Model.Item.Name;
 }
 @section Head { <link rel="stylesheet" href="~/css/needs.css" asp-append-version="true" /> }
-<div class="ls-page-inner">
+<div class="ls-page-inner needs-page">
     <header class="ls-page-head">
         <div>
             <a class="ls-back" asp-action="Index"><icon name="back" kind="bold" />@T["atlas_needs_title"]</a>
@@ -29,7 +29,7 @@
         </section>
         <div class="ls-col">
             <section class="ls-section" aria-labelledby="actions-title">
-                <h2 id="actions-title">@T["needs_about_title"]</h2>
+                <h2 id="actions-title">@T["saved_more_title"]</h2>
                 <ul class="ls-card ls-rows">
                     <row-link href="@Url.Action("Edit", new { id = Model.Item.Id })" icon="settings" tone="ok" title="@T["needs_edit"]" />
                     <row-link href="@Url.Action("Delete", new { id = Model.Item.Id })" icon="close" tone="warn" title="@T["needs_delete"]" />

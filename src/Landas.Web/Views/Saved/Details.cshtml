@@ -8,14 +8,14 @@
     });
 }
 @section Head { <link rel="stylesheet" href="~/css/saved.css" asp-append-version="true" /> }
-<div class="ls-page-inner">
+<div class="ls-page-inner saved-page">
     <header class="ls-page-head">
         <div>
             <a class="ls-back" asp-action="Index"><icon name="back" kind="bold" />@T["shell_saved_title"]</a>
             <h1>@Model.Name</h1>
             <p>@(Model.Shortcut switch { PlaceShortcut.Home => T["shell_saved_home"].Value, PlaceShortcut.Work => T["shell_saved_work"].Value, _ => kind })@(Model.AreaName is null ? "" : " · " + Model.AreaName)</p>
         </div>
-        <a class="btn btn-primary" href="~@PlaceKinds.DirectionsLink(Model)"><icon name="navigate" kind="bold" />@T["find_directions"]</a>
+        <a class="btn btn-primary" href="@Url.Content("~" + PlaceKinds.DirectionsLink(Model))"><icon name="navigate" kind="bold" />@T["find_directions"]</a>
     </header>
     <div class="ls-grid ls-grid-2">
         <section class="ls-section" aria-labelledby="where-title">
@@ -27,9 +27,9 @@
         </section>
         <div class="ls-col">
             <section class="ls-section" aria-labelledby="actions-title">
-                <h2 id="actions-title">@T["saved_side_title"]</h2>
+                <h2 id="actions-title">@T["saved_more_title"]</h2>
                 <ul class="ls-card ls-rows">
-                    <row-link href="~@PlaceKinds.MapLink(Model)" icon="map" tone="ok" title="@T["saved_open_map"]" />
+                    <row-link href="@PlaceKinds.MapLink(Model)" icon="map" tone="ok" title="@T["saved_open_map"]" />
                     <row-link href="@Url.Action("Edit", new { id = Model.Id })" icon="settings" tone="ok" title="@T["saved_edit"]" />
                     <row-link href="@Url.Action("Delete", new { id = Model.Id })" icon="close" tone="warn" title="@T["ui_delete"]" />
                 </ul>

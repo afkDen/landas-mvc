@@ -4,8 +4,8 @@
     var bases = WalkingStandards.All.Select(b => new SelectListItem(T[WalkingStandards.NameKey(b)], b.ToString())).ToList();
     var missing = new[]
     {
-        new SelectListItem(T["needs_open"], nameof(MissingDataChoice.Optimistic)),
-        new SelectListItem(T["needs_cautious"], nameof(MissingDataChoice.Cautious))
+        new SelectListItem(T["needs_missing_open"], nameof(MissingDataChoice.Optimistic)),
+        new SelectListItem(T["needs_missing_careful"], nameof(MissingDataChoice.Cautious))
     };
     // What the ready-made set says, so a person can see how far their own number is from it.
     var ready = WalkingStandards.All.Contains(Model.Base) ? Model.Base : WalkingBase.Standard;
@@ -30,7 +30,7 @@
         <field asp-for="KerbCm" hint="@Hint(3)" step="any" inputmode="decimal" placeholder="@T["atlas_needs_unlimited"]" />
         <field asp-for="SpeedMps" hint="@Hint(4)" step="any" inputmode="decimal" />
         <field asp-for="StairsAllowed" hint="@Hint(0)" />
-        <field asp-for="MissingData" items="missing" />
+        <field asp-for="MissingData" items="missing" hint="@T["needs_missing_hint"]" />
     </section>
     <div class="d-flex flex-wrap gap-3">
         <button type="submit" class="btn btn-primary">@T["needs_save"]</button>

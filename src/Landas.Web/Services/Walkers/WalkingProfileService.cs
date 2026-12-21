@@ -38,7 +38,15 @@ public class WalkingProfileService(ApplicationDbContext db, IStringLocalizer tex
         }
 
         // A set that was just made is a set the person wants to use.
-        await SaveActiveAsync(userId, profile, makeActive: true, isNew: true, cancellationToken);
+        await using (var transaction = await db.Database.BeginTransactionAsync(cancellationToken))
+        {
+            await SwitchOffAsync(userId, except: null, cancellationToken);
+            profile.IsActive = true;
+            db.WalkingProfiles.Add(profile);
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+
         return ServiceResult<Guid>.Ok(profile.Id, "needs_added");
     }
 
@@ -99,13 +107,16 @@ public class WalkingProfileService(ApplicationDbContext db, IStringLocalizer tex
 
     public async Task<ServiceResult> UseAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
-        var profile = await db.WalkingProfiles.SingleOrDefaultAsync(p => p.Id == id && p.UserId == userId, cancellationToken);
-        if (profile is null)
+        if (!await db.WalkingProfiles.AnyAsync(p => p.Id == id && p.UserId == userId, cancellationToken))
         {
             return ServiceResult.Fail(ServiceError.NotFound, "needs_error_not_found");
         }
 
-        await SaveActiveAsync(userId, profile, makeActive: true, isNew: false, cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await SwitchOffAsync(userId, except: id, cancellationToken);
+        await db.WalkingProfiles.Where(p => p.Id == id)
+            .ExecuteUpdateAsync(set => set.SetProperty(p => p.IsActive, true), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return ServiceResult.Ok("needs_in_use");
     }
 
@@ -116,8 +127,7 @@ public class WalkingProfileService(ApplicationDbContext db, IStringLocalizer tex
             return ServiceResult.Fail(ServiceError.Invalid, "form_error_format");
         }
 
-        await db.WalkingProfiles.Where(p => p.UserId == userId && p.IsActive)
-            .ExecuteUpdateAsync(set => set.SetProperty(p => p.IsActive, false), cancellationToken);
+        await SwitchOffAsync(userId, except: null, cancellationToken);
         await SetReadyMadeAsync(userId, walkingBase, cancellationToken);
         return ServiceResult.Ok("needs_in_use");
     }
@@ -141,7 +151,7 @@ public class WalkingProfileService(ApplicationDbContext db, IStringLocalizer tex
     public async Task<int> ImportAsync(
         Guid userId, IReadOnlyList<DeviceNeeds> sets, string? activeDeviceId, CancellationToken cancellationToken = default)
     {
-        var mine = await db.WalkingProfiles.Where(p => p.UserId == userId).ToListAsync(cancellationToken);
+        var mine = await db.WalkingProfiles.AsNoTracking().Where(p => p.UserId == userId).ToListAsync(cancellationToken);
         var added = new List<(WalkingProfile Profile, string DeviceId)>();
         foreach (var device in sets)
         {
@@ -163,7 +173,7 @@ public class WalkingProfileService(ApplicationDbContext db, IStringLocalizer tex
         }
 
         var inUse = added.FirstOrDefault(a => a.DeviceId == activeDeviceId).Profile;
-        if (inUse is not null && !mine.Any(p => p.IsActive))
+        if (inUse is not null && !await db.WalkingProfiles.AnyAsync(p => p.UserId == userId && p.IsActive, cancellationToken))
         {
             inUse.IsActive = true;
         }
@@ -236,21 +246,10 @@ public class WalkingProfileService(ApplicationDbContext db, IStringLocalizer tex
             p => p.UserId == profile.UserId && p.Id != profile.Id && p.Name.ToLower() == lower, cancellationToken);
     }
 
-    /// <summary>At most one set is in use, so the old one is switched off first, in the same transaction.</summary>
-    private async Task SaveActiveAsync(Guid userId, WalkingProfile profile, bool makeActive, bool isNew, CancellationToken cancellationToken)
-    {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.WalkingProfiles.Where(p => p.UserId == userId && p.IsActive && p.Id != profile.Id)
+    /// <summary>At most one set is in use, so the one that was is switched off first, in the same transaction.</summary>
+    private Task SwitchOffAsync(Guid userId, Guid? except, CancellationToken cancellationToken) =>
+        db.WalkingProfiles.Where(p => p.UserId == userId && p.IsActive && p.Id != except)
             .ExecuteUpdateAsync(set => set.SetProperty(p => p.IsActive, false), cancellationToken);
-        profile.IsActive = makeActive;
-        if (isNew)
-        {
-            db.WalkingProfiles.Add(profile);
-        }
-
-        await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-    }
 
     private async Task SetReadyMadeAsync(Guid userId, WalkingBase walkingBase, CancellationToken cancellationToken)
     {

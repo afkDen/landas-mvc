@@ -9,3 +9,6 @@
 .saved-spot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--s4); }
 
 .ls-page-inner.saved-form { max-width: 48rem; }
+
+/* At twice the text size on a phone the icon tile leaves a row, so a long Filipino word keeps its line. */
+@media (max-width: 639.98px) { html[data-text='double'] .saved-page .ls-row .lead { display: none; } }

@@ -39,3 +39,6 @@ button.needs-tile:active { transform: scale(.985); }
 .needs-facts dd { margin: 0; color: var(--ink-2); font-size: var(--fs-sub); overflow-wrap: anywhere; }
 
 .ls-page-inner.needs-form { max-width: 48rem; }
+
+/* At twice the text size on a phone the icon tile leaves a row, so a long Filipino word keeps its line. */
+@media (max-width: 639.98px) { html[data-text='double'] .needs-page .ls-row .lead { display: none; } }

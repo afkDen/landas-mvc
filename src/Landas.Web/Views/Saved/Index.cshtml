@@ -6,7 +6,7 @@
     string KindWords(string kind) => T[PlaceKinds.TextKey(kind)].ResourceNotFound ? T["search_kind_place"].Value : T[PlaceKinds.TextKey(kind)].Value;
 }
 @section Head { <link rel="stylesheet" href="~/css/saved.css" asp-append-version="true" /> }
-<div class="ls-page-inner">
+<div class="ls-page-inner saved-page">
     <header class="ls-page-head">
         <div>
             <h1>@T["shell_saved_title"]</h1>
