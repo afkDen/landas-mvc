@@ -281,7 +281,7 @@ public class WalkingProfileServiceTests : DatabaseTest
 
         Assert.That(wheelchair, Is.EqualTo(new WalkingLimits(83, 90, 19, false, 1.0)));
         Assert.That(WalkingStandards.All.Where(b => b != WalkingBase.Wheelchair).Select(b => WalkingStandards.For(b).Limits),
-            Is.All.Matches<WalkingLimits>(l => l.MaxInclinePermille is null && l.MinWidthCm is null && l.MaxKerbMm is null && l.StairsAllowed));
+            Is.All.Matches<WalkingLimits>(l => l is not null && l.MaxInclinePermille is null && l.MinWidthCm is null && l.MaxKerbMm is null && l.StairsAllowed));
         Assert.That(WalkingStandards.All.Select(WalkingStandards.WireName),
             Is.EqualTo(new[] { "standard", "wheelchair", "cane_senior", "blind_low_vision", "ligtas_night" }));
     }

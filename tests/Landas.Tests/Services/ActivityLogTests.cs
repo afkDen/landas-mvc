@@ -35,8 +35,8 @@ public class ActivityLogTests : DatabaseTest
 
         // Act and assert
         row.Action = "test.changed";
-        Assert.ThrowsAsync<InvalidOperationException>(() => Db.SaveChangesAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Db.SaveChangesAsync());
         Db.Entry(row).State = EntityState.Deleted;
-        Assert.ThrowsAsync<InvalidOperationException>(() => Db.SaveChangesAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Db.SaveChangesAsync());
     }
 }
