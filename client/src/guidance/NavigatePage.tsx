@@ -4,6 +4,7 @@ import { activeProfile } from '../app/active-profile';
 import { usePageTitle } from '../app/page-title';
 import { getDisplay } from '../app/display';
 import { m, useLocale } from '../i18n';
+import { spokenFor } from '../profiles/spoken';
 import { trip } from '../routing/trip';
 import { Turtle } from '../ui/Turtle';
 import { Live } from './Live';
@@ -36,7 +37,7 @@ function Guided({ walk }: { walk: Walk }) {
   usePageTitle(m.walk_to({ place: walk.to.name }));
   // Directions use recorded clips in English and none in Filipino, until the walker tests a voice.
   const [feedback, say] = useState(() =>
-    !getDisplay().voice ? '' : locale === 'fil' ? m.guide_fil_no_voice() : m.guide_clips());
+    !spokenFor(getDisplay(), walk.profile.base).voice ? '' : locale === 'fil' ? m.guide_fil_no_voice() : m.guide_clips());
   const [alerts] = useState(() => takeAlerts(say));
   useEffect(() => {
     alerts.listen();
