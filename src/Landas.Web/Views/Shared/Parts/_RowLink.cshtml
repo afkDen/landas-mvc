@@ -13,13 +13,16 @@
                 <span>@Model.Sub</span>
             }
         </span>
-        <span class="end">
-            @Model.Content
-            @if (Model.Href is not null)
-            {
-                <icon name="chevron-right" class="chev" />
-            }
-        </span>
+        if (Model.Content is not null || Model.Href is not null)
+        {
+            <span class="end">
+                @Model.Content
+                @if (Model.Href is not null)
+                {
+                    <icon name="chevron-right" class="chev" />
+                }
+            </span>
+        }
     }
 }
 <li>

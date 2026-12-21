@@ -42,7 +42,7 @@ a { color: var(--tayum); text-underline-offset: .2em; text-decoration-thickness:
   --bs-btn-font-family: var(--font-sans); --bs-btn-font-size: var(--fs-label); --bs-btn-font-weight: 700; --bs-btn-line-height: 1.15;
   --bs-btn-color: var(--ink); --bs-btn-border-width: 0; --bs-btn-border-radius: var(--r-ctl); --bs-btn-padding-x: var(--s5); --bs-btn-padding-y: var(--s2);
   --bs-btn-disabled-opacity: .55;
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--tap); min-width: var(--tap); text-align: center;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--tap); min-width: var(--tap); max-width: 100%; text-align: center;
   transition: background-color var(--t-ui) ease, transform var(--t-press) var(--ease-out);
 }
 .btn:active { transform: scale(.98); }

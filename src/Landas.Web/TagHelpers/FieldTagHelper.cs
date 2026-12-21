@@ -62,7 +62,7 @@ public class FieldTagHelper(IHtmlGenerator generator) : TagHelper
     {
         var attributes = new TagHelperAttributeList(extra);
         attributes.SetAttribute("class", isSwitch ? "form-check-input" : Items is null ? "form-control" : "form-select");
-        attributes.SetAttribute("aria-describedby", Hint is null ? $"{id}-error" : $"{id}-hint {id}-error");
+        attributes.SetAttribute("aria-describedby", Hint is null ? $"{id}-message" : $"{id}-hint {id}-message");
         if (ViewContext.ViewData.ModelState.TryGetValue(name, out var state) && state.Errors.Count > 0)
         {
             attributes.SetAttribute("aria-invalid", "true");
@@ -118,7 +118,7 @@ public class FieldTagHelper(IHtmlGenerator generator) : TagHelper
     private TagBuilder MakeError(string id)
     {
         var error = generator.GenerateValidationMessage(ViewContext, For.ModelExplorer, For.Name, message: null, tag: "span", htmlAttributes: null);
-        error.Attributes["id"] = $"{id}-error";
+        error.Attributes["id"] = $"{id}-message";
         return error;
     }
 }

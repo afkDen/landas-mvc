@@ -48,6 +48,9 @@ html[data-motion='off'] :is(.btn, .r2-btn):active { transform: none; }
   html:not([data-motion='off']) .app-nav-tab:active .pill { transform: scale(.96); transition: transform var(--t-press) var(--ease-out); }
 }
 
+/* At twice the text size a long tab name would break in the middle of the word. */
+@media (max-width: 1023.98px) { html[data-text='double'] .app-nav-tab { font-size: .6rem; } }
+
 /* phone: the bar is hidden in task flows (plan, guidance, report, Hatid setup, sign in); the page keeps a Back control */
 @media (max-width: 1023.98px) {
   .shell[data-nav='hidden'] .app-nav { display: none; }

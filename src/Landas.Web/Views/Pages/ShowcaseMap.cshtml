@@ -1,0 +1,17 @@
+@{
+    Layout = "Layout_Map";
+    ViewData["Title"] = "Map layout";
+}
+@section Panel {
+    <h1>Map layout</h1>
+    <p class="text-muted">These words sit in a panel on a desktop and in a sheet on a phone. The page body is the map.</p>
+    <ul class="r2-card r2-rows">
+        @for (var i = 1; i <= 8; i++)
+        {
+            <row-link href="~/dev/ui" icon="place" title="@($"Place {i} (example)")" sub="One supporting line" />
+        }
+    </ul>
+}
+@section PanelFoot {
+    <a class="btn btn-primary flex-fill" href="~/dev/ui">The main button</a>
+}

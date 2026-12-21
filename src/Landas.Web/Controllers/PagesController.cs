@@ -76,6 +76,10 @@ public class PagesController(IStringLocalizer text, IWebHostEnvironment environm
         return View(new ShowcaseForm());
     }
 
+    /// <summary>The map layout with a panel and a pinned button, without a real map.</summary>
+    [HttpGet("dev/ui/map")]
+    public IActionResult ShowcaseMap() => environment.IsDevelopment() ? View() : NotFound();
+
     [Route("error/{code:int?}")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public IActionResult Error(int code = 500)
