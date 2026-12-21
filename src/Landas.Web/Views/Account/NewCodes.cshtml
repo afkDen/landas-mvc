@@ -7,10 +7,10 @@
     <section class="ls-focus-card" aria-labelledby="task-title">
         <h1 id="task-title">@T["settings_codes_title"]</h1>
         <p>@T["account_codes_intro"]</p>
-        <ul class="list-unstyled row row-cols-2 g-2 m-0 fs-5" aria-label="@T["settings_codes_list_label"]">
+        <ul class="list-unstyled vstack gap-2 m-0 fs-5" aria-label="@T["settings_codes_list_label"]">
             @foreach (var code in Model)
             {
-                <li class="col"><code class="text-body text-nowrap">@code</code></li>
+                <li><code class="text-body text-nowrap">@code</code></li>
             }
         </ul>
         <p>@T["settings_codes_hint"]</p>
