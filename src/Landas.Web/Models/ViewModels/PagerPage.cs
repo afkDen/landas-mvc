@@ -10,3 +10,6 @@ public record PagerPage(int Page, int PageCount)
         return new PagerPage(Math.Clamp(page, 1, pageCount), pageCount);
     }
 }
+
+/// <summary>What Views/Shared/_Search.cshtml needs: the words searched for and the text key of the field's name.</summary>
+public record SearchBox(string? Words, string LabelKey);

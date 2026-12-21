@@ -1,0 +1,7 @@
+@* A short search over a list. Puts the words in the address as ?q=. *@
+@model SearchBox
+<form method="get" role="search" class="list-search">
+    <label class="visually-hidden" for="q">@T[Model.LabelKey]</label>
+    <input class="form-control" id="q" name="q" type="search" value="@Model.Words" maxlength="100" autocomplete="off" placeholder="@T[Model.LabelKey]" />
+    <button type="submit" class="btn btn-secondary">@T["venue_search_button"]</button>
+</form>

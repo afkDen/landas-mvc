@@ -1,0 +1,49 @@
+@model VenueList
+@{
+    ViewData["Title"] = T["venue_buildings_title"].Value;
+    var canAdd = ViewData["CanAdd"] is true;
+}
+@section Head { <link rel="stylesheet" href="~/css/stations.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" asp-controller="Stations" asp-action="Index"><icon name="back" kind="bold" />@T["venue_title"]</a>
+            <h1>@T["venue_buildings_title"]</h1>
+            <p>@T["venue_buildings_lead"]</p>
+        </div>
+        @if (canAdd && (Model.Rows.Count > 0 || Model.Search is not null))
+        {
+            <a class="btn btn-primary" asp-action="Create">@T["venue_add"]</a>
+        }
+    </header>
+    @if (Model.PageCount > 1 || Model.Search is not null)
+    {
+        <partial name="_Search" model="@(new SearchBox(Model.Search, "venue_search_building"))" />
+    }
+    @if (Model.Rows.Count > 0)
+    {
+        <ul class="ls-card ls-rows">
+            @foreach (var venue in Model.Rows)
+            {
+                <row-link href="@Url.Action("Details", new { id = venue.Id })" icon="entrance" tone="ok" title="@venue.Name" sub="@(venue.Hours ?? T["venue_hours_unknown"].Value)">@venue.AreaName</row-link>
+            }
+        </ul>
+        <partial name="_Pager" model="new PagerPage(Model.Page, Model.PageCount)" />
+    }
+    else if (Model.Search is not null)
+    {
+        <p class="ls-sub">@T["venue_search_none"]</p>
+    }
+    else
+    {
+        <div class="ls-card">
+            <empty-state large title="@T["venue_buildings_none_title"]">
+                <p>@T[canAdd ? "venue_buildings_none_admin" : "venue_buildings_none_body"]</p>
+                @if (canAdd)
+                {
+                    <div class="ls-actions"><a class="btn btn-primary" asp-action="Create">@T["venue_add"]</a></div>
+                }
+            </empty-state>
+        </div>
+    }
+</div>

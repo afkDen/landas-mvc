@@ -1,0 +1,18 @@
+@model FacilityForm
+@{
+    ViewData["Title"] = T["venue_facility_add"].Value;
+    ViewData["HideNav"] = true;
+}
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="title">
+        <div>
+            <a class="ls-back" asp-action="Details" asp-route-slug="@Model.StationSlug"><icon name="back" kind="bold" />@T["shell_back"]</a>
+            <h1 id="title">@T["venue_facility_add"]</h1>
+            <p class="ls-sub">@Model.StationName</p>
+        </div>
+        <form method="post" class="form-page">
+            <partial name="_FacilityForm" />
+        </form>
+    </section>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

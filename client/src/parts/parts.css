@@ -8,7 +8,7 @@
 .part[data-fill] { position: absolute; inset: 0; }
 .part[data-fill] .part-map { height: 100%; border: 0; border-radius: 0; }
 .part-zoom { position: absolute; z-index: 2; top: var(--s3); right: var(--s3); display: grid; gap: var(--s2); }
-.part-all { position: absolute; z-index: 2; top: var(--s3); left: var(--s3); }
+.part-all { position: absolute; z-index: 2; top: var(--s3); left: var(--s3); max-width: calc(100% - var(--tap) - 5 * var(--s3)); }
 
 /* The pin's tip and the cross mark the exact middle of the map. */
 .part-pin, .part-cross { position: absolute; z-index: 1; left: 50%; top: 50%; pointer-events: none; }

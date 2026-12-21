@@ -33,4 +33,8 @@ public static class ServiceResultExtensions
                 ServiceError.Conflict => StatusCodes.Status409Conflict,
                 _ => StatusCodes.Status400BadRequest
             });
+
+    /// <summary>The "not found" or "you can't open this" page for something a person may not see.</summary>
+    public static IActionResult ToErrorPage(this Controller controller, ServiceResult result) =>
+        controller.StatusCode(result.Error == ServiceError.Forbidden ? StatusCodes.Status403Forbidden : StatusCodes.Status404NotFound);
 }

@@ -14,7 +14,6 @@ import { reconnect } from './app/context';
 import { isLowData } from './app/low-data';
 import { isMapRoute } from './app/nav';
 import { holdForMap, whenQuiet } from './app/quiet';
-import { getShare } from './hatid/active';
 import { applyLocale, messagesReady } from './i18n';
 import { localized } from './i18n/reactive';
 import { onModes } from './modes/store';
@@ -63,6 +62,7 @@ const parts: Record<string, () => Promise<{ default: ComponentType<PartProps> }>
   pick: () => import('./parts/PickSpot'),
   area: () => import('./parts/DrawArea'),
   view: () => import('./parts/ViewMap'),
+  walk: () => import('./parts/FollowWalk'),
   areas: () => import('./offline/SavedAreas'),
 };
 
@@ -93,9 +93,6 @@ for (const host of document.querySelectorAll<HTMLElement>('[data-landas-screen]'
 whenQuiet(() => startOffline());
 window.addEventListener('online', () => void reconnect());
 void reconnect();
-
-// A live share keeps going while the walker looks at the map or walks.
-if (getShare()) void import('./hatid/share').then((mod) => mod.startPublisher()).catch(() => undefined);
 
 // Back from a page of the server: the browser may show the map as it was left, with needs or places that have changed.
 window.addEventListener('pageshow', (event) => {

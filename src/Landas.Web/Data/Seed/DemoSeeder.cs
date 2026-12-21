@@ -42,6 +42,7 @@ public class DemoSeeder(
         await SeedAccountsAsync(cancellationToken);
         await SeedReportsAsync(cancellationToken);
         await SeedMapathonAsync(cancellationToken);
+        await SeedStationAsync(cancellationToken);
         await GiveOwnersAsync(cancellationToken);
     }
 
@@ -235,6 +236,56 @@ public class DemoSeeder(
         });
         await db.SaveChangesAsync(cancellationToken);
     }
+
+    /// <summary>A made-up station and building, so the demo venue manager has something to look after.</summary>
+    private async Task SeedStationAsync(CancellationToken cancellationToken)
+    {
+        if (await db.Stations.AnyAsync(s => s.Slug == "demo-station", cancellationToken))
+        {
+            return;
+        }
+
+        var now = time.GetUtcNow();
+        db.Stations.Add(new Station
+        {
+            Slug = "demo-station",
+            Line = "demo",
+            LineName = "Demo line",
+            Name = "Demo station",
+            Location = GeoShapes.Point(120.986, 14.573),
+            AreaCode = AreaCode,
+            Order = 1,
+            StepFree = StepFreeAccess.Partly,
+            Facilities =
+            [
+                DemoFacility("elevator-1", FacilityKind.Elevator, "Demo: north side", FacilityStatus.Working, now.AddHours(-1)),
+                DemoFacility("elevator-2", FacilityKind.Elevator, "Demo: south side", FacilityStatus.OutOfOrder, now.AddHours(-3)),
+                DemoFacility("escalator-1", FacilityKind.Escalator, "Demo: south side", FacilityStatus.Working, now.AddDays(-2)),
+                DemoFacility("ramp-1", FacilityKind.Ramp, "Demo: main entrance", FacilityStatus.Unknown, null)
+            ]
+        });
+        db.Venues.Add(new Venue
+        {
+            OsmRef = "w0",
+            Name = "Demo mall",
+            HoursOverride = "10 AM to 9 PM",
+            AccessibleEntrance = GeoShapes.Point(120.9865, 14.5735),
+            AreaCode = AreaCode,
+            UpdatedAt = now
+        });
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static Facility DemoFacility(
+        string id, FacilityKind kind, string label, FacilityStatus status, DateTimeOffset? updatedAt) => new()
+    {
+        Key = $"demo-station/{id}",
+        Kind = kind,
+        Label = label,
+        Status = status,
+        Source = updatedAt is null ? null : FacilitySource.Walker,
+        UpdatedAt = updatedAt
+    };
 
     /// <summary>Gives the demo rows an owner when the demo password was set only after the first start.</summary>
     private async Task GiveOwnersAsync(CancellationToken cancellationToken)

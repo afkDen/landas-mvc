@@ -1109,6 +1109,7 @@
   "part_area_use": "Gamitin ang lugar na ito",
   "part_view_map": "Mapa ng mga lugar na nakalista sa page na ito",
   "part_view_all": "Ipakita lahat",
+  "share_hatid_whole": "Ipakita ang buong lakad",
   "part_view_failed": "Hindi ma-load ang mga lugar ngayon.",
   "offline_size_small": "Wala pang 1 MB",
   "offline_storage_unsupported": "Hindi makapag-save ng lugar ang browser na ito. Subukan ang Chrome sa telepono mo.",

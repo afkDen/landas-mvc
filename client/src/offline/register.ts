@@ -5,7 +5,7 @@
  */
 import { isLowData } from '../app/low-data';
 import { whenIdle } from '../app/quiet';
-import { getShare } from '../hatid/active';
+import { isSharing } from '../hatid/share';
 import { readsBeforeWorker } from '../map/archives';
 import { dataBaseUrl } from '../map/data-url';
 import { canReload } from './rules';
@@ -19,7 +19,7 @@ const supported = 'serviceWorker' in navigator && 'caches' in window;
 
 /** Asks the waiting version to take over. True when it did: the page is then reloading. */
 export async function switchToNewVersion(): Promise<boolean> {
-  if (!supported || !navigator.serviceWorker.controller || getShare()) return false;
+  if (!supported || !navigator.serviceWorker.controller || isSharing()) return false;
   const waiting = (await navigator.serviceWorker.getRegistration().catch(() => undefined))?.waiting;
   if (!waiting) return false;
   const tookOver = new Promise<boolean>((resolve) => {
