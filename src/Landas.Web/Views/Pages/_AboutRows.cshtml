@@ -1,0 +1,17 @@
+@* Links to the About pages. The page you are on (its path) is left out. *@
+@model string
+@{
+    var pages = new (string Href, string Icon, string Title, string Sub)[]
+    {
+        ("/about/coverage", "checked-partly", "route_about_coverage", "shell_sub_coverage"),
+        ("/safety", "state-ok", "route_safety", "shell_sub_safety"),
+        ("/privacy", "info", "route_privacy", "shell_sub_privacy"),
+        ("/about/data", "layers", "route_about_data", "shell_sub_data"),
+    };
+}
+<ul class="ls-card ls-rows">
+    @foreach (var about in pages.Where(p => p.Href != Model))
+    {
+        <row-link href="@("~" + about.Href)" icon="@about.Icon" title="@T[about.Title]" sub="@T[about.Sub]" />
+    }
+</ul>

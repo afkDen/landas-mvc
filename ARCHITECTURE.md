@@ -36,10 +36,11 @@ tests/Landas.Tests/       NUnit
 3. **Forms** bind to a class in `ViewModels`, never an entity. Data Annotations for shape, the service for rules. Every POST has `[ValidateAntiForgeryToken]`, redirects on success (PRG) and shows one plain message through `TempData`.
 4. **Permissions** are checked in the service as well as with `[Authorize]`. An officer or organizer acts only inside their area.
 5. **Entities** are configured in `Data/Configurations`, one class each. Enums are stored as text. Rows a person may edit have a `rowversion`. Delete behaviour is explicit.
-6. **Words** come from `Resources/en.json` and `fil.json` through `@T["key"]`. No literal text in views or controllers.
+6. **Words** come from `Resources/en.json` and `fil.json` through `@T["key"]`. No literal text in views or controllers. The language and the look are kept in two cookies, `landas.language` and `landas.display`, so the server can draw the first page right.
 7. **Location privacy:** a walker's position is sent only when they submit a report or start a share. Hatid positions are encrypted in the browser; the key stays after the `#` in the link.
 8. **Built client files are committed** so the solution opens and runs with only .NET and SQL Server installed.
-9. **One migration owner.** Schema changes go through one branch at a time.
+9. **Pages are built from shared parts.** Bootstrap classes plus the Tag Helpers in `docs/UI.md`. No inline styles or scripts.
+10. **One migration owner.** Schema changes go through one branch at a time.
 
 ## Data model
 

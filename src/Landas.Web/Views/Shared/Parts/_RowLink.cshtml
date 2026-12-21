@@ -1,0 +1,37 @@
+@model Landas.Web.TagHelpers.RowLinkTagHelper
+@{
+    async Task Inside()
+    {
+        if (Model.Icon is not null)
+        {
+            <span class="lead @Model.Tone" aria-hidden="true"><icon name="@Model.Icon" kind="tint" /></span>
+        }
+        <span class="text">
+            <b>@Model.Title</b>
+            @if (Model.Sub is not null)
+            {
+                <span>@Model.Sub</span>
+            }
+        </span>
+        if (Model.Content is not null || Model.Href is not null)
+        {
+            <span class="end @(Model.Content is null ? "just-arrow" : "")">
+                @Model.Content
+                @if (Model.Href is not null)
+                {
+                    <icon name="chevron-right" class="chev" />
+                }
+            </span>
+        }
+    }
+}
+<li>
+    @if (Model.Href is null)
+    {
+        <div class="ls-row">@{ await Inside(); }</div>
+    }
+    else
+    {
+        <a class="ls-row" href="@Url.Content(Model.Href)">@{ await Inside(); }</a>
+    }
+</li>

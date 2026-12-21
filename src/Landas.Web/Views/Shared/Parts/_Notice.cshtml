@@ -1,0 +1,11 @@
+@model Landas.Web.TagHelpers.NoticeTagHelper
+<div class="alert alert-@Model.Tone notice">
+    <icon name="@Model.IconName" kind="bold" />
+    <div>
+        <b>@Model.Title</b>
+        @if (Model.Content is not null)
+        {
+            <div class="notice-more">@Model.Content</div>
+        }
+    </div>
+</div>

@@ -1,0 +1,69 @@
+@model SettingsForm
+@{
+    ViewData["Title"] = T["route_settings"].Value;
+}
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
+            <h1>@T["route_settings"]</h1>
+            <p>@T["settings_display_hint"]</p>
+        </div>
+    </header>
+    <form method="post" asp-action="Settings" class="ls-grid ls-grid-2" data-look>
+        <section class="ls-section" id="look" aria-labelledby="look-title">
+            <h2 id="look-title">@T["share_set_look"]</h2>
+            <fieldset class="ls-card ls-card-pad choices" aria-describedby="theme-hint">
+                <legend>@T["settings_theme_label"]</legend>
+                <p id="theme-hint" class="ls-sub">@T["settings_theme_hint"]</p>
+                <div class="choice-grid choice-themes">
+                    @foreach (var theme in new[] { "auto", "light", "dark", "night" })
+                    {
+                        <label class="choice">
+                            <partial name="_ThemePicture" model="theme" />
+                            <span class="choice-name"><input type="radio" asp-for="Theme" value="@theme" id="theme-@theme" />@T[$"settings_theme_{theme}"]</span>
+                        </label>
+                    }
+                </div>
+            </fieldset>
+            <fieldset class="ls-card ls-card-pad choices" aria-describedby="size-hint">
+                <legend>@T["settings_size"]</legend>
+                <p id="size-hint" class="ls-sub">@T["share_set_size_hint"]</p>
+                <div class="choice-grid">
+                    @foreach (var (size, name) in new[] { ("regular", "settings_regular"), ("large", "settings_text_label"), ("double", "settings_extra") })
+                    {
+                        <label class="choice">
+                            <span class="choice-size" data-size="@size" aria-hidden="true">Aa</span>
+                            <span class="choice-name"><input type="radio" asp-for="Text" value="@size" id="size-@size" />@T[name]</span>
+                        </label>
+                    }
+                </div>
+            </fieldset>
+        </section>
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="language">
+                <h2 id="language">@T["settings_language_label"]</h2>
+                <fieldset class="ls-card ls-card-pad choices" aria-describedby="language-hint">
+                    <legend class="visually-hidden">@T["settings_language_label"]</legend>
+                    <p id="language-hint" class="ls-sub">@T["settings_language_hint"]</p>
+                    <div class="choice-grid">
+                        @foreach (var language in new[] { "en", "fil" })
+                        {
+                            <label class="choice">
+                                <span class="choice-name" lang="@language"><input type="radio" asp-for="Language" value="@language" id="language-@language" />@T[$"settings_language_{language}"]</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+            </section>
+            <section class="ls-section" aria-labelledby="easier">
+                <h2 id="easier">@T["ui_easier_to_see"]</h2>
+                <ul class="ls-card ls-rows switches">
+                    <li><field asp-for="HighContrast" hint="@T["settings_contrast_hint"]" /></li>
+                    <li><field asp-for="Motion" hint="@T["share_set_motion_hint"]" /></li>
+                </ul>
+            </section>
+            <button type="submit" class="btn btn-primary">@T["ui_save"]</button>
+        </div>
+    </form>
+</div>
