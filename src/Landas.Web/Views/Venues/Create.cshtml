@@ -1,0 +1,20 @@
+@model VenueForm
+@{
+    ViewData["Title"] = T["venue_add"].Value;
+    ViewData["HideNav"] = true;
+}
+@section Head { <link rel="stylesheet" href="~/css/stations.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" asp-action="Index"><icon name="back" kind="bold" />@T["venue_buildings_title"]</a>
+            <h1>@T["venue_add"]</h1>
+            <p>@T["venue_add_lead"]</p>
+        </div>
+    </header>
+    <partial name="_VenueForm" />
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script type="module" src="~/app/screens.js"></script>
+}

@@ -1,0 +1,10 @@
+/* Station and building pages for station staff and admins. */
+.list-search { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.list-search .form-control { flex: 1 1 12rem; width: auto; min-width: 0; }
+.days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--s4); }
+.station-now { display: grid; gap: var(--s1); }
+.building-map { height: 16rem; border-radius: var(--r-card); overflow: hidden; }
+.building-map:empty { display: none; }
+.facts { display: grid; gap: var(--s4); margin: 0; }
+.facts dt { color: var(--ink-2); font-size: var(--fs-sub); font-weight: 400; }
+.facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }

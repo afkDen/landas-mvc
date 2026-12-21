@@ -1,0 +1,50 @@
+@model FacilityNewsForm
+@{
+    var about = Model.Page!;
+    var facility = about.Facility;
+    var name = FacilityWords.Name(facility, T);
+    ViewData["Title"] = name;
+    ViewData["HideNav"] = true;
+    SelectListItem[] choices = [new(T["station_status_working"], "working"), new(T["station_status_not_working"], "not_working")];
+}
+@section Head { <link rel="stylesheet" href="~/css/stations.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" asp-action="Details" asp-route-slug="@about.StationSlug"><icon name="back" kind="bold" />@about.StationName</a>
+            <h1>@name</h1>
+            <p>@FacilityWords.State(facility, T)@(facility.UpdatedAt is { } said ? $" · {T["venue_updated", new { when = said.ToPhilippineDateTime() }].Value}" : "")</p>
+        </div>
+    </header>
+    <div class="ls-grid ls-grid-2">
+        <form method="post" asp-action="Status" asp-route-id="@facility.Id" class="form-page">
+            <div asp-validation-summary="ModelOnly"></div>
+            <input type="hidden" asp-for="RowVersion" />
+            <section class="ls-card ls-card-pad">
+                <field asp-for="Status" items="choices" placeholder="@T["station_staff_status_keep"]" />
+            </section>
+            <section class="ls-card ls-card-pad" aria-labelledby="repairs-title">
+                <div class="station-now">
+                    <h2 id="repairs-title">@T["venue_repairs_title"]</h2>
+                    <p class="ls-sub">@T["venue_repairs_hint"]</p>
+                </div>
+                <div class="days">
+                    <field asp-for="RepairsFrom" />
+                    <field asp-for="RepairsUntil" />
+                </div>
+            </section>
+            <div><button type="submit" class="btn btn-primary">@T["station_staff_save_button"]</button></div>
+        </form>
+        <div class="ls-col">
+            <notice tone="info" title="@T["venue_station_lead"]">@T["station_staff_hint"]</notice>
+            @if (about.CanEditList)
+            {
+                <ul class="ls-card ls-rows">
+                    <row-link href="@Url.Action("Edit", new { id = facility.Id })" icon="settings" tone="ok" title="@T["venue_facility_edit"]" sub="@T["venue_facility_edit_sub"]" />
+                    <row-link href="@Url.Action("Delete", new { id = facility.Id })" icon="close" tone="warn" title="@T["venue_facility_delete_row"]" sub="@T["venue_facility_delete_row_sub"]" />
+                </ul>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

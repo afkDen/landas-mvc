@@ -37,6 +37,10 @@
                 {
                     <ul class="ls-card ls-rows">
                         <row-link href="~/account/manage" icon="you" tone="ok" title="@User.Identity.Name" sub="@T["share_trust_account_sub"]" />
+                        @if (User.IsInRole("VenueManager") || User.IsInRole("Admin"))
+                        {
+                            <row-link href="~/venues" icon="station" tone="ok" title="@T["venue_title"]" sub="@T["venue_you_sub"]" />
+                        }
                     </ul>
                     <form method="post" action="~/account/logout" asp-antiforgery="true">
                         <button type="submit" class="btn btn-secondary">@T["settings_account_signout_button"]</button>

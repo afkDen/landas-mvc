@@ -1,0 +1,11 @@
+@model VenueView
+@{
+    var title = T["venue_delete_title", new { name = Model.Name }].Value;
+    ViewData["Title"] = title;
+    ViewData["HideNav"] = true;
+}
+<div class="ls-focus">
+    <confirm-delete title="@title" body="@T["venue_delete_body"]" action="@Url.Action("Delete", new { id = Model.Id })" keep-href="@Url.Action("Details", new { id = Model.Id })">
+        <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
+    </confirm-delete>
+</div>
