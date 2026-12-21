@@ -1,4 +1,5 @@
 using Landas.Web.Models.Entities;
+using Landas.Web.Services;
 using Landas.Web.Services.Accounts;
 using Landas.Web.Services.Geo;
 using Microsoft.AspNetCore.Identity;
@@ -199,7 +200,7 @@ public class DemoSeeder(
             AreaCode = AreaCode,
             Status = status,
             OfficerId = officerId,
-            PlannedFor = status == RepairStatus.Scheduled ? DateOnly.FromDateTime(now.UtcDateTime).AddDays(14) : null,
+            PlannedFor = status == RepairStatus.Scheduled ? PhilippineTime.Today(time).AddDays(14) : null,
             Note = "Demo repair",
             CreatedAt = now.AddDays(-4),
             UpdatedAt = now.AddDays(-4 + (int)status),

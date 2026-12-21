@@ -60,7 +60,7 @@ public abstract class MapathonTest : DatabaseTest
     protected async Task<Guid> AddMapathonAsync(ApplicationUser organizer, int streets = 3, string name = "Malate walk")
     {
         var result = await Mapathons.CreateAsync(organizer.Id, new NewMapathon(
-            name, "Streets around Mabini.", DateOnly.FromDateTime(App.Clock.GetUtcNow().AddHours(8).DateTime).AddDays(14),
+            name, "Streets around Mabini.", PhilippineTime.Today(App.Clock).AddDays(14),
             MalatePlace(), MalateStreets.Json(streets)));
         Assert.That(result.Succeeded, Is.True, result.MessageKey);
         return result.Value;

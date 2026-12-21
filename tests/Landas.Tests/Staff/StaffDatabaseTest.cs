@@ -1,6 +1,7 @@
 using Landas.Tests.Support;
 using Landas.Web.Models.Entities;
 using Landas.Web.Models.ViewModels;
+using Landas.Web.Services;
 using Landas.Web.Services.Accounts;
 using Landas.Web.Services.Console;
 using Landas.Web.Services.Geo;
@@ -14,7 +15,7 @@ public abstract class StaffDatabaseTest : DatabaseTest
     protected const string Manila = "1380600000";
     protected const string Makati = "1380300000";
 
-    protected DateOnly Today => DateOnly.FromDateTime(App.Clock.GetUtcNow().AddHours(8).DateTime);
+    protected DateOnly Today => PhilippineTime.Today(App.Clock);
 
     protected async Task<ApplicationUser> AddStaffAsync(StaffRole role, string? areaCode)
     {

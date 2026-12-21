@@ -8,7 +8,7 @@ namespace Landas.Tests.Mapathons;
 
 public class MapathonServiceTests : MapathonTest
 {
-    private DateOnly Today => DateOnly.FromDateTime(App.Clock.GetUtcNow().AddHours(8).DateTime);
+    private DateOnly Today => PhilippineTime.Today(App.Clock);
 
     private NewMapathon Input(string name = "Malate walk", int? days = 14, MapathonPlace? place = null, string? streets = null) =>
         new(name, null, Today.AddDays(days ?? 14), place ?? MalatePlace(), streets ?? MalateStreets.Json(3));
@@ -446,7 +446,7 @@ public class MapathonServiceTests : MapathonTest
         var json = System.Text.Json.JsonSerializer.Serialize(new[] { new { key = first.Key, name = first.Name, line = new[] { first.Line[0], first.Line[0], first.Line[1] } } });
 
         var result = await Mapathons.CreateAsync(organizer.Id, new NewMapathon(
-            "Repeated point walk", null, DateOnly.FromDateTime(App.Clock.GetUtcNow().AddHours(8).DateTime).AddDays(5), MalatePlace(), json));
+            "Repeated point walk", null, PhilippineTime.Today(App.Clock).AddDays(5), MalatePlace(), json));
 
         var street = (await Mapathons.GetAsync(result.Value, null))!.Streets.Single();
         Assert.That(street.Line!.NumPoints, Is.EqualTo(2));
