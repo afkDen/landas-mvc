@@ -64,7 +64,16 @@ public class ReportPhotoService(ApplicationDbContext db, IAreaAccess areaAccess,
             Weight = ReportRules.FlagWeight(person.Trust, person.CreatedAt, now),
             CreatedAt = now
         });
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException error) when (SqlErrors.IsDuplicate(error) || SqlErrors.IsStillUsed(error))
+        {
+            // Sent twice at the same moment, or the photo was removed meanwhile.
+            return thanks;
+        }
+
         await HideWhenFlaggedEnoughAsync(photoId, now, cancellationToken);
         return thanks;
     }

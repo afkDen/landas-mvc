@@ -14,6 +14,10 @@ public static class SqlErrors
     public static bool IsStillUsed(DbUpdateException error) =>
         error.InnerException is SqlException { Number: 547 };
 
+    /// <summary>The same thing was sent twice at one moment, and the other one was first.</summary>
+    public static bool IsRace(Exception error) =>
+        IsDeadlock(error) || (error is DbUpdateException update && IsDuplicate(update));
+
     /// <summary>Two transactions waited for each other and this one was stopped. EF Core may wrap the error.</summary>
     public static bool IsDeadlock(Exception? error) =>
         error is not null && (error is SqlException { Number: 1205 } || IsDeadlock(error.InnerException));

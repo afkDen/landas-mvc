@@ -2,6 +2,7 @@ using System.Data;
 using Landas.Web.Data;
 using Landas.Web.Models.Entities;
 using Landas.Web.Services.Activity;
+using Landas.Web.Services.Admin;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,16 +12,32 @@ public class RoleGrantService(
     ApplicationDbContext db,
     UserManager<ApplicationUser> users,
     IActivityLog activity,
+    AdminCheck admins,
     TimeProvider time) : IRoleGrantService
 {
     public async Task<ServiceResult> GrantAsync(
         Guid? actorId, Guid userId, StaffRole role, string? areaCode, CancellationToken cancellationToken = default)
     {
-        if (actorId is not null && !await IsAdminAsync(actorId.Value, cancellationToken))
+        if (actorId is not null && !await admins.IsAdminAsync(actorId.Value, cancellationToken))
         {
-            return ServiceResult.Fail(ServiceError.Forbidden, "app_error_not_allowed");
+            return AdminCheck.Refused;
         }
 
+        try
+        {
+            return await GrantOnceAsync(actorId, userId, role, areaCode, cancellationToken);
+        }
+        catch (DbUpdateException error) when (SqlErrors.IsDuplicate(error))
+        {
+            // The same button pressed twice, or the same role given for another area at that moment. Look again.
+            db.ChangeTracker.Clear();
+            return await GrantOnceAsync(actorId, userId, role, areaCode, cancellationToken);
+        }
+    }
+
+    private async Task<ServiceResult> GrantOnceAsync(
+        Guid? actorId, Guid userId, StaffRole role, string? areaCode, CancellationToken cancellationToken)
+    {
         var user = await db.Users.FindAsync([userId], cancellationToken);
         if (user is null)
         {
@@ -51,9 +68,9 @@ public class RoleGrantService(
         // The area grant and the role in the sign-in cookie must be saved together or not at all.
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
-        if (!await users.IsInRoleAsync(user, role.ToString()))
+        if (!await users.IsInRoleAsync(user, role.ToString()) && !(await users.AddToRoleAsync(user, role.ToString())).Succeeded)
         {
-            await users.AddToRoleAsync(user, role.ToString());
+            return ServiceResult.Fail(ServiceError.Conflict, "venue_error_changed");
         }
 
         await transaction.CommitAsync(cancellationToken);
@@ -62,9 +79,9 @@ public class RoleGrantService(
 
     public async Task<ServiceResult> RevokeAsync(Guid actorId, Guid grantId, CancellationToken cancellationToken = default)
     {
-        if (!await IsAdminAsync(actorId, cancellationToken))
+        if (!await admins.IsAdminAsync(actorId, cancellationToken))
         {
-            return ServiceResult.Fail(ServiceError.Forbidden, "app_error_not_allowed");
+            return AdminCheck.Refused;
         }
 
         try
@@ -105,7 +122,4 @@ public class RoleGrantService(
         await transaction.CommitAsync(cancellationToken);
         return ServiceResult.Ok();
     }
-
-    private Task<bool> IsAdminAsync(Guid userId, CancellationToken cancellationToken) =>
-        db.RoleGrants.AnyAsync(g => g.UserId == userId && g.Role == StaffRole.Admin, cancellationToken);
 }
