@@ -58,3 +58,5 @@ textarea[name="StreetsJson"] { font-family: ui-monospace, SFMono-Regular, Menlo,
 .answer-list b { font-weight: 600; color: var(--ink-2); }
 
 .coverage-share { color: var(--ink-2); font-size: var(--fs-sub); }
+
+html[data-text="double"] .count-grid { grid-template-columns: minmax(0, 1fr); }
