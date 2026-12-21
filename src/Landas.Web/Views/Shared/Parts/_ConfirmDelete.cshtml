@@ -1,0 +1,15 @@
+@model Landas.Web.TagHelpers.ConfirmDeleteTagHelper
+<section class="r2-focus-card" aria-labelledby="delete-title">
+    <div>
+        <h1 id="delete-title">@Model.Title</h1>
+        @if (Model.Body is not null)
+        {
+            <p class="text-muted mt-2">@Model.Body</p>
+        }
+    </div>
+    <form method="post" action="@Url.Content(Model.Action)" asp-antiforgery="true" class="d-flex flex-wrap gap-3">
+        @Model.Content
+        <button type="submit" class="btn btn-danger">@(Model.DeleteLabel ?? T["ui_delete"])</button>
+        <a class="btn btn-secondary" href="@Url.Content(Model.KeepHref)">@(Model.KeepLabel ?? T["ui_keep"])</a>
+    </form>
+</section>

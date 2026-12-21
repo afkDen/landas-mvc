@@ -1,0 +1,26 @@
+@* The four main places. A bar at the bottom on a phone, a rail at the side on a desktop. *@
+<nav class="app-nav" aria-label="@T["app_nav_label"]">
+    <a class="app-nav-mark" href="~/" aria-label="@T["shell_home_link"]" tabindex="-1"><img src="~/icons/mark.svg" alt="" width="44" height="44" /></a>
+    <a class="app-nav-tab" href="~/" active-for="/$ /home /place /station /plan /go /hatid">
+        <span class="pill" aria-hidden="true"><icon name="map" kind="duo" /></span>@T["shell_tab_map"]
+    </a>
+    <a class="app-nav-tab" href="~/saved" active-for="/saved">
+        <span class="pill" aria-hidden="true"><icon name="saved" kind="duo" /></span>@T["shell_tab_saved"]
+    </a>
+    <a class="app-nav-tab" href="~/help" active-for="/help /reports /mapathons /checks">
+        <span class="pill" aria-hidden="true"><icon name="help-out" kind="duo" /></span>@T["shell_tab_help"]
+    </a>
+    <a class="app-nav-tab" href="~/you" active-for="/you /settings /needs /account /privacy /safety /about /console /moderation /admin">
+        <span class="pill" aria-hidden="true"><icon name="you" kind="duo" /></span>@T["shell_tab_you"]
+    </a>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="app-nav-account" href="~/account/manage" title="@User.Identity.Name">
+            <span class="visually-hidden">@T["ui_signed_in_as"]</span><span class="app-nav-name">@User.Identity.Name</span>
+        </a>
+    }
+    else
+    {
+        <a class="app-nav-account" href="~/account/login">@T["settings_signin_title"]</a>
+    }
+</nav>

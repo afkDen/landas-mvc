@@ -1,49 +1,44 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@using Landas.Web.Services.Display
+@{
+    // Pages may set: Title, FullMap (the map fills the screen), HideNav (a task with its own Back button).
+    var look = DisplaySettings.FromCookie(Context.Request.Cookies[DisplaySettings.CookieName]);
+    var fullMap = ViewData["FullMap"] is true;
+    var hideNav = ViewData["HideNav"] is true;
+    var title = ViewData["Title"] is { } name ? $"{name} · LANDAS" : "LANDAS";
+}
+<!DOCTYPE html>
+<html lang="@(TranslationFiles.IsFilipino ? "fil" : "en")" data-theme="@look.Theme" data-text="@(look.Text == "regular" ? null : look.Text)"
+      data-contrast="@(look.HighContrast ? "high" : null)" data-motion="@(look.Motion ? null : "off")">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Landas.Web</title>
-    <script type="importmap"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>@title</title>
+    <meta name="theme-color" content="#EEEFEA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1020" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="~/favicon.ico" />
+    <link rel="apple-touch-icon" href="~/icons/apple-touch-icon.png" />
+    <link rel="preload" href="~/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script src="~/js/theme.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Landas.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/landas.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/parts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/shell.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Landas.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+    <div class="shell" data-nav="@(hideNav ? "hidden" : "shown")">
+        <a class="skip-link" href="#main">@T["app_skip_to_content"]</a>
+        <main id="main" tabindex="-1" class="app-main @(fullMap ? "app-main-home" : "")">
+            @* Console, Moderation and Admin each bring their own _AreaTabs.cshtml. *@
+            <partial name="_AreaTabs" optional="true" />
+            <partial name="_StatusMessage" />
             @RenderBody()
         </main>
+        <partial name="_Nav" />
     </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Landas.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

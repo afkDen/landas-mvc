@@ -1,0 +1,29 @@
+@*
+    For pages where the map fills the screen. The page body is the map.
+    Add @section Panel { ... } for words beside the map: a panel on a desktop, a sheet on a phone.
+    Add @section PanelFoot { ... } for the one main button, which stays in view.
+*@
+@{
+    Layout = "_Layout";
+    ViewData["FullMap"] = true;
+}
+@if (IsSectionDefined("Panel"))
+{
+    <div class="map-shell map-shell-page" data-sheet-step="half">
+        <section class="r2-panel map-panel" data-sheet="half" aria-label="@ViewData["Title"]">
+            <button type="button" class="r2-sheet-grab" aria-label="@T["shell_sheet_more"]" data-more="@T["shell_sheet_more"]" data-less="@T["shell_sheet_less"]"></button>
+            <div class="r2-panel-body">@await RenderSectionAsync("Panel")</div>
+            @if (IsSectionDefined("PanelFoot"))
+            {
+                <div class="r2-panel-foot">@await RenderSectionAsync("PanelFoot")</div>
+            }
+        </section>
+        <div class="map-shell-map">@RenderBody()</div>
+    </div>
+}
+else
+{
+    @RenderBody()
+}
+@section Head { @await RenderSectionAsync("Head", required: false) }
+@section Scripts { @await RenderSectionAsync("Scripts", required: false) }
