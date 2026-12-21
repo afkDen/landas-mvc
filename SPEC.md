@@ -1,4 +1,3 @@
-<!-- draft:unfilled — delete this line when the spec is written -->
 # SPEC — landas-mvc
 
 > Decision of record for **what** is being built.
@@ -9,26 +8,56 @@ Rebuild LANDAS, the accessible walking navigation app for the Philippines, as an
 
 ## Users and jobs
 
-- TBD in the intake task.
+- **Walker** (wheelchair user, blind walker, senior, parent with a stroller, night-shift worker): find a walk that fits their needs, and be told honestly what is not checked yet.
+- **Helper:** pin a problem on a street, say whether it is still there, check a street in a mapathon.
+- **City officer (LGU or PDAO):** see confirmed barriers, plan repairs, download evidence.
+- **Moderator, organizer, venue manager, admin:** keep reports clean, run mapathons, update station status, manage roles and areas.
 
 ## Goals
 
-- TBD
+- Walking routes that respect a person's needs, on a map that shows sidewalks, crossings and barriers.
+- Reports that people create, confirm and close, stored in SQL Server.
+- A console a city officer can act from.
+- Calm, plain screens in English and Filipino that work on a phone and a desktop.
 
 ## Non-goals
 
-- TBD
+- An Android package, paid services, contact with real government offices.
 
 ## Scope: screens, flows, routes
 
-- TBD
+| Area | Routes |
+|---|---|
+| Map, search, place and station | `/`, `/place/{id}`, `/station/{slug}` |
+| Plan and walk | `/plan`, `/go` |
+| Reports | `/reports`, `/reports/create`, `/reports/details/{id}`, `/reports/edit/{id}`, `/reports/delete/{id}`, `/reports/mine` |
+| Saved places | `/saved` with create, edit, delete |
+| Walking needs | `/needs` with create, edit, delete and use |
+| Account | `/account/register`, `/account/login`, `/account/manage`, recovery codes, passkeys, export, delete |
+| Live sharing (Hatid) | `/hatid`, `/h/{id}` |
+| Help out | `/help`, `/mapathons` with create, edit, delete, `/checks/{id}` |
+| Console | `/console` overview, barriers, repairs, evidence |
+| Moderation and admin | `/moderation`, `/admin` |
+| About | `/privacy`, `/safety`, `/about/data`, `/about/coverage`, `/settings`, `/you` |
 
 ## Acceptance criteria (testable)
 
-One line each, with an id. Tasks name the ids they deliver (`task add … --covers AC1,AC2`), the review and the quality
-evidence check them one by one.
-
-- [ ] AC1: TBD
+- [ ] AC1: The solution builds without warnings in Visual Studio or with `dotnet build`, and one command creates and fills the database.
+- [ ] AC2: A visitor can register, sign in, sign out, change a password, recover the account with a code, export their data and delete the account.
+- [ ] AC3: A signed-in walker can create, read, update and delete a report, picking the spot on a map; the row is in SQL Server.
+- [ ] AC4: Other walkers can say a report is still there or gone, and enough answers confirm or close it.
+- [ ] AC5: A walker can create, read, update and delete saved places and walking-needs profiles, and planning uses them.
+- [ ] AC6: The map shows real streets, reports and stations, and search finds places in Metro Manila and Cebu.
+- [ ] AC7: Planning returns route choices that differ for a real reason, and confirmed barriers change them.
+- [ ] AC8: Walking guidance gives turn-by-turn directions with voice, vibration and a map.
+- [ ] AC9: Hatid shares a live walk through a link that the server cannot read, and says when the walker arrived.
+- [ ] AC10: An organizer can create, edit and delete a mapathon; helpers can check its streets; disagreements can be settled.
+- [ ] AC11: An officer sees only their area, can plan, update and close repairs, and can download CSV and PDF evidence.
+- [ ] AC12: Moderators review reports and photos; admins manage roles, areas and problem kinds; every such action is in the activity log.
+- [ ] AC13: Every form validates on the client and the server, uses antiforgery tokens and Post-Redirect-Get, and says plainly what went wrong or right.
+- [ ] AC14: Every screen works at 390 px and 1440 px, in light and dark, in English and Filipino, with a keyboard, and has no serious accessibility findings.
+- [ ] AC15: NUnit tests cover the rules that matter (confirming reports, permissions, repairs, mapathon agreement, Hatid expiry, validation) and pass.
+- [ ] AC16: Saved areas and the last map view open without a signal.
 
 ## Open questions
 

@@ -30,3 +30,19 @@ test-results-*/
 .DS_Store
 Thumbs.db
 *.log
+
+# .NET
+.dotnet/
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+*.mdf
+*.ldf
+
+# local copies used for parallel branches
+.worktrees/
+
+# shipped with the app, not build output
+!src/Landas.Web/wwwroot/lib/**/dist/
