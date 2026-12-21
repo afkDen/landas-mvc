@@ -1,0 +1,55 @@
+@model CoveragePage
+@{
+    ViewData["Title"] = T["atlas_civic_overview"].Value;
+    string LevelText(string level) => T[level switch { "well" => "atlas_civic_well", "partly" => "atlas_civic_partly", _ => "atlas_civic_few" }].Value;
+    string LevelIcon(string level) => level switch { "well" => "state-ok", "partly" => "checked-partly", _ => "state-unknown" };
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <h1>@T["atlas_civic_overview"]</h1>
+            <p>@T["atlas_civic_coverage_note"]</p>
+        </div>
+    </header>
+    @if (Model.Areas is null)
+    {
+        <div class="ls-card">
+            <empty-state title="@T["atlas_civic_missing_data"]" object="download">
+                <a class="btn btn-secondary" asp-action="Index" asp-route-q="@Model.Search">@T["atlas_civic_retry"]</a>
+            </empty-state>
+        </div>
+    }
+    else
+    {
+        <section class="ls-section" aria-labelledby="find-title">
+            <form method="get" role="search" class="d-flex gap-2">
+                <label class="visually-hidden" id="find-title" for="q">@T["atlas_civic_find"]</label>
+                <input class="form-control" id="q" name="q" type="search" value="@Model.Search" placeholder="@T["atlas_civic_find"]" autocomplete="off" maxlength="80" />
+                <button type="submit" class="btn btn-secondary">@T["ui_search"]</button>
+            </form>
+            <p class="ls-sub" role="status">@T["atlas_civic_results", new { count = Model.Areas.Total }]</p>
+            @if (Model.Areas.Items.Count == 0)
+            {
+                <div class="ls-card"><empty-state title="@T["atlas_civic_no_match"]" object="check-street" /></div>
+            }
+            else
+            {
+                <ul class="ls-card ls-rows">
+                    @foreach (var area in Model.Areas.Items)
+                    {
+                        <row-link icon="@LevelIcon(area.Level)" tone="@(area.Level == "well" ? "jade" : area.Level == "partly" ? "ok" : "warn")" title="@area.Name"
+                                  sub="@(area.Region is null ? LevelText(area.Level) : LevelText(area.Level) + " · " + area.Region)">
+                            <span class="coverage-share">@((int)Math.Round(area.Share * 100))%</span>
+                        </row-link>
+                    }
+                </ul>
+                <partial name="_Pager" model="new PagerPage(Model.Areas.Page, Model.Areas.PageCount)" />
+            }
+        </section>
+        @if (Model.ExtractDate.Length > 0)
+        {
+            <p class="ls-sub">@T["atlas_civic_source", new { date = Model.ExtractDate }]</p>
+        }
+    }
+</div>
