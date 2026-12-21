@@ -42,7 +42,7 @@ A short task, such as signing in, sits in one card in the middle:
 | `_Layout` (the default) | Every page with words, lists or forms | `ViewData["HideNav"] = true` hides the phone's bottom bar during a task. Sections: `Head`, `Scripts`. |
 | `Layout_Map` | A page where the map fills the screen | The body is the map. `@section Panel` holds the words beside it: a panel on a desktop, a sheet on a phone. `@section PanelFoot` keeps the main button in view. |
 
-Load the map with `<script type="module" src="~/app/screens.js"></script>`, without `asp-append-version`. Its other files import it by that name, and a second address would start it twice.
+Load the map with `@section Head { <partial name="_MapHead" /> }` and add a host such as `<div data-landas-screen="pick" …></div>`. `client/README.md` has an example of each map part.
 
 An area gets a second line of tabs when it has its own `Views/Shared/_AreaTabs.cshtml`:
 

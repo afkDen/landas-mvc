@@ -58,6 +58,15 @@ Other: `WeatherNotice`, `ActivityLog`.
 - Deleting an account removes the person's own rows. Reports, votes, repairs and street checks stay without a name.
 - Spatial indexes are written by hand at the end of the `InitialCreate` migration, because EF Core cannot describe them. If you regenerate that migration, add them again.
 
+## Map screens
+
+`/`, `/place/{id}`, `/station/{slug}`, `/plan` and `/go` are Razor pages with `Layout_Map` and one `<div data-landas-screen="…">`. They share one TypeScript app, so moving between them does not load a page. Every other link is an ordinary page of the server. `/plan` without a destination opens the search.
+
+- `opening.js` runs in the head. On a first visit it shows a still picture of the first map view until the live map has drawn over it.
+- Three smaller parts work inside other pages and forms: `pick` (a spot), `area` (a polygon) and `view` (places from a list). Each has a version without a map. `client/README.md` has the examples and the JSON the screens expect.
+- Streets, search and routing data come from the address in `client/.env`. Routes are worked out in the browser.
+- The build gives the same bytes every time, with Unix line ends. CI builds it again and compares.
+
 ## Shared services
 
 | Service | Use it for |
@@ -73,6 +82,9 @@ Other: `WeatherNotice`, `ActivityLog`.
 | `WhereLive(now)` | Reports that are on the map now |
 | `GeoShapes` | Points, boxes and areas in the form SQL Server accepts |
 | `RateLimits` | `[EnableRateLimiting(RateLimits.Write)]` on actions that store something |
+| `IMapContextBuilder` | What a map page tells the map screens. Pages use the `_MapHead` partial, not the service |
+| `IWeatherService` | Rain over one `MapCell` from Open-Meteo: kept for 15 minutes, 4 seconds to answer, "unknown" when it is down |
+| `IAreaNoticeSource` | Weather notices and reported floods added to that answer. Empty until a feature registers its own |
 | `ServiceResult` | What a service returns. Forms call `ModelState.AddErrors(result, text)`, the API returns `this.ToProblem(result, text)` |
 
 How many tries are allowed is in `appsettings.json` under `RateLimits`: sign-ins in 5 minutes, new accounts in 10, other writes in 1. A form that is refused goes to `/account/wait`; the API answers 429.
