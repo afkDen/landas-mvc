@@ -1,4 +1,6 @@
+using Landas.Web.Controllers;
 using Landas.Web.Data;
+using Landas.Web.Localization;
 using Landas.Web.Services;
 using Landas.Web.Services.Security;
 
@@ -8,6 +10,7 @@ builder.Services.AddLandasData();
 builder.Services.AddLandasServices(builder.Environment);
 builder.Services.AddLandasAccounts(builder.Environment);
 builder.Services.AddLandasRateLimits(builder.Configuration);
+builder.Services.AddLandasLocalization();
 
 var app = builder.Build();
 
@@ -22,13 +25,15 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/error");
     app.UseHsts();
 }
 
+app.UseLandasErrorPages();
 app.UseHttpsRedirection();
 app.UseSecurityHeaders();
 app.UseRouting();
+app.UseLandasLocalization();
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();

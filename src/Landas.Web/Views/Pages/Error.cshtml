@@ -1,0 +1,17 @@
+@model int
+@{
+    var (title, body, turtle) = Model switch
+    {
+        404 => ("app_not_found_title", "app_not_found_body", "empty"),
+        401 or 403 => ("ui_error_forbidden_title", "ui_error_forbidden_body", "thinking"),
+        >= 400 and < 500 => ("ui_error_bad_request_title", "ui_error_bad_request_body", "thinking"),
+        _ => ("app_error_title", "ui_error_server_body", "thinking"),
+    };
+    ViewData["Title"] = T[title].Value;
+}
+<section class="page-state" aria-labelledby="error-title">
+    <img class="turtle turtle-lg" src="~/images/turtle/@(turtle).svg" alt="" width="256" height="256" />
+    <h1 id="error-title">@T[title]</h1>
+    <p>@T[body]</p>
+    <a class="btn btn-primary" href="~/">@T["app_map_link"]</a>
+</section>

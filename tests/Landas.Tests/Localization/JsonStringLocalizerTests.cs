@@ -1,0 +1,80 @@
+using System.Globalization;
+using Landas.Web.Localization;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+
+namespace Landas.Tests.Localization;
+
+[TestFixture]
+public class JsonStringLocalizerTests
+{
+    private WebApplicationFactory<Program> _factory = null!;
+    private IStringLocalizer _text = null!;
+    private CultureInfo _before = null!;
+
+    [OneTimeSetUp]
+    public void Start()
+    {
+        _factory = new WebApplicationFactory<Program>();
+        _text = _factory.Services.GetRequiredService<IStringLocalizer>();
+        _before = CultureInfo.CurrentUICulture;
+    }
+
+    [TearDown]
+    public void RestoreLanguage() => CultureInfo.CurrentUICulture = _before;
+
+    [OneTimeTearDown]
+    public void Stop() => _factory.Dispose();
+
+    [TestCase("en-PH", "Settings")]
+    [TestCase("fil-PH", "Mga setting")]
+    [TestCase("ja-JP", "Settings")]
+    public void Text_FollowsTheLanguage_AndFallsBackToEnglish(string culture, string expected)
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo(culture);
+
+        Assert.That(_text["route_settings"].Value, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void NamedInputs_AreFilledIn()
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo("en-PH");
+
+        var result = _text["ui_page_of", new { page = 2, count = 5 }];
+
+        Assert.That(result.Value, Is.EqualTo("Page 2 of 5"));
+    }
+
+    [TestCase(0, "No one has opened your link yet.")]
+    [TestCase(1, "One person has opened your link.")]
+    [TestCase(4, "4 people have opened your link.")]
+    public void Counts_ChooseTheRightSentence(int count, string expected)
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo("en-PH");
+
+        Assert.That(_text["hatid_active_viewers", new { count }].Value, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void UnknownKey_ReturnsTheKey_WithoutAnError()
+    {
+        var result = _text["no_such_key"];
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Value, Is.EqualTo("no_such_key"));
+            Assert.That(result.ResourceNotFound, Is.True);
+        });
+    }
+
+    [Test]
+    public void Date_IsShownInPhilippineTime()
+    {
+        CultureInfo.CurrentCulture = new CultureInfo("en-PH");
+        var lateInTheDayUtc = new DateTimeOffset(2026, 12, 20, 17, 0, 0, TimeSpan.Zero);
+
+        Assert.That(lateInTheDayUtc.ToPhilippineDate(), Is.EqualTo("December 21, 2026"));
+    }
+}

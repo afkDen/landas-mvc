@@ -1,0 +1,23 @@
+@* A small picture of the app in one theme, drawn with that theme's own colours. Automatic shows light and dark. *@
+@model string
+@{
+    var themes = Model == "auto" ? new[] { "light", "dark" } : [Model];
+}
+<span class="theme-pictures" aria-hidden="true">
+    @foreach (var theme in themes)
+    {
+        <span class="theme-picture" data-theme="@theme">
+            <svg viewBox="0 0 120 76" preserveAspectRatio="xMidYMid slice" focusable="false">
+                <rect width="120" height="76" class="pic-land" />
+                <path d="M0 8h30v18H0zM42 0h34v26H42zM88 0h32v26H88zM0 38h30v14H0zM88 38h32v12H88z" class="pic-building" />
+                <path d="M-4 32h128M36 -4v84M82 -4v84" class="pic-edge" />
+                <path d="M-4 32h128M36 -4v84M82 -4v84" class="pic-road" />
+                <path d="M36 56V32h46V8" class="pic-route" />
+                <circle cx="82" cy="10" r="5" class="pic-goal" />
+                <rect x="6" y="52" width="108" height="30" rx="7" class="pic-card" />
+                <path d="M14 61h38M14 68h24" class="pic-text" />
+                <rect x="80" y="58" width="28" height="12" rx="6" class="pic-button" />
+            </svg>
+        </span>
+    }
+</span>

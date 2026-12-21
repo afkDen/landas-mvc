@@ -1,0 +1,11 @@
+@* Shows the message a controller left in TempData["Success"], ["Info"] or ["Error"] after a redirect.
+   The message is a key from Resources (shown in the page language) or a finished sentence. *@
+<div id="status" class="status" role="status" aria-live="polite">
+    @foreach (var (key, tone) in new[] { ("Success", "success"), ("Info", "info"), ("Error", "danger") })
+    {
+        if (TempData[key] is string message)
+        {
+            <notice title="@T[message]" tone="@tone" />
+        }
+    }
+</div>
