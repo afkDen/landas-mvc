@@ -1,6 +1,6 @@
 # Testing
 
-The tests are in their own project, `tests/Landas.Tests`, and use NUnit. There are 737 of them. Each test has an Arrange, an Act and an Assert part, marked with comments, and each one makes its own people and rows so the order does not matter.
+The tests are in their own project, `tests/Landas.Tests`, and use NUnit. There are 739 of them. Each test has an Arrange, an Act and an Assert part, marked with comments, and each one makes its own people and rows so the order does not matter.
 
 ## Running the tests
 
@@ -28,7 +28,7 @@ The tests need SQL Server, because they use the real database with real migratio
 | `Data` | Seeding twice changes nothing, every point lies in the right city, stations sit near their city, demo rows say they are demos | 7 | valid, edge |
 | `Localization` | English and Filipino texts exist for every key, the text lookup and its fallbacks, display settings | 20 | valid, invalid, edge |
 | `Mapathons` | Mapathon rules, the seven street questions, when two answers agree, results and CSV, coverage, reading street lists, the services behind them | 128 | valid, invalid, edge |
-| `Pages` | Pages and forms used over HTTP: account, saved places and needs, map, mapathons, stations, live sharing, sessions, static pages, security headers | 104 | valid, invalid |
+| `Pages` | Pages and forms used over HTTP: account, saved places and needs, map, mapathons, stations, live sharing, sessions, static pages, security headers | 106 | valid, invalid |
 | `Reports` | Report rules and expiry, answers from walkers, the report service, photo cleaning, moderation, the report pages and the JSON for the map | 147 | valid, invalid, edge |
 | `Services` | Accounts and recovery codes, exporting and deleting an account, area access, stations, buildings, saved places, walking needs, live sharing timing, weather, rate limits, the activity log | 190 | valid, invalid, edge |
 | `Staff` | The admin service, busy areas, the console, repair rules and the repair service, the console and admin pages | 86 | valid, invalid, edge |
