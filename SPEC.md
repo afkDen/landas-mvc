@@ -33,7 +33,7 @@ It is an ASP.NET Core MVC web app that works on a phone and on a desktop, in Eng
 | Walking needs | `/needs` with create, edit, delete and use |
 | Account | `/account/register`, `/account/login`, `/account/manage`, recovery codes, passkeys, export, delete |
 | Live sharing (Hatid) | `/hatid`, `/h/{id}` |
-| Help out | `/help`, `/mapathons` with create, edit, delete, `/checks/{id}` |
+| Help out | `/help`, `/mapathons` with create (three steps), edit, close, delete, `/mapathons/{id}/results` and `results.csv`, `/mapathons/settle`, `/checks/{id}` with `/checks/{id}/{1-7}`, `review` and `done` |
 | Console | `/console` overview, barriers, repairs, evidence |
 | Moderation and admin | `/moderation`, `/admin` |
 | About | `/privacy`, `/safety`, `/about/data`, `/about/coverage`, `/settings`, `/you` |
