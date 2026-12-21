@@ -1,0 +1,40 @@
+@model MapathonAreaForm
+@{
+    ViewData["Title"] = T["console_new_area_title"].Value;
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <partial name="_Steps" model="2" />
+        <div>
+            <h1 id="task-title">@T["console_new_area_title"]</h1>
+            <p>@T["mapathon_area_body"]</p>
+        </div>
+        <form method="post" asp-action="CreateArea" class="form-page" novalidate>
+            <div asp-validation-summary="ModelOnly"></div>
+            <partial name="_DraftAbout" model="(MapathonAboutForm)Model" />
+            <field asp-for="AreaCode" items="Model.Areas" placeholder="@T["mapathon_area_pick"]" />
+            <div class="mapathon-map" data-landas-screen="area" data-props="@MapParts.DrawArea("Shape", 5)">
+                <p class="ls-sub p-3">@T["console_mapathon_new_map_error"]</p>
+            </div>
+            <input type="hidden" id="Shape" name="Shape" value="@Model.Shape" />
+            <span asp-validation-for="Shape" class="text-danger"></span>
+            <details open="@(Model.West is not null || Model.North is not null)">
+                <summary>@T["mapathon_corners_title"]</summary>
+                <p class="ls-sub">@T["mapathon_corners_body"]</p>
+                <div class="corner-fields">
+                    <field asp-for="West" type="number" step="any" inputmode="decimal" min="116" max="127" />
+                    <field asp-for="East" type="number" step="any" inputmode="decimal" min="116" max="127" />
+                    <field asp-for="South" type="number" step="any" inputmode="decimal" min="4" max="22" />
+                    <field asp-for="North" type="number" step="any" inputmode="decimal" min="4" max="22" />
+                </div>
+            </details>
+            <button type="submit" class="btn btn-primary">@T["console_new_next"]<icon name="chevron-right" kind="bold" /></button>
+            <button type="submit" name="back" value="true" formaction="@Url.Action("Create")" formnovalidate class="btn btn-secondary"><icon name="back" kind="bold" />@T["console_new_back"]</button>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script type="module" src="~/app/screens.js"></script>
+}

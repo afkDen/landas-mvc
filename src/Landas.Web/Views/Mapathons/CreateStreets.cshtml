@@ -1,0 +1,28 @@
+@model MapathonStreetsForm
+@{
+    ViewData["Title"] = T["console_new_streets_title"].Value;
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <partial name="_Steps" model="3" />
+        <div>
+            <h1 id="task-title">@T["console_new_streets_title"]</h1>
+            <p>@T["mapathon_streets_body"]</p>
+        </div>
+        <form method="post" asp-action="CreateStreets" class="form-page" novalidate>
+            <div asp-validation-summary="ModelOnly"></div>
+            <partial name="_DraftArea" model="(MapathonAreaForm)Model" />
+            <ul class="ls-card ls-rows">
+                <row-link icon="state-ok" tone="jade" title="@Model.Name" sub="@(Model.LastDay is { } day ? T["civic_until", new { date = day.ToString("d") }].Value : "")" />
+            </ul>
+            <field asp-for="StreetsJson" rows="8" hint="@T["mapathon_streets_hint"]" spellcheck="false" autocomplete="off" />
+            <button type="submit" class="btn btn-primary">@T["console_mapathon_new_start_button"]</button>
+            <button type="submit" name="back" value="true" formaction="@Url.Action("CreateArea")" formnovalidate class="btn btn-secondary"><icon name="back" kind="bold" />@T["console_new_back"]</button>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script type="module" src="~/app/screens.js"></script>
+}

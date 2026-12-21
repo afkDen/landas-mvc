@@ -1,0 +1,51 @@
+@model MapathonResultsPage
+@{
+    ViewData["Title"] = T["mapathon_results_title", new { name = Model.Name }].Value;
+    var counts = Model.Counts;
+    var filters = new (StreetTaskStatus? Status, string Key)[]
+    {
+        (null, "mapathon_filter_all"), (StreetTaskStatus.Agreed, "console_mapathon_done_label"), (StreetTaskStatus.Resolved, "mapathon_status_resolved"),
+        (StreetTaskStatus.Disputed, "console_mapathon_disputed_label"), (StreetTaskStatus.One, "console_mapathon_one_label"), (StreetTaskStatus.Open, "console_mapathon_open_label")
+    };
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" asp-action="Details" asp-route-id="@Model.Id"><icon name="back" kind="bold" />@Model.Name</a>
+            <h1>@T["mapathon_results_heading"]</h1>
+            <p>@T["civic_progress", new { done = counts.Done, total = counts.Total }]</p>
+        </div>
+        <div class="ls-actions">
+            <a class="btn btn-primary" asp-action="ResultsCsv" asp-route-id="@Model.Id"><icon name="download" kind="bold" />@T["mapathon_results_csv"]</a>
+        </div>
+    </header>
+    <section class="ls-section" aria-labelledby="list-title">
+        <h2 id="list-title">@T["civic_pick_title"]</h2>
+        <nav class="ls-chips" aria-label="@T["mapathon_filter_label"]">
+            @foreach (var (status, key) in filters)
+            {
+                <a class="ls-chip @(Model.Status == status ? "is-on" : "")" asp-action="Results" asp-route-id="@Model.Id" asp-route-status="@status?.ToString().ToLowerInvariant()"
+                   aria-current="@(Model.Status == status ? "true" : null)"><span>@T[key]</span></a>
+            }
+        </nav>
+        @if (Model.Streets.Items.Count == 0)
+        {
+            <div class="ls-card"><empty-state title="@T["mapathon_results_none"]" object="check-street"><p>@T["mapathon_results_none_body"]</p></empty-state></div>
+        }
+        else
+        {
+            <ul class="ls-card ls-rows">
+                @foreach (var street in Model.Streets.Items)
+                {
+                    var answers = string.Join(" · ", CheckQuestions.Ids.Where(street.Verified.ContainsKey)
+                        .Select(question => $"{T[CheckText.Label(question)]}: {T[CheckText.Answer(question, street.Verified[question])]}"));
+                    var done = street.Status is StreetTaskStatus.Agreed or StreetTaskStatus.Resolved;
+                    <row-link icon="@(done ? "state-ok" : "state-unknown")" tone="@(done ? "ok" : "warn")" title="@(street.Name ?? T["community_audit_unnamed"].Value)"
+                              sub="@(answers.Length > 0 ? T[street.Status.StatusKey()] + " · " + answers : T[street.Status.StatusKey()].Value)" />
+                }
+            </ul>
+            <partial name="_Pager" model="new PagerPage(Model.Streets.Page, Model.Streets.PageCount)" />
+        }
+    </section>
+</div>

@@ -18,10 +18,7 @@
                 <h2 id="help-reports">@T["ui_reported_problems"]</h2>
                 <a class="ls-link" href="~/reports">@T["civic_mapathons_all"]</a>
             </div>
-            @* Reports near the last place on the map go here. *@
-            <ul class="ls-card ls-rows">
-                <row-link href="~/reports" icon="report" tone="warn" title="@T["ui_reported_problems_open"]" sub="@T["ui_reported_problems_open_sub"]" />
-            </ul>
+            <vc:reported-problems />
         </section>
         <div class="ls-col">
             <section class="ls-section" aria-labelledby="help-mapathons">
@@ -29,10 +26,7 @@
                     <h2 id="help-mapathons">@T["civic_mapathons"]</h2>
                     <a class="ls-link" href="~/mapathons">@T["civic_mapathons_all"]</a>
                 </div>
-                @* Open mapathons go here. *@
-                <ul class="ls-card ls-rows">
-                    <row-link href="~/mapathons" icon="layer-street-details" tone="jade" title="@T["share_account_check"]" sub="@T["civic_mapathons_none_body"]" />
-                </ul>
+                <vc:open-mapathons />
             </section>
             <ul class="ls-card ls-rows">
                 <row-link href="~/reports/mine" icon="report-open" tone="jade" title="@T["route_my_reports"]" sub="@T["shell_sub_my_reports"]" />

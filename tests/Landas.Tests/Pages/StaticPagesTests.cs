@@ -26,7 +26,6 @@ public class StaticPagesTests
 
     [TestCase("/you")]
     [TestCase("/settings")]
-    [TestCase("/help")]
     [TestCase("/privacy")]
     [TestCase("/safety")]
     [TestCase("/about/data")]

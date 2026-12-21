@@ -19,6 +19,7 @@ out/
 .vercel/
 target/
 coverage/
+!src/Landas.Web/Views/Coverage/
 playwright-report/
 playwright-report-*/
 test-results/

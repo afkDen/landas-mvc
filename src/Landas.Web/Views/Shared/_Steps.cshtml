@@ -1,0 +1,6 @@
+@* Which of the three steps of a new mapathon this is. *@
+@model int
+<div class="step-head">
+    <p class="ls-sub">@T["console_new_step", new { number = Model }]</p>
+    <progress class="mapathon-bar" value="@Model" max="3" aria-label="@T["console_new_step", new { number = Model }]"></progress>
+</div>

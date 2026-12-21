@@ -1,0 +1,9 @@
+@model IReadOnlyList<Landas.Web.Models.ViewModels.ReportRow>
+<ul class="ls-card ls-rows">
+    @foreach (var report in Model)
+    {
+        <row-link href="@Url.Action("Details", "Reports", new { id = report.Id })" icon="@report.Kind.Icon" tone="warn"
+                  title="@report.Kind.Name()" sub="@(report.AreaName ?? T["report_area_unknown"])" />
+    }
+    <row-link href="~/reports" icon="report-open" tone="warn" title="@T["ui_reported_problems_open"]" sub="@T["ui_reported_problems_open_sub"]" />
+</ul>

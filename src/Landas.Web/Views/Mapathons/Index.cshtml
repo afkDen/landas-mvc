@@ -1,0 +1,72 @@
+@model MapathonListPage
+@{
+    ViewData["Title"] = T["community_title"].Value;
+    var filters = new List<(string Show, string Key)> { ("open", "mapathon_filter_open"), ("ended", "mapathon_filter_ended") };
+    if (Model.SignedIn && Model.CanOrganize)
+    {
+        filters.Add(("mine", "mapathon_filter_mine"));
+    }
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" href="~/help"><icon name="back" kind="bold" />@T["shell_help_title"]</a>
+            <h1>@T["community_title"]</h1>
+            <p>@T["community_intro"]</p>
+        </div>
+        @if (Model.CanOrganize)
+        {
+            <div class="ls-actions"><a class="btn btn-primary" asp-action="Create"><icon name="layers" kind="bold" />@T["community_start_link"]</a></div>
+        }
+    </header>
+    <div class="ls-grid ls-grid-2">
+        <section class="ls-section" aria-labelledby="list-title">
+            <h2 id="list-title">@T["community_list_title"]</h2>
+            <nav class="ls-chips" aria-label="@T["mapathon_filter_label"]">
+                @foreach (var (show, key) in filters)
+                {
+                    <a class="ls-chip @(Model.Show == show ? "is-on" : "")" asp-action="Index" asp-route-show="@show" asp-route-q="@Model.Search"
+                       aria-current="@(Model.Show == show ? "true" : null)"><span>@T[key]</span></a>
+                }
+            </nav>
+            <form method="get" role="search" class="d-flex gap-2">
+                <input type="hidden" name="show" value="@Model.Show" />
+                <label class="visually-hidden" for="q">@T["mapathon_search_label"]</label>
+                <input class="form-control" id="q" name="q" type="search" value="@Model.Search" placeholder="@T["mapathon_search_label"]" autocomplete="off" maxlength="80" />
+                <button type="submit" class="btn btn-secondary">@T["ui_search"]</button>
+            </form>
+            @if (Model.Mapathons.Items.Count > 0)
+            {
+                <partial name="_MapathonRows" model="Model.Mapathons.Items" />
+                <partial name="_Pager" model="new PagerPage(Model.Mapathons.Page, Model.Mapathons.PageCount)" />
+            }
+            else
+            {
+                <div class="ls-card">
+                    <empty-state title="@T[Model.Search is null ? (Model.Show == "open" ? "civic_mapathons_none" : "mapathon_none_here") : "mapathon_search_none"]" object="mapathon">
+                        <p>@T[Model.Show == "open" && Model.Search is null ? "civic_mapathons_none_body" : "mapathon_none_here_body"]</p>
+                        @if (Model.CanOrganize)
+                        {
+                            <a class="btn btn-link" asp-action="Create">@T["civic_mapathons_begin"]</a>
+                        }
+                    </empty-state>
+                </div>
+            }
+        </section>
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="how-title">
+                <h2 id="how-title">@T["civic_how_title"]</h2>
+                <partial name="_MapathonHow" />
+            </section>
+            <ul class="ls-card ls-rows">
+                @if (Model.CanSettle)
+                {
+                    <row-link href="~/mapathons/settle" icon="state-unknown" title="@T["community_review_link"]" />
+                }
+                <row-link href="~/reports/mine" icon="report-open" tone="jade" title="@T["route_my_reports"]" sub="@T["shell_sub_my_reports"]" />
+                <row-link href="~/about/coverage" icon="checked-partly" title="@T["route_about_coverage"]" sub="@T["shell_sub_coverage"]" />
+            </ul>
+        </div>
+    </div>
+</div>
