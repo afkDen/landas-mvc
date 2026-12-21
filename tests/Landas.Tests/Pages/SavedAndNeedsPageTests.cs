@@ -22,11 +22,14 @@ public class SavedAndNeedsPageTests : DatabaseTest
     [Test]
     public async Task Signed_out_people_see_a_way_to_sign_in_and_cannot_add_places()
     {
+        // Arrange
         using var browser = App.CreateBrowser();
 
+        // Act
         var page = await browser.GetStringAsync("/saved");
         using var create = await browser.GetAsync("/saved/create");
 
+        // Assert
         Assert.That(page, Does.Contain("/account/login").And.Not.Contain("/saved/create"));
         Assert.That(create.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         Assert.That(create.Headers.Location!.ToString(), Does.Contain("/account/login"));
@@ -55,11 +58,14 @@ public class SavedAndNeedsPageTests : DatabaseTest
     [Test]
     public async Task A_place_form_without_a_spot_comes_back_with_a_plain_message()
     {
+        // Arrange
         var (browser, user) = await SignInAsync();
         using var _ = browser;
 
+        // Act
         using var response = await browser.PostFormAsync("/saved/create", "/saved/create", ("Name", "Nowhere"), ("Kind", "pin"));
 
+        // Assert
         var html = await response.Content.ReadAsStringAsync();
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(html, Does.Contain("Choose a spot on the map, pick a station or type the numbers."));
@@ -70,12 +76,15 @@ public class SavedAndNeedsPageTests : DatabaseTest
     [Test]
     public async Task A_place_form_without_the_antiforgery_token_is_refused()
     {
+        // Arrange
         var (browser, user) = await SignInAsync();
         using var _ = browser;
 
+        // Act
         using var response = await browser.PostAsync("/saved/create", new FormUrlEncodedContent(
             new Dictionary<string, string> { ["Name"] = "Sneaky", ["Latitude"] = "14.5", ["Longitude"] = "121", ["Kind"] = "pin" }));
 
+        // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
         Assert.That(await Db.SavedPlaces.AnyAsync(p => p.UserId == user.Id), Is.False);
     }
@@ -148,11 +157,14 @@ public class SavedAndNeedsPageTests : DatabaseTest
     [Test]
     public async Task A_broken_phone_copy_adds_nothing_and_does_not_crash()
     {
+        // Arrange
         var (browser, user) = await SignInAsync();
         using var _ = browser;
 
+        // Act
         using var response = await browser.PostFormAsync("/saved", "/saved/keep", ("Copy", "{{{ not json"));
 
+        // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         Assert.That(await Db.SavedPlaces.AnyAsync(p => p.UserId == user.Id), Is.False);
     }
@@ -160,11 +172,14 @@ public class SavedAndNeedsPageTests : DatabaseTest
     [Test]
     public async Task Signed_out_people_can_use_a_ready_made_set_on_the_phone_but_not_in_an_account()
     {
+        // Arrange
         using var browser = App.CreateBrowser();
 
+        // Act
         var page = await browser.GetStringAsync("/needs");
         using var use = await browser.PostFormAsync("/account/login", "/needs/ready/wheelchair");
 
+        // Assert
         Assert.That(page, Does.Contain("Wheelchair and stroller").And.Contain("data-needs=\"cane_senior\"").And.Contain("Your choice stays on this phone.").And.Contain("/account/login").And.Not.Contain("/needs/ready/"));
         Assert.That(use.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         Assert.That(use.Headers.Location!.ToString(), Does.Contain("/account/login"));
@@ -194,12 +209,15 @@ public class SavedAndNeedsPageTests : DatabaseTest
     [Test]
     public async Task A_set_with_a_speed_the_map_cannot_use_comes_back_with_a_plain_message()
     {
+        // Arrange
         var (browser, user) = await SignInAsync();
         using var _ = browser;
 
+        // Act
         using var response = await browser.PostFormAsync("/needs/create", "/needs/create",
             ("Name", "Too fast"), ("Base", "Standard"), ("SpeedMps", "50"), ("MissingData", "Optimistic"));
 
+        // Assert
         var html = await response.Content.ReadAsStringAsync();
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(html, Does.Contain("Enter a number from 0.1 to 10."));
@@ -209,12 +227,15 @@ public class SavedAndNeedsPageTests : DatabaseTest
     [Test]
     public async Task Choosing_a_ready_made_set_is_remembered_in_the_account()
     {
+        // Arrange
         var (browser, user) = await SignInAsync();
         using var _ = browser;
 
+        // Act
         using var response = await browser.PostFormAsync("/needs", "/needs/ready/cane_senior".Replace("_", ""));
         var page = await browser.GetStringAsync("/needs");
 
+        // Assert
         Assert.That(response.Headers.Location!.ToString(), Is.EqualTo("/needs"));
         Assert.That((await Db.UserSettings.SingleAsync(s => s.UserId == user.Id)).WalkingBase, Is.EqualTo(WalkingBase.CaneSenior));
         Assert.That(page, Does.Contain("In use"));
@@ -224,12 +245,15 @@ public class SavedAndNeedsPageTests : DatabaseTest
     [TestCase("https://example.com/", "/needs")]
     public async Task Choosing_a_set_returns_to_the_map_screen_that_asked_and_never_to_another_site(string back, string expected)
     {
+        // Arrange
         var (browser, _) = await SignInAsync();
         using var signedIn = browser;
 
+        // Act
         using var response = await browser.PostFormAsync("/needs", $"/needs/ready/Wheelchair?back={Uri.EscapeDataString(back)}");
         var page = await browser.GetStringAsync($"/needs?back={Uri.EscapeDataString(back)}");
 
+        // Assert
         Assert.That(response.Headers.Location!.ToString(), Is.EqualTo(expected));
         Assert.That(page, Does.Not.Contain("example.com"));
     }
@@ -237,11 +261,14 @@ public class SavedAndNeedsPageTests : DatabaseTest
     [Test]
     public async Task Every_page_names_its_own_account_so_the_phone_can_clear_the_one_before()
     {
+        // Arrange
         var (browser, user) = await SignInAsync();
         using var _ = browser;
 
+        // Act
         var page = await browser.GetStringAsync("/you");
 
+        // Assert
         Assert.That(page, Does.Contain($"data-account=\"{user.Id}\""));
     }
 

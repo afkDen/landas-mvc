@@ -17,16 +17,20 @@ public class RepairRulesTests
     [TestCase(ReportStatus.Pending, null, null)]
     [TestCase(ReportStatus.Rejected, RepairStatus.Registered, null)]
     [TestCase(ReportStatus.Cleared, null, null)]
-    public void StageOf_FollowsWhatWalkersSay(ReportStatus report, RepairStatus? repair, BarrierStage? expected) =>
+    public void StageOf_follows_what_walkers_say(ReportStatus report, RepairStatus? repair, BarrierStage? expected)
+    {
+        // Act and assert
         Assert.That(RepairRules.StageOf(report, repair), Is.EqualTo(expected));
+    }
 
     [TestCase(BarrierStage.NeedsPlan, false)]
     [TestCase(BarrierStage.Planned, true)]
     [TestCase(BarrierStage.StillThere, true)]
     [TestCase(BarrierStage.Checking, false)]
     [TestCase(BarrierStage.Fixed, false)]
-    public void APlan_CanChangeOnlyWhileTheOfficeHasWorkToDo(BarrierStage stage, bool expected)
+    public void A_plan_can_change_only_while_the_office_has_work_to_do(BarrierStage stage, bool expected)
     {
+        // Act and assert
         Assert.That(RepairRules.CanEdit(stage), Is.EqualTo(expected));
         Assert.That(RepairRules.CanMarkDone(stage), Is.EqualTo(expected));
     }
@@ -35,6 +39,9 @@ public class RepairRulesTests
     [TestCase(BarrierStage.Planned, true, false)]
     [TestCase(BarrierStage.StillThere, false, false)]
     [TestCase(BarrierStage.Fixed, false, false)]
-    public void APlan_CanBeDeletedOnlyBeforeTheWork(BarrierStage stage, bool wasDone, bool expected) =>
+    public void A_plan_can_be_deleted_only_before_the_work(BarrierStage stage, bool wasDone, bool expected)
+    {
+        // Act and assert
         Assert.That(RepairRules.CanDelete(stage, wasDone), Is.EqualTo(expected));
+    }
 }

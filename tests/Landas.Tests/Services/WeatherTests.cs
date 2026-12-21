@@ -42,10 +42,13 @@ public class WeatherTests
     [TestCase(0.0, 95, true, true, TestName = "A thunderstorm is heavy")]
     public void Reading_follows_the_rate_and_the_weather_code(double millimetresIn15Minutes, int code, bool rain, bool heavy)
     {
+        // Arrange
         var answer = JsonSerializer.SerializeToElement(new { current = new { time = 1_766_300_000, interval = 900, precipitation = millimetresIn15Minutes, weather_code = code } });
 
+        // Act
         var reading = WeatherReading.FromOpenMeteo(answer);
 
+        // Assert
         Assert.That((reading?.Rain, reading?.Heavy), Is.EqualTo((rain, heavy)));
     }
 
@@ -55,17 +58,20 @@ public class WeatherTests
     [TestCase("""{"current":{"precipitation":1.5,"weather_code":61}}""")]
     public void Reading_is_null_when_the_answer_is_not_understood(string answer)
     {
+        // Act and assert
         Assert.That(WeatherReading.FromOpenMeteo(JsonSerializer.Deserialize<JsonElement>(answer)), Is.Null);
     }
 
     [Test]
     public async Task Service_asks_for_the_middle_of_the_cell_once_in_15_minutes()
     {
+        // Arrange
         var first = await _weather.GetAsync(Manila, CancellationToken.None);
         await _weather.GetAsync(Manila, CancellationToken.None);
         _clock.Advance(TimeSpan.FromMinutes(16));
         await _weather.GetAsync(Manila, CancellationToken.None);
 
+        // Act and assert
         Assert.Multiple(() =>
         {
             Assert.That((first.Source, first.Rain), Is.EqualTo(("weather", true)));
@@ -78,36 +84,45 @@ public class WeatherTests
     [TestCase(null)]
     public async Task Service_says_nobody_knows_when_the_source_is_down(HttpStatusCode? failure)
     {
+        // Arrange
         _site.Down = true;
         _site.Failure = failure;
 
+        // Act
         var report = await _weather.GetAsync(Manila, CancellationToken.None);
 
+        // Assert
         Assert.That((report.Source, report.Rain, report.ObservedAt), Is.EqualTo(("none", (bool?)null, (DateTimeOffset?)null)));
     }
 
     [Test]
     public async Task Service_uses_the_last_reading_for_up_to_three_hours()
     {
+        // Arrange
         await _weather.GetAsync(Manila, CancellationToken.None);
         _site.Down = true;
 
+        // Act
         _clock.Advance(TimeSpan.FromHours(2));
         var later = await _weather.GetAsync(Manila, CancellationToken.None);
         _clock.Advance(TimeSpan.FromHours(2));
         var muchLater = await _weather.GetAsync(Manila, CancellationToken.None);
 
+        // Assert
         Assert.That((later.Source, muchLater.Source), Is.EqualTo(("weather", "none")));
     }
 
     [Test]
     public void An_active_notice_wins_over_a_dry_reading()
     {
+        // Arrange
         var flood = new WeatherOverride("flood", "lgu", _clock.GetUtcNow().AddHours(3));
         var dry = new WeatherReading(false, false, _clock.GetUtcNow());
 
+        // Act
         var report = WeatherReport.From(Manila.Id, dry, new AreaNotices(flood, []));
 
+        // Assert
         Assert.That((report.Rain, report.Heavy, report.Source), Is.EqualTo(((bool?)true, true, "override")));
     }
 

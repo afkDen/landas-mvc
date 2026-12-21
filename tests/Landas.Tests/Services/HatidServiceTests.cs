@@ -28,7 +28,7 @@ public class HatidServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task WhatIsStored_HoldsNoReadablePositionNameOrKey()
+    public async Task WhatIsStored_holds_no_readable_position_name_or_key()
     {
         // Arrange
         var walk = await StartAsync();
@@ -48,31 +48,37 @@ public class HatidServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task SavePosition_WithAWrongToken_IsRefused()
+    public async Task SavePosition_with_a_wrong_token_is_refused()
     {
+        // Arrange
         var walk = await StartAsync();
 
+        // Act
         var result = await SendAsync(walk with { Token = SealedBox.RandomText(32) }, 1);
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.NotFound));
         Assert.That((await RowAsync(walk)).Ciphertext, Is.Null);
     }
 
     [Test]
-    public async Task SavePosition_FromAnotherAccount_IsRefusedEvenWithTheToken()
+    public async Task SavePosition_from_another_account_is_refused_even_with_the_token()
     {
+        // Arrange
         var walk = await StartAsync();
         var stranger = await AddUserAsync();
 
+        // Act
         var result = await SendAsync(walk with { OwnerId = stranger.Id }, 1);
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.NotFound));
         Assert.That((await RowAsync(walk)).Ciphertext, Is.Null);
     }
 
     [TestCase(5, Description = "repeated")]
     [TestCase(4, Description = "late")]
-    public async Task SavePosition_LateOrRepeated_ChangesNothing(int sequence)
+    public async Task SavePosition_late_or_repeated_changes_nothing(int sequence)
     {
         // Arrange
         var walk = await StartAsync();
@@ -90,7 +96,7 @@ public class HatidServiceTests : DatabaseTest
 
     [TestCase(HatidEndReason.Arrived)]
     [TestCase(HatidEndReason.Stopped)]
-    public async Task End_DeletesThePositionAndLeavesOnlyHowItEnded(HatidEndReason reason)
+    public async Task End_deletes_the_position_and_leaves_only_how_it_ended(HatidEndReason reason)
     {
         // Arrange
         var walk = await StartAsync();
@@ -110,19 +116,22 @@ public class HatidServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task End_BySomeoneElse_IsRefused()
+    public async Task End_by_someone_else_is_refused()
     {
+        // Arrange
         var walk = await StartAsync();
         var stranger = await AddUserAsync();
 
+        // Act
         var result = await Hatid.EndAsync(stranger.Id, walk.Id, HatidEndReason.Arrived);
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.NotFound));
         Assert.That((await Hatid.ViewAsync(walk.Id, null)).Value.Live, Is.Not.Null);
     }
 
     [Test]
-    public async Task AfterTheEnd_NothingCanBeSentAndTheIdIsNotUsedAgain()
+    public async Task AfterTheEnd_nothing_can_be_sent_and_the_id_is_not_used_again()
     {
         // Arrange
         var walk = await StartAsync();
@@ -140,7 +149,7 @@ public class HatidServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task OnceTimeIsUp_TheLinkShowsNoPositionEvenBeforeTheCleanUp()
+    public async Task OnceTimeIsUp_the_link_shows_no_position_even_before_the_clean_up()
     {
         // Arrange
         var walk = await StartAsync();
@@ -158,7 +167,7 @@ public class HatidServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task RemoveExpired_DeletesTheShareThenADayLaterTheNote()
+    public async Task RemoveExpired_deletes_the_share_then_a_day_later_the_note()
     {
         // Arrange
         var walk = await StartAsync();
@@ -180,7 +189,7 @@ public class HatidServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task View_CountsEachBrowserOnce()
+    public async Task View_counts_each_browser_once()
     {
         // Arrange
         var walk = await StartAsync();
@@ -199,15 +208,17 @@ public class HatidServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task View_OfAnIdNobodyShared_IsNotFound()
+    public async Task View_of_an_id_nobody_shared_is_not_found()
     {
+        // Act
         var result = await Hatid.ViewAsync(SealedBox.RandomText(16), null);
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.NotFound));
     }
 
     [Test]
-    public async Task Answer_TellMyContacts_ShowsTheAlertAtOnceAndOkClearsIt()
+    public async Task Answer_tell_my_contacts_shows_the_alert_at_once_and_ok_clears_it()
     {
         // Arrange: 71 minutes into a one-hour walk with ten minutes of grace.
         var walk = await StartAsync();
@@ -226,7 +237,7 @@ public class HatidServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task Answer_MoreTime_NeverGoesPastSixHours()
+    public async Task Answer_more_time_never_goes_past_six_hours()
     {
         // Arrange
         var walk = await StartAsync(arriveInHours: 5.4);
@@ -243,7 +254,7 @@ public class HatidServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task EndAll_StopsOnlyThePersonsOwnShares()
+    public async Task EndAll_stops_only_the_persons_own_shares()
     {
         // Arrange
         var first = await StartAsync();
@@ -260,17 +271,20 @@ public class HatidServiceTests : DatabaseTest
 
     [TestCase(-1)]
     [TestCase(5.9)]
-    public async Task Start_WithAnArrivalInThePastOrTooFarAhead_IsRefused(double hours)
+    public async Task Start_with_an_arrival_in_the_past_or_too_far_ahead_is_refused(double hours)
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         var result = await Hatid.StartAsync(user.Id, Request(SealedBox.RandomText(16), SealedBox.RandomText(32), hours));
 
+        // Assert
         Assert.That(result.MessageKey, Is.EqualTo("hatid_error_arrive"));
     }
 
     [Test]
-    public async Task Start_AFourthWalk_IsRefusedUntilOneHasEnded()
+    public async Task Start_a_fourth_walk_is_refused_until_one_has_ended()
     {
         // Arrange
         var owner = (await AddUserAsync()).Id;
@@ -289,7 +303,7 @@ public class HatidServiceTests : DatabaseTest
     }
 
     [Test]
-    public async Task Start_ManyAtTheSameMoment_NeverPassesTheLimit()
+    public async Task Start_many_at_the_same_moment_never_passes_the_limit()
     {
         // Arrange
         var owner = (await AddUserAsync()).Id;

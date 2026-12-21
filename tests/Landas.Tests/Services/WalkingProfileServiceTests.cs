@@ -52,10 +52,13 @@ public class WalkingProfileServiceTests : DatabaseTest
     [TestCase("LIGTAS (NIGHT WALKING)")]
     public async Task A_name_of_a_ready_made_set_is_refused(string name)
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         var result = await Needs.CreateAsync(user.Id, Set(name));
 
+        // Assert
         Assert.That(result.MessageKey, Is.EqualTo("needs_duplicate"));
         Assert.That(result.FieldErrors, Contains.Key("Name"));
     }
@@ -80,11 +83,14 @@ public class WalkingProfileServiceTests : DatabaseTest
     [Test]
     public async Task A_name_over_32_characters_or_empty_is_refused()
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         var tooLong = await Needs.CreateAsync(user.Id, Set(new string('a', 33)));
         var empty = await Needs.CreateAsync(user.Id, Set("  "));
 
+        // Assert
         Assert.That(tooLong.MessageKey, Is.EqualTo("needs_error_name_long"));
         Assert.That(empty.FieldErrors, Contains.Key("Name"));
     }
@@ -98,10 +104,13 @@ public class WalkingProfileServiceTests : DatabaseTest
     [TestCase(83, 90, 19, 10.5, "SpeedMps")]
     public async Task A_limit_the_map_cannot_use_is_refused_on_its_field(int rise, int width, int kerb, double speed, string field)
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         var result = await Needs.CreateAsync(user.Id, Set("Out of range", limits: new(rise, width, kerb, true, speed)));
 
+        // Assert
         Assert.That(result.Error, Is.EqualTo(ServiceError.Invalid));
         Assert.That(result.FieldErrors, Contains.Key(field));
     }
@@ -109,10 +118,13 @@ public class WalkingProfileServiceTests : DatabaseTest
     [Test]
     public async Task A_blank_limit_means_no_limit()
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         var result = await Needs.CreateAsync(user.Id, Set("No limits", limits: new(null, null, null, true, 1.2)));
 
+        // Assert
         var row = await Reload().WalkingProfiles.SingleAsync(p => p.Id == result.Value);
         Assert.That((row.MaxInclinePermille, row.MinWidthCm, row.MaxKerbMm), Is.EqualTo(((int?)null, (int?)null, (int?)null)));
     }
@@ -194,10 +206,13 @@ public class WalkingProfileServiceTests : DatabaseTest
     [Test]
     public async Task A_made_up_ready_made_set_is_refused()
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         var result = await Needs.UseReadyMadeAsync(user.Id, (WalkingBase)99);
 
+        // Assert
         Assert.That(result.Succeeded, Is.False);
         Assert.That(await Db.UserSettings.AnyAsync(s => s.UserId == user.Id), Is.False);
     }
@@ -242,11 +257,14 @@ public class WalkingProfileServiceTests : DatabaseTest
     [Test]
     public async Task The_map_gets_the_ready_made_set_when_no_own_set_is_in_use()
     {
+        // Arrange
         var user = await AddUserAsync();
         await Needs.UseReadyMadeAsync(user.Id, WalkingBase.LigtasNight);
 
+        // Act
         var active = await Needs.GetForMapAsync(user.Id);
 
+        // Assert
         Assert.That((active.Base, active.Own), Is.EqualTo(("ligtas_night", (MapNeeds?)null)));
     }
 
@@ -277,8 +295,10 @@ public class WalkingProfileServiceTests : DatabaseTest
     [Test]
     public void The_ready_made_sets_have_the_limits_the_map_plans_with()
     {
+        // Act
         var wheelchair = WalkingStandards.For(WalkingBase.Wheelchair).Limits;
 
+        // Assert
         Assert.That(wheelchair, Is.EqualTo(new WalkingLimits(83, 90, 19, false, 1.0)));
         Assert.That(WalkingStandards.All.Where(b => b != WalkingBase.Wheelchair).Select(b => WalkingStandards.For(b).Limits),
             Is.All.Matches<WalkingLimits>(l => l is not null && l.MaxInclinePermille is null && l.MinWidthCm is null && l.MaxKerbMm is null && l.StairsAllowed));

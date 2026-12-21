@@ -31,9 +31,11 @@ public partial class MapPageTests
     [TestCase("/go", "go")]
     public async Task Map_page_mounts_its_screen_and_brings_the_context(string address, string screen)
     {
+        // Act
         var html = await _client.GetStringAsync(address);
         var context = ReadContext(html);
 
+        // Assert
         Assert.Multiple(() =>
         {
             Assert.That(html, Does.Contain($"data-landas-screen=\"{screen}\""));
@@ -51,17 +53,21 @@ public partial class MapPageTests
     [TestCase("/offline/no-signal")]
     public async Task Page_the_phone_may_keep_says_it_has_no_account(string address)
     {
+        // Act
         var html = await _client.GetStringAsync(address);
 
+        // Assert
         Assert.That(html, Does.Contain("data-account=\"\"").And.Contain("/app/device.js"));
     }
 
     [Test]
     public async Task Context_call_gives_a_fresh_token_and_is_never_stored()
     {
+        // Act
         var response = await _client.GetAsync("/api/map/context");
         var context = JsonSerializer.Deserialize<JsonElement>(await response.Content.ReadAsStringAsync());
 
+        // Assert
         Assert.Multiple(() =>
         {
             Assert.That(response.Headers.CacheControl?.NoStore, Is.True);
@@ -73,10 +79,13 @@ public partial class MapPageTests
     [Test]
     public async Task Context_follows_the_chosen_language_and_theme()
     {
+        // Arrange
         _client.DefaultRequestHeaders.Add("Cookie", "landas.language=c%3Dfil-PH%7Cuic%3Dfil-PH; landas.display=dark.large.normal.on");
 
+        // Act
         var context = ReadContext(await _client.GetStringAsync("/"));
 
+        // Assert
         Assert.That((context.GetProperty("language").GetString(), context.GetProperty("theme").GetString()), Is.EqualTo(("fil", "dark")));
     }
 
@@ -84,8 +93,10 @@ public partial class MapPageTests
     [TestCase("/api/weather?cell=14.5995,120.9842")]
     public async Task Weather_refuses_anything_but_a_map_cell(string address)
     {
+        // Act
         var response = await _client.GetAsync(address);
 
+        // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
     }
 

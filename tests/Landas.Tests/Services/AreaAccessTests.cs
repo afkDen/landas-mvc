@@ -74,10 +74,13 @@ public class AreaAccessTests : DatabaseTest
     [Test]
     public async Task A_role_needs_an_area_that_exists()
     {
+        // Arrange
         var walker = await AddUserAsync();
 
+        // Act
         var result = await Get<IRoleGrantService>().GrantAsync(null, walker.Id, StaffRole.Officer, "0000000000");
 
+        // Assert
         Assert.That(result.FieldErrors, Contains.Key("AreaCode"));
     }
 

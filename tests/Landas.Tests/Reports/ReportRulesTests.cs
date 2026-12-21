@@ -35,10 +35,12 @@ public class ReportRulesTests
     [TestCase(50, 30, 1.5)]
     [TestCase(100, 0.99, 0)]
     [TestCase(100, 1, 1.5)]
-    public void VoteWeight_FollowsTrustAndAccountAge(int trust, double accountDays, double expected)
+    public void VoteWeight_follows_trust_and_account_age(int trust, double accountDays, double expected)
     {
+        // Act
         var weight = ReportRules.VoteWeight(trust, Now.AddDays(-accountDays), Now);
 
+        // Assert
         Assert.That(weight, Is.EqualTo(expected));
     }
 
@@ -46,15 +48,17 @@ public class ReportRulesTests
     [TestCase(66, VoteEligibility.Counted)]
     [TestCase(66.1, VoteEligibility.TooFar)]
     [TestCase(double.NaN, VoteEligibility.TooFar)]
-    public void Eligibility_NeedsSomeoneCloseToTheSpot(double metersAway, VoteEligibility expected)
+    public void Eligibility_needs_someone_close_to_the_spot(double metersAway, VoteEligibility expected)
     {
+        // Act
         var eligibility = ReportRules.Eligibility(Temporary(), Reporter, Voter, metersAway, weight: 1, Now);
 
+        // Assert
         Assert.That(eligibility, Is.EqualTo(expected));
     }
 
     [Test]
-    public void SomeoneWithin50MetersOfTheRealSpot_IsAlwaysCloseEnoughToThePublicOne()
+    public void Someone_within_50_meters_of_the_real_spot_is_always_close_enough_to_the_public_one()
     {
         // Arrange: spots spread over one square of the public grid, each with a person 50 m away in every direction.
         var tooFar = new List<double>();
@@ -81,18 +85,22 @@ public class ReportRulesTests
     }
 
     [Test]
-    public void Eligibility_OfTheReporter_IsAlwaysRefused()
+    public void Eligibility_of_the_reporter_is_always_refused()
     {
+        // Act
         var eligibility = ReportRules.Eligibility(Temporary(), Reporter, Reporter, metersAway: 0, weight: 1.5, Now);
 
+        // Assert
         Assert.That(eligibility, Is.EqualTo(VoteEligibility.OwnReport));
     }
 
     [Test]
-    public void Eligibility_WhenTheReporterDeletedTheirAccount_StillCountsOthers()
+    public void Eligibility_when_the_reporter_deleted_their_account_still_counts_others()
     {
+        // Act
         var eligibility = ReportRules.Eligibility(Temporary(), reporterId: null, Voter, metersAway: 0, weight: 1, Now);
 
+        // Assert
         Assert.That(eligibility, Is.EqualTo(VoteEligibility.Counted));
     }
 
@@ -100,26 +108,31 @@ public class ReportRulesTests
     [TestCase(ReportStatus.Held)]
     [TestCase(ReportStatus.Rejected)]
     [TestCase(ReportStatus.Merged)]
-    public void Eligibility_OnAReportThatIsNotLive_IsRefused(ReportStatus status)
+    public void Eligibility_on_a_report_that_is_not_live_is_refused(ReportStatus status)
     {
+        // Act
         var eligibility = ReportRules.Eligibility(Temporary(status), Reporter, Voter, metersAway: 0, weight: 1, Now);
 
+        // Assert
         Assert.That(eligibility, Is.EqualTo(VoteEligibility.Closed));
     }
 
     [Test]
-    public void Eligibility_WithoutWeight_HasNoSay()
+    public void Eligibility_without_weight_has_no_say()
     {
+        // Act
         var eligibility = ReportRules.Eligibility(Temporary(), Reporter, Voter, metersAway: 0, weight: 0, Now);
 
+        // Assert
         Assert.That(eligibility, Is.EqualTo(VoteEligibility.NoSay));
     }
 
     // ---------- temporary problems ----------
 
     [Test]
-    public void TemporaryReport_IsNoLongerLive_AtTheMomentItExpires()
+    public void TemporaryReport_is_no_longer_live_at_the_moment_it_expires()
     {
+        // Act and assert
         Assert.Multiple(() =>
         {
             Assert.That(ReportRules.IsLive(ProblemTier.Temporary, ReportStatus.Open, Now.AddTicks(1), Now), Is.True);
@@ -128,36 +141,45 @@ public class ReportRulesTests
     }
 
     [Test]
-    public void StillThere_AddsOneLifespanFromTheAnswer()
+    public void StillThere_adds_one_lifespan_from_the_answer()
     {
+        // Act
         var next = Next(Temporary(hoursLeft: 1), StillThere());
 
+        // Assert
         Assert.That(next.ExpiresAt, Is.EqualTo(Now + SixHours));
     }
 
     [Test]
-    public void StillThere_NeverShortensALaterExpiry()
+    public void StillThere_never_shortens_a_later_expiry()
     {
+        // Act
         var next = Next(Temporary(hoursLeft: 20), StillThere());
 
+        // Assert
         Assert.That(next.ExpiresAt, Is.EqualTo(Now.AddHours(20)));
     }
 
     [Test]
-    public void StillThere_StopsAtTenLifespans()
+    public void StillThere_stops_at_ten_lifespans()
     {
+        // Arrange
         var report = Temporary(seenHoursAgo: 58, hoursLeft: 1);
 
+        // Act
         var next = Next(report, StillThere());
 
+        // Assert
         Assert.That(next.ExpiresAt, Is.EqualTo(report.CreatedAt.AddHours(60)));
     }
 
     [Test]
-    public void ReportFromANewAccount_IsConfirmedAtWeightOne()
+    public void ReportFromANewAccount_is_confirmed_at_weight_one()
     {
+        // Act
         var report = Temporary(ReportStatus.Unconfirmed);
 
+        // Assert
         Assert.Multiple(() =>
         {
             Assert.That(Next(report, StillThere(0.5)).Status, Is.EqualTo(ReportStatus.Unconfirmed));
@@ -166,8 +188,9 @@ public class ReportRulesTests
     }
 
     [Test]
-    public void Gone_ClosesAnOrdinaryReport_AtWeightOne()
+    public void Gone_closes_an_ordinary_report_at_weight_one()
     {
+        // Act and assert
         Assert.Multiple(() =>
         {
             Assert.That(Next(Temporary(), Gone(0.5)).Closed, Is.False);
@@ -176,10 +199,12 @@ public class ReportRulesTests
     }
 
     [Test]
-    public void Gone_NeedsWeightTwo_WhenATrustedPersonReportedIt()
+    public void Gone_needs_weight_two_when_a_trusted_person_reported_it()
     {
+        // Act
         var report = Temporary(trusted: true);
 
+        // Assert
         Assert.Multiple(() =>
         {
             Assert.That(Next(report, Gone(1.5)).Closed, Is.False);
@@ -188,8 +213,9 @@ public class ReportRulesTests
     }
 
     [Test]
-    public void Gone_LosesToAFreshStillThere_ButNotToAnOldOne()
+    public void Gone_loses_to_a_fresh_still_there_but_not_to_an_old_one()
     {
+        // Act and assert
         Assert.Multiple(() =>
         {
             Assert.That(Next(Temporary(), StillThere(1.5), Gone(1)).Closed, Is.False);
@@ -198,20 +224,24 @@ public class ReportRulesTests
     }
 
     [Test]
-    public void Answers_NeverBringBackAnExpiredReport()
+    public void Answers_never_bring_back_an_expired_report()
     {
+        // Arrange
         var expired = Temporary(hoursLeft: -1);
 
+        // Act
         var next = Next(expired, StillThere(1.5));
 
+        // Assert
         Assert.That(next, Is.EqualTo(new NextState(ReportStatus.Open, expired.ExpiresAt)));
     }
 
     // ---------- permanent problems ----------
 
     [Test]
-    public void PermanentProblem_NeedsWeightTwoFromTwoPeople()
+    public void PermanentProblem_needs_weight_two_from_two_people()
     {
+        // Act and assert
         Assert.Multiple(() =>
         {
             Assert.That(Next(Permanent(), StillThere(2)).Status, Is.EqualTo(ReportStatus.Pending), "one person");
@@ -221,8 +251,9 @@ public class ReportRulesTests
     }
 
     [Test]
-    public void PermanentProblem_IsClosedByTwoPeople_OnlyBeforeItIsConfirmed()
+    public void PermanentProblem_is_closed_by_two_people_only_before_it_is_confirmed()
     {
+        // Act and assert
         Assert.Multiple(() =>
         {
             Assert.That(Next(Permanent(), Gone(), Gone()).Status, Is.EqualTo(ReportStatus.Cleared));
@@ -231,10 +262,12 @@ public class ReportRulesTests
     }
 
     [Test]
-    public void AnswersWithoutWeight_AreNotCountedAsPeople()
+    public void AnswersWithoutWeight_are_not_counted_as_people()
     {
+        // Act
         var next = Next(Permanent(), StillThere(1.5), StillThere(0), StillThere(0.5));
 
+        // Assert
         Assert.That(next.Status, Is.EqualTo(ReportStatus.Verified));
         Assert.That(Next(Permanent(), StillThere(0), StillThere(2)).Status, Is.EqualTo(ReportStatus.Pending));
     }
@@ -248,8 +281,11 @@ public class ReportRulesTests
     [TestCase(ProblemTier.Permanent, true, false, ReportStatus.Pending)]
     [TestCase(ProblemTier.Permanent, false, false, ReportStatus.Pending)]
     [TestCase(ProblemTier.Permanent, false, true, ReportStatus.Held)]
-    public void FirstStatus_DependsOnTheKindTheReporterAndTheArea(ProblemTier tier, bool trusted, bool busy, ReportStatus expected) =>
+    public void FirstStatus_depends_on_the_kind_the_reporter_and_the_area(ProblemTier tier, bool trusted, bool busy, ReportStatus expected)
+    {
+        // Act and assert
         Assert.That(ReportRules.FirstStatus(tier, trusted, busy), Is.EqualTo(expected));
+    }
 
     [TestCase(ReportStatus.Unconfirmed, ReportStatus.Open, false, 1)]
     [TestCase(ReportStatus.Pending, ReportStatus.Verified, false, 2)]
@@ -258,14 +294,20 @@ public class ReportRulesTests
     [TestCase(ReportStatus.Open, ReportStatus.Cleared, false, 0)]
     [TestCase(ReportStatus.Held, ReportStatus.Open, true, 0)]
     [TestCase(ReportStatus.Verified, ReportStatus.Verified, false, 0)]
-    public void Trust_MovesOnlyWhenOthersDecide(ReportStatus from, ReportStatus to, bool byModerator, int expected) =>
+    public void Trust_moves_only_when_others_decide(ReportStatus from, ReportStatus to, bool byModerator, int expected)
+    {
+        // Act and assert
         Assert.That(ReportRules.TrustChange(from, to, byModerator), Is.EqualTo(expected));
+    }
 
     [TestCase(0, 30, 1)]
     [TestCase(0, 0.5, 0.5)]
     [TestCase(-1, 30, 0.5)]
-    public void FlagWeight_IsLowerForNewAndDistrustedAccounts(int trust, double accountDays, double expected) =>
+    public void FlagWeight_is_lower_for_new_and_distrusted_accounts(int trust, double accountDays, double expected)
+    {
+        // Act and assert
         Assert.That(ReportRules.FlagWeight(trust, Now.AddDays(-accountDays), Now), Is.EqualTo(expected));
+    }
 
     [TestCase(ProblemTier.Temporary, ReportStatus.Unconfirmed, 1, PublicReportState.Reported)]
     [TestCase(ProblemTier.Temporary, ReportStatus.Open, 1, PublicReportState.Confirmed)]
@@ -275,20 +317,26 @@ public class ReportRulesTests
     [TestCase(ProblemTier.Permanent, ReportStatus.Verified, 0, PublicReportState.Confirmed)]
     [TestCase(ProblemTier.Temporary, ReportStatus.Held, 1, null)]
     [TestCase(ProblemTier.Permanent, ReportStatus.Rejected, 0, null)]
-    public void PublicState_NeverShowsHeldOrRejectedReports(ProblemTier tier, ReportStatus status, int hoursLeft, PublicReportState? expected) =>
+    public void PublicState_never_shows_held_or_rejected_reports(ProblemTier tier, ReportStatus status, int hoursLeft, PublicReportState? expected)
+    {
+        // Act and assert
         Assert.That(ReportRules.PublicState(tier, status, tier == ProblemTier.Permanent ? null : Now.AddHours(hoursLeft), Now), Is.EqualTo(expected));
+    }
 
     [Test]
-    public void Distance_IsMeasuredOverTheGround()
+    public void Distance_is_measured_over_the_ground()
     {
+        // Act
         var meters = ReportRules.DistanceMeters(14.5995, 120.9842, 14.5995 + 100 / 111_195.0, 120.9842);
 
+        // Assert
         Assert.That(meters, Is.EqualTo(100).Within(0.5));
     }
 
     [Test]
-    public void PublicPlace_IsRoundedToAGrid()
+    public void PublicPlace_is_rounded_to_a_grid()
     {
+        // Act and assert
         Assert.That(ReportRules.ToPublicPlace(14.599512), Is.EqualTo(14.5996));
         Assert.That(ReportRules.ToPublicPlace(14.599588), Is.EqualTo(14.5996));
     }

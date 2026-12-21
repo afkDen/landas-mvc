@@ -83,10 +83,13 @@ public class AccountDataServiceTests : DatabaseTest
     [Test]
     public async Task Delete_needs_the_password()
     {
+        // Arrange
         var user = await AddUserAsync();
 
+        // Act
         var result = await Get<IAccountDataService>().DeleteAsync(user.Id, "wrong password");
 
+        // Assert
         Assert.That(result.FieldErrors, Contains.Key("Password"));
         Assert.That(await Reload().Users.AnyAsync(u => u.Id == user.Id), Is.True);
     }
