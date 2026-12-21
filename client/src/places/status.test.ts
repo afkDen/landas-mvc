@@ -1,11 +1,22 @@
 import { describe, expect, test } from 'vitest';
-import { FRESH_MS, type FacilityStatus, needsCaution, readStatus, upcomingRepair } from './status';
+import { FRESH_MS, allFacilities, type FacilityStatus, needsCaution, readStatus, upcomingRepair } from './status';
 
 const now = new Date('2026-12-14T08:00:00+08:00');
 const ago = (ms: number) => new Date(now.getTime() - ms).toISOString();
 const later = (ms: number) => new Date(now.getTime() + ms).toISOString();
 const row = (s: Partial<FacilityStatus>): FacilityStatus => ({
   status: 'working', updatedAt: ago(60_000), plannedFrom: null, plannedUntil: null, source: 'walker', ...s,
+});
+
+test('facilities that staff added come after the bundled ones, in order', () => {
+  const news = { status: 'working', updatedAt: null, plannedFrom: null, plannedUntil: null, source: null } as const;
+  const bundled = [{ id: 'elevator-1', kind: 'elevator', where: 'North', lon: 1, lat: 1, sources: [] }] as const;
+  const all = allFacilities([...bundled] as never, {
+    'elevator-10': { ...news, kind: 'elevator', label: null }, 'elevator-1': { ...news, kind: 'elevator', label: 'Other words' },
+    'elevator-2': { ...news, kind: 'elevator', label: 'New side' },
+  });
+  expect(all.map((f) => [f.id, f.where])).toEqual([['elevator-1', 'North'], ['elevator-2', 'New side'], ['elevator-10', null]]);
+  expect(allFacilities([...bundled] as never)).toHaveLength(1);
 });
 
 describe('facility status', () => {

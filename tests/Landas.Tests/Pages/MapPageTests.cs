@@ -43,6 +43,33 @@ public partial class MapPageTests
         });
     }
 
+    /// <summary>The phone keeps only pages that say they were made for nobody.</summary>
+    [TestCase("/")]
+    [TestCase("/plan")]
+    [TestCase("/go")]
+    [TestCase("/offline")]
+    [TestCase("/offline/no-signal")]
+    public async Task Page_the_phone_may_keep_says_it_has_no_account(string address)
+    {
+        var html = await _client.GetStringAsync(address);
+
+        Assert.That(html, Does.Contain("data-account=\"\"").And.Contain("/app/device.js"));
+    }
+
+    [Test]
+    public async Task Context_call_gives_a_fresh_token_and_is_never_stored()
+    {
+        var response = await _client.GetAsync("/api/map/context");
+        var context = JsonSerializer.Deserialize<JsonElement>(await response.Content.ReadAsStringAsync());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.Headers.CacheControl?.NoStore, Is.True);
+            Assert.That(context.GetProperty("antiforgeryToken").GetString(), Is.Not.Empty);
+            Assert.That(context.GetProperty("user").ValueKind, Is.EqualTo(JsonValueKind.Null));
+        });
+    }
+
     [Test]
     public async Task Context_follows_the_chosen_language_and_theme()
     {

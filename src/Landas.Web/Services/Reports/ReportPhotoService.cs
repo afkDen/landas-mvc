@@ -20,7 +20,7 @@ public class ReportPhotoService(ApplicationDbContext db, IAreaAccess areaAccess,
                 IsApproved = p.Status == PhotoStatus.Approved && p.HiddenAt == null,
                 IsOver = p.Report!.ClosedAt != null,
                 p.Report.Status,
-                p.Report.ReporterId,
+                p.UploadedById,
                 p.Report.AreaCode
             })
             .SingleOrDefaultAsync(cancellationToken);
@@ -30,7 +30,7 @@ public class ReportPhotoService(ApplicationDbContext db, IAreaAccess areaAccess,
         }
 
         var isPublic = photo.IsApproved && !photo.IsOver && photo.Status is not (ReportStatus.Held or ReportStatus.Rejected);
-        if (!isPublic && !await MaySeeHiddenAsync(viewerId, photo.ReporterId, photo.AreaCode, cancellationToken))
+        if (!isPublic && !await MaySeeHiddenAsync(viewerId, photo.UploadedById, photo.AreaCode, cancellationToken))
         {
             return null;
         }
@@ -39,9 +39,9 @@ public class ReportPhotoService(ApplicationDbContext db, IAreaAccess areaAccess,
         return new PhotoFile(content, photo.ContentType, isPublic);
     }
 
-    private async Task<bool> MaySeeHiddenAsync(Guid? viewerId, Guid? reporterId, string? areaCode, CancellationToken cancellationToken) =>
+    private async Task<bool> MaySeeHiddenAsync(Guid? viewerId, Guid? uploaderId, string? areaCode, CancellationToken cancellationToken) =>
         viewerId is { } id
-        && (id == reporterId || await areaAccess.CanActAsync(id, StaffRole.Moderator, areaCode, cancellationToken));
+        && (id == uploaderId || await areaAccess.CanActAsync(id, StaffRole.Moderator, areaCode, cancellationToken));
 
     public async Task<ServiceResult> FlagAsync(
         Guid userId, Guid photoId, PhotoFlagReason reason, CancellationToken cancellationToken = default)

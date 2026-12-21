@@ -13,8 +13,10 @@ async function showBar() {
   const [{ getShare, onChange, startSending, stopShare, answerCheckIn }, { readTexts, clock, show }] =
     await Promise.all([import('./share.js'), import('./texts.js')]);
   if (!getShare() || document.querySelector('[data-hatid-bar]')) return;
-  const response = await fetch('/hatid/bar');
-  if (!response.ok) return;
+  const response = await fetch('/hatid/bar').catch(() => null);
+  // The map also opens without a signal. The share goes on when the signal is back.
+  if (!response) addEventListener('online', showBar, { once: true });
+  if (!response?.ok) return;
   document.getElementById('main').insertAdjacentHTML('afterbegin', await response.text());
 
   const bar = document.querySelector('[data-hatid-bar]');

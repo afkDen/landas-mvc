@@ -1,3 +1,4 @@
+using System.Data;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -60,9 +61,11 @@ public class AccountDataService(
                 .Select(r => new
                 {
                     r.Id, r.KindCode, r.Status, Longitude = r.Location.X, Latitude = r.Location.Y, r.Note, r.CreatedAt,
-                    r.ExpiresAt, r.VerifiedAt, r.ClosedAt,
-                    Photo = r.Photo == null ? null : new { r.Photo.ContentType, r.Photo.Status, r.Photo.Content }
+                    r.ExpiresAt, r.VerifiedAt, r.ClosedAt
                 })
+                .ToListAsync(cancellationToken),
+            Photos = await db.ReportPhotos.Where(p => p.UploadedById == userId)
+                .Select(p => new { p.Id, p.ReportId, p.Status, p.CreatedAt, p.ContentType, p.Content })
                 .ToListAsync(cancellationToken),
             Votes = await db.ReportVotes.Where(v => v.UserId == userId)
                 .Select(v => new { v.ReportId, v.Kind, v.CreatedAt })
@@ -72,6 +75,9 @@ public class AccountDataService(
                 .ToListAsync(cancellationToken),
             StreetChecks = await db.StreetChecks.Where(c => c.UserId == userId)
                 .Select(c => new { c.StreetTask!.StreetKey, c.Kind, c.Answers, c.CreatedAt })
+                .ToListAsync(cancellationToken),
+            StationNews = await db.Facilities.Where(f => f.UpdatedById == userId)
+                .Select(f => new { f.Key, f.Kind, f.Status, f.UpdatedAt })
                 .ToListAsync(cancellationToken),
             ActiveHatidShares = await db.HatidShares.Where(s => s.OwnerId == userId)
                 .Select(s => new { s.CreatedAt, s.DeadlineAt, s.ExpiresAt })
@@ -88,14 +94,29 @@ public class AccountDataService(
             return check;
         }
 
+        try
+        {
+            return await DeleteOnceAsync(userId, cancellationToken);
+        }
+        catch (Exception error) when (SqlErrors.IsDeadlock(error))
+        {
+            return ServiceResult.Fail(ServiceError.Conflict, "venue_error_changed");
+        }
+    }
+
+    private async Task<ServiceResult> DeleteOnceAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        // Serializable for an admin, so the last two admins cannot leave at the same moment. It locks many rows, so
+        // everybody else gets an ordinary transaction.
         var admins = db.RoleGrants.Where(g => g.Role == StaffRole.Admin);
-        if (await admins.AnyAsync(g => g.UserId == userId, cancellationToken)
-            && !await admins.AnyAsync(g => g.UserId != userId, cancellationToken))
+        var isAdmin = await admins.AnyAsync(g => g.UserId == userId, cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(
+            isAdmin ? IsolationLevel.Serializable : IsolationLevel.ReadCommitted, cancellationToken);
+        if (isAdmin && !await admins.AnyAsync(g => g.UserId != userId, cancellationToken))
         {
             return ServiceResult.Fail(ServiceError.Conflict, "account_error_last_admin");
         }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await RemoveNameFromSharedRowsAsync(userId, cancellationToken);
         activity.Add(null, null, "account.delete");
         await db.SaveChangesAsync(cancellationToken);
@@ -117,7 +138,7 @@ public class AccountDataService(
     private async Task RemoveNameFromSharedRowsAsync(Guid userId, CancellationToken cancellationToken)
     {
         // A photo or note may show or name a person, so those go. The problem itself stays on the map.
-        await db.ReportPhotos.Where(p => p.Report!.ReporterId == userId).ExecuteDeleteAsync(cancellationToken);
+        await db.ReportPhotos.Where(p => p.UploadedById == userId).ExecuteDeleteAsync(cancellationToken);
         await db.Reports.Where(r => r.ReporterId == userId).ExecuteUpdateAsync(
             set => set.SetProperty(r => r.ReporterId, (Guid?)null).SetProperty(r => r.Note, (string?)null), cancellationToken);
 

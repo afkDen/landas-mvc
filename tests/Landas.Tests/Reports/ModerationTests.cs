@@ -184,7 +184,7 @@ public class ModerationTests : ReportDatabaseTest
         {
             Assert.That(stored.Votes, Has.Count.EqualTo(2), "the walker's answer, and the other reporter as one more");
             Assert.That(stored.Status, Is.EqualTo(ReportStatus.Open));
-            Assert.That(stored.Photo!.Id, Is.EqualTo(photo.Id));
+            Assert.That((stored.Photo!.Id, stored.Photo.UploadedById), Is.EqualTo((photo.Id, (Guid?)otherReporter.Id)));
         });
         Assert.That((await Get<IReportService>().GetDetailsAsync(duplicate.Id, null))!.MovedToId, Is.EqualTo(keep.Id));
         Assert.That((await LastActivityAsync($"report:{duplicate.Id}")).Action, Is.EqualTo("report.merge"));

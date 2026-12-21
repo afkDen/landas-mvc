@@ -1,0 +1,25 @@
+/* Saved areas: the list on this phone, choosing a city, and the download. */
+.area-cities { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+.area-cities .form-label { margin: 0; font-weight: 700; }
+.area-pick { max-height: 26rem; margin-top: var(--s2); overflow-y: auto; }
+.area-pick .ls-row { width: 100%; text-align: start; }
+.area-pick .ls-row:focus-visible { outline-offset: -4px; }
+.area-row .end { flex-wrap: wrap; justify-content: end; }
+.area-row .ls-link:disabled { opacity: .5; }
+
+.area-step { display: grid; gap: var(--s4); }
+.area-step:focus { outline: none; }
+.area-step h3 { margin: 0; font-size: var(--fs-section); line-height: 1.25; overflow-wrap: anywhere; }
+.area-ready { display: flex; align-items: center; gap: var(--s2); }
+.area-ready .icon { flex: none; color: var(--tayum); }
+.area-progress { width: 100%; height: .625rem; appearance: none; border: 0; border-radius: var(--r-pill); background: var(--sunk); overflow: hidden; }
+.area-progress::-webkit-progress-bar { background: var(--sunk); }
+.area-progress::-webkit-progress-value { background: var(--tayum); }
+.area-progress::-moz-progress-bar { background: var(--tayum); }
+
+.area-remove {
+  max-width: min(28rem, calc(100vw - 2 * var(--s4))); padding: var(--s6); border: 0; border-radius: var(--r-card);
+  background: var(--card); color: var(--ink); box-shadow: var(--shadow-2);
+}
+.area-remove::backdrop { background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.area-remove p { margin-block: var(--s2) var(--s5); }

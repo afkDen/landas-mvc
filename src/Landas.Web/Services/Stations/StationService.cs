@@ -3,6 +3,7 @@ using Landas.Web.Data;
 using Landas.Web.Models.Entities;
 using Landas.Web.Services.Accounts;
 using Landas.Web.Services.Activity;
+using Landas.Web.Services.Reports;
 using Microsoft.EntityFrameworkCore;
 
 namespace Landas.Web.Services.Stations;
@@ -30,17 +31,38 @@ public class StationService(ApplicationDbContext db, IAreaAccess access, IActivi
                 f.UpdatedAt, f.PlannedFrom, f.PlannedUntil, f.Source));
     }
 
-    public async Task<ServiceResult> SayAsync(string slug, string facilityId, bool working, CancellationToken cancellationToken = default)
+    public async Task<ServiceResult> SayAsync(
+        Guid userId, string slug, string facilityId, bool working, CancellationToken cancellationToken = default)
     {
         var now = time.GetUtcNow();
         var key = $"{slug}/{facilityId}";
+        if (!await db.Facilities.AnyAsync(f => f.Key == key, cancellationToken))
+        {
+            return NotFound();
+        }
+
+        // An account too new to vote on a report has no say here either. It is thanked all the same, so nobody learns how
+        // to get around it.
+        var person = await db.Users.Where(u => u.Id == userId).Select(u => new { u.Trust, u.CreatedAt }).SingleAsync(cancellationToken);
+        if (ReportRules.VoteWeight(person.Trust, person.CreatedAt, now) == 0)
+        {
+            return ServiceResult.Ok("station_report_thanks");
+        }
+
+        // The staff of the station know best, so their news stays for as long as news lasts. The saving statement itself
+        // checks it, because they may be typing right now.
         var status = working ? FacilityStatus.Working : FacilityStatus.OutOfOrder;
-        var changed = await db.Facilities.Where(f => f.Key == key).ExecuteUpdateAsync(set => set
+        var newsFrom = now - FacilityReading.NewsLasts;
+        var open = db.Facilities.Where(f => f.Key == key
+            && (f.Source != FacilitySource.VenueManager || f.UpdatedAt == null || f.UpdatedAt < newsFrom));
+        var changed = await open.ExecuteUpdateAsync(set => set
             .SetProperty(f => f.Status, status)
             .SetProperty(f => f.Source, FacilitySource.Walker)
-            .SetProperty(f => f.UpdatedById, (Guid?)null)
+            .SetProperty(f => f.UpdatedById, userId)
             .SetProperty(f => f.UpdatedAt, now), cancellationToken);
-        return changed == 1 ? ServiceResult.Ok("station_report_thanks") : NotFound();
+        return changed == 1
+            ? ServiceResult.Ok("station_report_thanks")
+            : ServiceResult.Fail(ServiceError.Conflict, "station_report_staff");
     }
 
     public async Task<StationList> ListAsync(Guid userId, string? search, int page, CancellationToken cancellationToken = default)
@@ -78,7 +100,8 @@ public class StationService(ApplicationDbContext db, IAreaAccess access, IActivi
         }
 
         return ServiceResult<StationView>.Ok(new StationView(
-            station.Slug, station.Name, station.LineName, station.Area?.Name, Views(station), await IsAdminAsync(userId, cancellationToken)));
+            station.Slug, station.Name, station.LineName, station.Area?.Name, Views(station), await IsAdminAsync(userId, cancellationToken),
+            OnMap: station.Area?.IsDemo != true));
     }
 
     public async Task<ServiceResult<FacilityPage>> GetFacilityAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)

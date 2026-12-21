@@ -35,8 +35,11 @@
                 </div>
             }
         </section>
-        <ul class="ls-card ls-rows">
-            <row-link href="~/station/@Model.Slug" icon="map" tone="ok" title="@T["venue_see_public"]" sub="@T["venue_see_public_sub"]" />
-        </ul>
+        @if (Model.OnMap)
+        {
+            <ul class="ls-card ls-rows">
+                <row-link href="~/station/@Model.Slug" icon="map" tone="ok" title="@T["venue_see_public"]" sub="@T["venue_see_public_sub"]" />
+            </ul>
+        }
     </div>
 </div>

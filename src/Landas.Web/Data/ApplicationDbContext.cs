@@ -29,7 +29,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<StreetTask> StreetTasks => Set<StreetTask>();
     public DbSet<StreetCheck> StreetChecks => Set<StreetCheck>();
     public DbSet<HatidShare> HatidShares => Set<HatidShare>();
-    public DbSet<HatidSubscriber> HatidSubscribers => Set<HatidSubscriber>();
     public DbSet<HatidEnded> HatidEnded => Set<HatidEnded>();
     public DbSet<WeatherNotice> WeatherNotices => Set<WeatherNotice>();
     public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();

@@ -10,12 +10,14 @@ import { RouterProvider } from 'react-router/dom';
 import './app/screens.css';
 import { applyDisplay, setAutoNight } from './app/display';
 import { ErrorPage, LoadingFallback } from './app/RouteStates';
+import { reconnect } from './app/context';
 import { isLowData } from './app/low-data';
 import { isMapRoute } from './app/nav';
 import { holdForMap, whenQuiet } from './app/quiet';
 import { applyLocale, messagesReady } from './i18n';
 import { localized } from './i18n/reactive';
 import { onModes } from './modes/store';
+import { startOffline, switchToNewVersion } from './offline/register';
 import type { PartProps } from './parts/part';
 
 /** Planning and walking have their own Back button, so the phone's bottom bar makes room, as `HideNav` does in Razor. */
@@ -61,6 +63,7 @@ const parts: Record<string, () => Promise<{ default: ComponentType<PartProps> }>
   area: () => import('./parts/DrawArea'),
   view: () => import('./parts/ViewMap'),
   walk: () => import('./parts/FollowWalk'),
+  areas: () => import('./offline/SavedAreas'),
 };
 
 onModes((s) => setAutoNight(s.night.on));
@@ -72,8 +75,9 @@ for (const host of document.querySelectorAll<HTMLElement>('[data-landas-screen]'
   const name = host.dataset.landasScreen ?? '';
   if (name === 'home' || name === 'plan' || name === 'go') {
     if (isMapRoute(location.pathname)) holdForMap();
-    void Promise.resolve(messagesReady('first')?.catch(() => undefined)).then(() =>
-      createRoot(host).render(
+    // A new version that is waiting takes over now, before anything is drawn.
+    void Promise.all([switchToNewVersion(), messagesReady('first')?.catch(() => undefined)]).then(([reloading]) =>
+      !reloading && createRoot(host).render(
         <StrictMode>
           <RouterProvider router={createBrowserRouter(routes)} />
         </StrictMode>,
@@ -85,6 +89,10 @@ for (const host of document.querySelectorAll<HTMLElement>('[data-landas-screen]'
     void Promise.all([parts[name](), messagesReady()]).then(([mod]) => createRoot(host).render(<mod.default props={props} host={host} />));
   }
 }
+
+whenQuiet(() => startOffline());
+window.addEventListener('online', () => void reconnect());
+void reconnect();
 
 // Back from a page of the server: the browser may show the map as it was left, with needs or places that have changed.
 window.addEventListener('pageshow', (event) => {

@@ -7,6 +7,8 @@
  * - Planned repairs (a from/until window set by a venue manager) read as closed while the window lasts.
  * - Nothing reported at all reads as unknown ("We don't know if it is working.").
  */
+import type { FacilityKind, StationFacility } from './stations-types';
+
 export const FRESH_MS = 24 * 3600 * 1000;
 
 export type StoredStatus = 'working' | 'out_of_order' | 'unknown';
@@ -14,6 +16,9 @@ export type StatusSource = 'walker' | 'venue_manager';
 
 /** One facility's row as the API returns it. Times are ISO strings. */
 export interface FacilityStatus {
+  kind?: FacilityKind;
+  /** Where it is, in the words of the station's staff. */
+  label?: string | null;
   status: StoredStatus;
   updatedAt: string | null;
   plannedFrom: string | null;
@@ -44,6 +49,14 @@ export function readStatus(s: FacilityStatus | undefined, now: Date): FacilitySt
   if (s.status === 'unknown' || updated === null) return { state: 'unknown', stale: false };
   if (at - updated > FRESH_MS) return { state: 'unknown', stale: true };
   return s.status === 'working' ? { state: 'working' } : { state: 'not_working' };
+}
+
+/** The station's facilities: those of the bundled list, then those its staff added since. */
+export function allFacilities(bundled: readonly StationFacility[], live: Record<string, FacilityStatus> = {}): StationFacility[] {
+  const known = new Set(bundled.map((f) => f.id));
+  const added = Object.entries(live).flatMap(([id, { kind, label }]): StationFacility[] =>
+    kind && !known.has(id) ? [{ id, kind, where: label ?? null, lon: null, lat: null, sources: [] }] : []);
+  return [...bundled, ...added.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))];
 }
 
 /** Planned repairs that have not started yet (shown under More info). */

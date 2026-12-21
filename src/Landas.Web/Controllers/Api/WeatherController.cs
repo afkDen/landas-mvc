@@ -1,6 +1,8 @@
 using Landas.Web.Services.Geo;
+using Landas.Web.Services.Security;
 using Landas.Web.Services.Weather;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Landas.Web.Controllers.Api;
 
@@ -10,7 +12,7 @@ namespace Landas.Web.Controllers.Api;
 public class WeatherController(IWeatherService weather) : ControllerBase
 {
     /// <param name="cell">A square of the coarse map grid, such as "145_1209".</param>
-    [HttpGet]
+    [HttpGet, EnableRateLimiting(RateLimits.Read)]
     public async Task<ActionResult<WeatherReport>> Get(string? cell, CancellationToken cancellationToken)
     {
         if (MapCell.Parse(cell) is not { } square)

@@ -8,8 +8,9 @@ public sealed record StationRow(string Slug, string Name, string LineName, IRead
 public sealed record StationList(IReadOnlyList<StationRow> Rows, string? Search, int Page, int PageCount);
 
 /// <summary>A station with everything in it that can break.</summary>
+/// <param name="OnMap">Walkers can open it. A made-up station is not on the map.</param>
 public sealed record StationView(
-    string Slug, string Name, string LineName, string? AreaName, IReadOnlyList<FacilityView> Facilities, bool CanEditList);
+    string Slug, string Name, string LineName, string? AreaName, IReadOnlyList<FacilityView> Facilities, bool CanEditList, bool OnMap);
 
 /// <summary>One elevator, escalator, ramp or toilet and what is known about it now.</summary>
 public sealed record FacilityView(

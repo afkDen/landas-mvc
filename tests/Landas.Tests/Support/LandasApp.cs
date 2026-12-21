@@ -26,7 +26,9 @@ public class LandasApp : WebApplicationFactory<Program>
         // Tests send many requests from one address.
         builder.UseSetting("RateLimits:SignIn", "1000");
         builder.UseSetting("RateLimits:Register", "1000");
+        builder.UseSetting("RateLimits:PasswordCheck", "1000");
         builder.UseSetting("RateLimits:Write", "1000");
+        builder.UseSetting("RateLimits:Read", "10000");
         builder.ConfigureTestServices(services => services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock)));
     }
 

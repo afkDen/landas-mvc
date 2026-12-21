@@ -12,6 +12,7 @@ public class AccountService(
     SignInManager<ApplicationUser> signIn,
     IRecoveryCodeService recoveryCodes,
     IPasskeyService passkeys,
+    SignInTries tries,
     IActivityLog activity,
     TimeProvider time) : IAccountService
 {
@@ -51,8 +52,19 @@ public class AccountService(
 
     public async Task<ServiceResult> SignInAsync(string userName, string password, bool rememberMe)
     {
-        var result = await signIn.PasswordSignInAsync(userName.Trim(), password, rememberMe, lockoutOnFailure: true);
-        return ToServiceResult(result, "account_error_signin");
+        if (!tries.TryTake(userName))
+        {
+            return ServiceResult.Fail(ServiceError.Forbidden, "account_error_locked");
+        }
+
+        var result = await signIn.PasswordSignInAsync(userName.Trim(), password, rememberMe, lockoutOnFailure: false);
+        if (!result.Succeeded)
+        {
+            return ServiceResult.Fail(ServiceError.Invalid, "account_error_signin");
+        }
+
+        tries.Forget(userName);
+        return ServiceResult.Ok();
     }
 
     public Task SignOutAsync() => signIn.SignOutAsync();
@@ -81,11 +93,10 @@ public class AccountService(
             return ServiceResult<string>.Invalid("Code", "settings_recovery_error_wrong");
         }
 
-        await users.SetLockoutEndDateAsync(user, null);
-        await users.ResetAccessFailedCountAsync(user);
         activity.Add(null, null, "account.recover");
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        tries.Forget(user.UserName!);
         await signIn.SignInAsync(user, isPersistent: true);
         return ServiceResult<string>.Ok(user.UserName!);
     }
@@ -118,9 +129,9 @@ public class AccountService(
             return ServiceResult.Fail(ServiceError.NotFound, "app_error_not_found_api");
         }
 
-        var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
-        var checkedPassword = ToServiceResult(result, "account_error_password_wrong");
-        return checkedPassword.Succeeded ? checkedPassword : ServiceResult.Invalid("Password", checkedPassword.MessageKey!);
+        return await users.CheckPasswordAsync(user, password)
+            ? ServiceResult.Ok()
+            : ServiceResult.Invalid("Password", "account_error_password_wrong");
     }
 
     public async Task<AccountOverview?> GetOverviewAsync(Guid userId, CancellationToken cancellationToken = default)
@@ -137,13 +148,6 @@ public class AccountService(
             await recoveryCodes.CountLeftAsync(userId, cancellationToken),
             await passkeys.ListAsync(userId));
     }
-
-    private static ServiceResult ToServiceResult(SignInResult result, string wrongKey) => result switch
-    {
-        { Succeeded: true } => ServiceResult.Ok(),
-        { IsLockedOut: true } => ServiceResult.Fail(ServiceError.Forbidden, "account_error_locked"),
-        _ => ServiceResult.Fail(ServiceError.Invalid, wrongKey)
-    };
 
     private static ServiceResult<IReadOnlyList<string>> ToFailure(IdentityResult result)
     {

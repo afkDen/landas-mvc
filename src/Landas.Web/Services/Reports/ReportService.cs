@@ -10,6 +10,7 @@ public class ReportService(
     ApplicationDbContext db,
     IAreaFinder areas,
     IPhotoCleaner photoCleaner,
+    PhotoLimit photoLimit,
     IReportVoteService votes,
     TimeProvider time) : IReportService
 {
@@ -62,7 +63,7 @@ public class ReportService(
         CleanPhoto? photo = null;
         if (form.Photo is not null)
         {
-            var cleaned = await photoCleaner.CleanAsync(form.Photo, cancellationToken);
+            var cleaned = await CleanPhotoAsync(userId, form.Photo, cancellationToken);
             if (!cleaned.Succeeded)
             {
                 return ServiceResult<SentReport>.Invalid(nameof(form.Photo), cleaned.MessageKey!);
@@ -73,9 +74,11 @@ public class ReportService(
 
         var spot = GeoShapes.Point(longitude, latitude);
         var mergeMeters = ReportRules.MergeMeters(kind.Tier);
+
+        // The sender learns whether their report joined another one, so this too looks at the public place only.
         var sameProblem = await db.Reports.WhereLive(now)
-            .Where(r => r.KindCode == kind.Code && r.Location.Distance(spot) <= mergeMeters)
-            .OrderBy(r => r.Location.Distance(spot))
+            .Where(r => r.KindCode == kind.Code && r.PublicLocation.Distance(spot) <= mergeMeters)
+            .OrderBy(r => r.PublicLocation.Distance(spot))
             .Select(r => (Guid?)r.Id)
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -101,7 +104,7 @@ public class ReportService(
         db.Reports.Add(report);
         if (photo is not null && sameProblem is null)
         {
-            db.ReportPhotos.Add(ToEntity(photo, report, now));
+            db.ReportPhotos.Add(ToEntity(photo, report, userId, now));
         }
 
         try
@@ -119,7 +122,7 @@ public class ReportService(
         if (sameProblem is { } joinedId)
         {
             await votes.CastAsync(userId, joinedId, VoteKind.StillThere, latitude, longitude, cancellationToken);
-            await AddPhotoToJoinedAsync(joinedId, photo, now, cancellationToken);
+            await AddPhotoToJoinedAsync(joinedId, photo, userId, now, cancellationToken);
         }
 
         return ServiceResult<SentReport>.Ok(new SentReport(report.Id, sameProblem ?? report.Id, report.Status == ReportStatus.Held));
@@ -158,7 +161,8 @@ public class ReportService(
     }
 
     /// <summary>A report keeps one photo. The first one stays, unless a moderator refused it.</summary>
-    private async Task AddPhotoToJoinedAsync(Guid reportId, CleanPhoto? photo, DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task AddPhotoToJoinedAsync(
+        Guid reportId, CleanPhoto? photo, Guid userId, DateTimeOffset now, CancellationToken cancellationToken)
     {
         if (photo is null)
         {
@@ -168,28 +172,34 @@ public class ReportService(
         var report = await db.Reports.Include(r => r.Photo).SingleAsync(r => r.Id == reportId, cancellationToken);
         if (report.Photo is null)
         {
-            db.ReportPhotos.Add(ToEntity(photo, report, now));
+            db.ReportPhotos.Add(ToEntity(photo, report, userId, now));
         }
         else if (report.Photo.Status == PhotoStatus.Rejected)
         {
-            Replace(report.Photo, photo, now);
+            Replace(report.Photo, photo, userId, now);
         }
 
         await db.SaveChangesAsync(cancellationToken);
     }
 
-    private static ReportPhoto ToEntity(CleanPhoto photo, Report report, DateTimeOffset now)
+    private static ReportPhoto ToEntity(CleanPhoto photo, Report report, Guid userId, DateTimeOffset now)
     {
         var entity = new ReportPhoto { Report = report };
-        Replace(entity, photo, now);
+        Replace(entity, photo, userId, now);
         return entity;
     }
 
-    private static void Replace(ReportPhoto entity, CleanPhoto photo, DateTimeOffset now)
+    private static void Replace(ReportPhoto entity, CleanPhoto photo, Guid userId, DateTimeOffset now)
     {
         (entity.Content, entity.ContentType, entity.Width, entity.Height) = (photo.Content, photo.ContentType, photo.Width, photo.Height);
-        (entity.Status, entity.HiddenAt, entity.CreatedAt) = (PhotoStatus.Pending, null, now);
+        (entity.UploadedById, entity.Status, entity.HiddenAt, entity.CreatedAt) = (userId, PhotoStatus.Pending, null, now);
     }
+
+    /// <summary>Opening a picture is heavy work, so every try counts towards the day's limit, also one that fails.</summary>
+    private async Task<ServiceResult<CleanPhoto>> CleanPhotoAsync(Guid userId, IFormFile file, CancellationToken cancellationToken) =>
+        photoLimit.TryTake(userId)
+            ? await photoCleaner.CleanAsync(file, cancellationToken)
+            : ServiceResult<CleanPhoto>.Invalid("Photo", "report_photo_error_daily");
 
     private static string? CleanNote(string? note) => string.IsNullOrWhiteSpace(note) ? null : note.Trim();
 
@@ -210,9 +220,9 @@ public class ReportService(
         IOrderedQueryable<Report> ordered;
         if (filter is { Latitude: { } latitude, Longitude: { } longitude } && MapCell.IsInPhilippines(latitude, longitude))
         {
-            var spot = GeoShapes.Point(longitude, latitude);
-            query = query.Where(r => r.Location.Distance(spot) <= NearMeters);
-            ordered = query.OrderBy(r => r.Location.Distance(spot)).ThenBy(r => r.Id);
+            var spot = ReportRules.ToPublicPoint(GeoShapes.Point(longitude, latitude));
+            query = query.Where(r => r.PublicLocation.Distance(spot) <= NearMeters);
+            ordered = query.OrderBy(r => r.PublicLocation.Distance(spot)).ThenBy(r => r.Id);
         }
         else
         {
@@ -259,10 +269,10 @@ public class ReportService(
         var report = await db.Reports.AsNoTracking().Where(r => r.Id == id)
             .Select(r => new
             {
-                r.MergedIntoId, r.Kind, r.Tier, r.Status, r.ExpiresAt, r.ClosedAt, r.Location, r.IsDemo, r.Note, r.CreatedAt, r.ReporterId, r.VerifiedAt,
+                r.MergedIntoId, r.Kind, r.Tier, r.Status, r.ExpiresAt, r.ClosedAt, r.Location, r.PublicLocation, r.IsDemo, r.Note, r.CreatedAt, r.ReporterId, r.VerifiedAt,
                 IsSeenByOthers = r.Votes.Any(v => v.Kind == VoteKind.StillThere),
                 AreaName = r.Area!.Name,
-                Photo = r.Photo == null ? null : new { r.Photo.Id, r.Photo.Width, r.Photo.Height, r.Photo.Status, r.Photo.HiddenAt },
+                Photo = r.Photo == null ? null : new { r.Photo.Id, r.Photo.UploadedById, r.Photo.Width, r.Photo.Height, r.Photo.Status, r.Photo.HiddenAt },
                 HasJoinedPin = db.Reports.Any(j => j.MergedIntoId == r.Id && j.ReporterId == viewerId && viewerId != null),
                 IsTouched = r.Status == ReportStatus.Verified || r.Votes.Any() || r.Repair != null || db.Reports.Any(j => j.MergedIntoId == r.Id),
                 YourAnswer = r.Votes.Where(v => v.UserId == viewerId && viewerId != null).Select(v => (VoteKind?)v.Kind).FirstOrDefault()
@@ -288,8 +298,9 @@ public class ReportService(
 
         var isUndecided = report.ClosedAt is null && (report.Tier == ProblemTier.Permanent || report.ExpiresAt > now)
             && report.Status is ReportStatus.Open or ReportStatus.Unconfirmed or ReportStatus.Pending or ReportStatus.Held;
+        var isUploader = viewerId is not null && report.Photo?.UploadedById == viewerId;
         var showsPhoto = report.Photo is { Status: not PhotoStatus.Rejected }
-            && (isReporter || (state != PublicReportState.Ended && report.Photo is { Status: PhotoStatus.Approved, HiddenAt: null }));
+            && (isUploader || (state != PublicReportState.Ended && report.Photo is { Status: PhotoStatus.Approved, HiddenAt: null }));
         return new ReportDetails
         {
             Id = id,
@@ -299,8 +310,8 @@ public class ReportService(
             State = state,
             IsSeenByOthers = report.IsSeenByOthers,
             IsVerified = report.VerifiedAt is not null,
-            Latitude = isReporter ? report.Location.Y : ReportRules.ToPublicPlace(report.Location.Y),
-            Longitude = isReporter ? report.Location.X : ReportRules.ToPublicPlace(report.Location.X),
+            Latitude = isReporter ? report.Location.Y : report.PublicLocation.Y,
+            Longitude = isReporter ? report.Location.X : report.PublicLocation.X,
             AreaName = report.AreaName,
             IsDemo = report.IsDemo,
             Photo = showsPhoto ? new ReportPhotoView(report.Photo!.Id, report.Photo.Width, report.Photo.Height, report.Photo.Status) : null,
@@ -325,11 +336,12 @@ public class ReportService(
             {
                 r.Id, r.Kind, r.CreatedAt, r.HasUnseenUpdate, r.IsDemo, r.MergedIntoId,
                 Shown = r.MergedInto == null
-                    ? new { r.Tier, r.Status, r.ExpiresAt, Photo = r.Photo == null ? null : (PhotoStatus?)r.Photo.Status }
+                    ? new { r.Tier, r.Status, r.ExpiresAt, Photo = r.Photo == null || r.Photo.UploadedById != userId ? null : (PhotoStatus?)r.Photo.Status }
                     : new
                     {
                         r.MergedInto.Tier, r.MergedInto.Status, r.MergedInto.ExpiresAt,
-                        Photo = r.MergedInto.Photo == null ? null : (PhotoStatus?)r.MergedInto.Photo.Status
+                        Photo = r.MergedInto.Photo == null || r.MergedInto.Photo.UploadedById != userId
+                            ? null : (PhotoStatus?)r.MergedInto.Photo.Status
                     }
             })
             .ToListAsync(cancellationToken);
@@ -394,6 +406,12 @@ public class ReportService(
         }
 
         var report = found.Value;
+        if (!report.RowVersion.SequenceEqual(form.RowVersion ?? []))
+        {
+            // Saving would refuse it too, but only after the new photo was opened and drawn.
+            return ServiceResult.Fail(ServiceError.Conflict, "report_error_changed");
+        }
+
         var now = time.GetUtcNow();
         if (form.KindCode != report.KindCode)
         {
@@ -408,7 +426,7 @@ public class ReportService(
 
         if (form.Photo is not null)
         {
-            var cleaned = await photoCleaner.CleanAsync(form.Photo, cancellationToken);
+            var cleaned = await CleanPhotoAsync(userId, form.Photo, cancellationToken);
             if (!cleaned.Succeeded)
             {
                 return cleaned;
@@ -416,11 +434,11 @@ public class ReportService(
 
             if (report.Photo is null)
             {
-                db.ReportPhotos.Add(ToEntity(cleaned.Value, report, now));
+                db.ReportPhotos.Add(ToEntity(cleaned.Value, report, userId, now));
             }
             else
             {
-                Replace(report.Photo, cleaned.Value, now);
+                Replace(report.Photo, cleaned.Value, userId, now);
             }
         }
         else if (form.RemovePhoto && report.Photo is not null)
@@ -526,25 +544,28 @@ public class ReportService(
     {
         var box = BoxAround(cell);
         var rows = await db.Reports.AsNoTracking().WhereLive(time.GetUtcNow())
-            .Where(r => r.Location.Intersects(box))
+            .Where(r => r.PublicLocation.Intersects(box))
             .OrderByDescending(r => r.CreatedAt).Take(300)
-            .Select(r => new { r.Id, r.KindCode, r.Tier, r.Status, r.Location })
+            .Select(r => new { r.Id, r.KindCode, r.Tier, r.Status, r.PublicLocation })
             .ToListAsync(cancellationToken);
-        return [.. rows.Select(r => new MapReport(
+
+        // By id: the order they came in would tell which one is new.
+        return [.. rows.OrderBy(r => r.Id).Select(r => new MapReport(
             r.Id, r.KindCode, r.Tier == ProblemTier.Permanent, r.Status is ReportStatus.Open or ReportStatus.Verified,
-            ReportRules.ToPublicPlace(r.Location.X), ReportRules.ToPublicPlace(r.Location.Y)))];
+            r.PublicLocation.X, r.PublicLocation.Y))];
     }
 
     public async Task<IReadOnlyList<MapFlood>> GetFloodsAsync(MapCell cell, CancellationToken cancellationToken = default)
     {
         var box = BoxAround(cell);
         var spots = await db.Reports.AsNoTracking().WhereLive(time.GetUtcNow())
-            .Where(r => r.KindCode == "flooding" && r.Location.Intersects(box)
+            .Where(r => r.KindCode == "flooding" && r.PublicLocation.Intersects(box)
                 && (r.Status == ReportStatus.Open || r.Status == ReportStatus.Verified))
             .OrderByDescending(r => r.CreatedAt).Take(200)
-            .Select(r => r.Location)
+            .Select(r => r.PublicLocation)
             .ToListAsync(cancellationToken);
-        return [.. spots.Select(p => new MapFlood(ReportRules.SnapTo(p.X, FloodGridDegrees), ReportRules.SnapTo(p.Y, FloodGridDegrees))).Distinct()];
+        return [.. spots.Select(p => new MapFlood(ReportRules.SnapTo(p.X, FloodGridDegrees), ReportRules.SnapTo(p.Y, FloodGridDegrees)))
+            .Distinct().OrderBy(f => f.Lon).ThenBy(f => f.Lat)];
     }
 
     private static NetTopologySuite.Geometries.Polygon BoxAround(MapCell cell) => GeoShapes.Box(

@@ -1,3 +1,4 @@
+using System.Data;
 using Landas.Web.Data;
 using Landas.Web.Models.Entities;
 using Landas.Web.Services.Activity;
@@ -66,6 +67,20 @@ public class RoleGrantService(
             return ServiceResult.Fail(ServiceError.Forbidden, "app_error_not_allowed");
         }
 
+        try
+        {
+            return await RevokeOnceAsync(actorId, grantId, cancellationToken);
+        }
+        catch (Exception error) when (SqlErrors.IsDeadlock(error))
+        {
+            return ServiceResult.Fail(ServiceError.Conflict, "venue_error_changed");
+        }
+    }
+
+    private async Task<ServiceResult> RevokeOnceAsync(Guid actorId, Guid grantId, CancellationToken cancellationToken)
+    {
+        // Serializable, so two admins who remove each other at the same moment cannot both count two admins.
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
         var grant = await db.RoleGrants.Include(g => g.User).SingleOrDefaultAsync(g => g.Id == grantId, cancellationToken);
         if (grant is null)
         {
@@ -81,14 +96,10 @@ public class RoleGrantService(
         db.RoleGrants.Remove(grant);
         activity.Add(actorId, StaffRole.Admin, "role.revoke", $"user:{user.Id}", new { role = role.ToString(), grant.AreaCode });
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         if (!await db.RoleGrants.AnyAsync(g => g.UserId == user.Id && g.Role == role, cancellationToken))
         {
             await users.RemoveFromRoleAsync(user, role.ToString());
-
-            // Their cookie still lists the role; a new stamp makes the app check it again.
-            await users.UpdateSecurityStampAsync(user);
         }
 
         await transaction.CommitAsync(cancellationToken);
