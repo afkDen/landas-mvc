@@ -127,6 +127,7 @@ public class DemoSeeder(
             noRamp,
             broken,
             repaired,
+            Lasting("broken_surface", ReportStatus.Verified, 120.9849, 14.5706, 7, "deep hole beside the curb"),
             Lasting("no_curb_ramp", ReportStatus.Pending, 120.9889, 14.5712, 1, "no ramp down to the road"),
             Passing("blocked_sidewalk", ReportStatus.Open, 120.9853, 14.5735, "parked car on the sidewalk"),
             Passing("construction", ReportStatus.Open, 120.9868, 14.5752, "road work"),
