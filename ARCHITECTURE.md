@@ -69,6 +69,10 @@ Other: `WeatherNotice`, `ActivityLog`.
 | `MapCell` | Read `cell=` ids; the map asks for an 11 km square and never sends a position |
 | `GeoShapes` | Points, boxes and areas in the form SQL Server accepts |
 | `RateLimits` | `[EnableRateLimiting(RateLimits.Write)]` on actions that store something |
+| `ServiceResult` | What a service returns. Forms call `ModelState.AddErrors(result, text)`, the API returns `this.ToProblem(result, text)` |
+
+Limits per minute are in `appsettings.json` under `RateLimits`. A form that is refused goes to `/account/wait`; the API answers 429.
+`SecurityHeaders` sets the content policy for every page: no inline scripts or styles, and map data only from the addresses listed there. A new outside address must be added to it.
 
 ## Seed data
 
