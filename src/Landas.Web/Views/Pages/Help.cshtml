@@ -1,0 +1,43 @@
+@{
+    ViewData["Title"] = T["shell_help_title"].Value;
+}
+<div class="ls-page-inner">
+    <section class="ls-hero ls-decal" aria-labelledby="help-title">
+        <div>
+            <h1 id="help-title">@T["shell_help_hero"]</h1>
+            <p>@T["shell_help_hero_body"]</p>
+            <div class="ls-actions">
+                <a class="btn btn-primary" href="~/reports/create"><icon name="report" kind="bold" />@T["shell_help_pin"]</a>
+            </div>
+        </div>
+        <img class="turtle turtle-xl" src="~/images/turtle/explaining.svg" alt="" width="256" height="256" />
+    </section>
+    <div class="ls-grid ls-grid-2">
+        <section class="ls-section" aria-labelledby="help-reports">
+            <div class="ls-section-head">
+                <h2 id="help-reports">@T["ui_reported_problems"]</h2>
+                <a class="ls-link" href="~/reports">@T["civic_mapathons_all"]</a>
+            </div>
+            @* Reports near the last place on the map go here. *@
+            <ul class="ls-card ls-rows">
+                <row-link href="~/reports" icon="report" tone="warn" title="@T["ui_reported_problems_open"]" sub="@T["ui_reported_problems_open_sub"]" />
+            </ul>
+        </section>
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="help-mapathons">
+                <div class="ls-section-head">
+                    <h2 id="help-mapathons">@T["civic_mapathons"]</h2>
+                    <a class="ls-link" href="~/mapathons">@T["civic_mapathons_all"]</a>
+                </div>
+                @* Open mapathons go here. *@
+                <ul class="ls-card ls-rows">
+                    <row-link href="~/mapathons" icon="layer-street-details" tone="jade" title="@T["share_account_check"]" sub="@T["civic_mapathons_none_body"]" />
+                </ul>
+            </section>
+            <ul class="ls-card ls-rows">
+                <row-link href="~/reports/mine" icon="report-open" tone="jade" title="@T["route_my_reports"]" sub="@T["shell_sub_my_reports"]" />
+                <row-link href="~/about/coverage" icon="checked-partly" title="@T["route_about_coverage"]" sub="@T["shell_sub_coverage"]" />
+            </ul>
+        </div>
+    </div>
+</div>

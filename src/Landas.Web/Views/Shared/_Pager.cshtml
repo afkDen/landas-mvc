@@ -1,0 +1,24 @@
+@* Page links that keep the search and filters in the address. *@
+@model PagerPage
+@{
+    string LinkTo(int page)
+    {
+        var query = Context.Request.Query.Where(q => q.Key != "page").ToDictionary(q => q.Key, q => (string?)q.Value);
+        query["page"] = page.ToString();
+        return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Context.Request.PathBase + Context.Request.Path, query);
+    }
+}
+@if (Model.PageCount > 1)
+{
+    <nav class="pager" aria-label="@T["ui_pages"]">
+        @if (Model.Page > 1)
+        {
+            <a class="btn btn-secondary" rel="prev" href="@LinkTo(Model.Page - 1)"><icon name="back" kind="bold" />@T["ui_previous"]</a>
+        }
+        <span>@T["ui_page_of", new { page = Model.Page, count = Model.PageCount }]</span>
+        @if (Model.Page < Model.PageCount)
+        {
+            <a class="btn btn-secondary" rel="next" href="@LinkTo(Model.Page + 1)">@T["ui_next"]<icon name="chevron-right" kind="bold" /></a>
+        }
+    </nav>
+}

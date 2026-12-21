@@ -1,17 +1,15 @@
-# SPEC — landas-mvc
+# What LANDAS does
 
-> Decision of record for **what** is being built.
+LANDAS helps people in the Philippines walk to where they are going when the usual directions do not work for them. A route that is fine for one person can be impossible for someone in a wheelchair, and maps rarely mention the missing curb ramp or the stairs at the footbridge.
 
-## Idea (verbatim)
-
-Rebuild LANDAS, the accessible walking navigation app for the Philippines, as an ASP.NET Core MVC web app: C#, .NET 10, EF Core Code-First with SQL Server, ASP.NET Core Identity, Bootstrap and NUnit, reusing the finished design, map, route finder and walking guidance from apps/landas2
+It is an ASP.NET Core MVC web app that works on a phone and on a desktop, in English and Filipino.
 
 ## Users and jobs
 
-- **Walker** (wheelchair user, blind walker, senior, parent with a stroller, night-shift worker): find a walk that fits their needs, and be told honestly what is not checked yet.
-- **Helper:** pin a problem on a street, say whether it is still there, check a street in a mapathon.
-- **City officer (LGU or PDAO):** see confirmed barriers, plan repairs, download evidence.
-- **Moderator, organizer, venue manager, admin:** keep reports clean, run mapathons, update station status, manage roles and areas.
+- Walker (wheelchair user, blind walker, senior, parent with a stroller, night-shift worker): find a walk that fits their needs, and be told honestly what is not checked yet.
+- Helper: pin a problem on a street, say whether it is still there, check a street in a mapathon.
+- City officer (LGU or PDAO): see confirmed barriers, plan repairs, download evidence.
+- Moderator, organizer, venue manager, admin: keep reports clean, run mapathons, update station status, manage roles and areas.
 
 ## Goals
 
@@ -24,7 +22,7 @@ Rebuild LANDAS, the accessible walking navigation app for the Philippines, as an
 
 - An Android package, paid services, contact with real government offices.
 
-## Scope: screens, flows, routes
+## Pages
 
 | Area | Routes |
 |---|---|
@@ -40,7 +38,9 @@ Rebuild LANDAS, the accessible walking navigation app for the Philippines, as an
 | Moderation and admin | `/moderation`, `/admin` |
 | About | `/privacy`, `/safety`, `/about/data`, `/about/coverage`, `/settings`, `/you` |
 
-## Acceptance criteria (testable)
+## Features and how to tell they work
+
+A box is ticked once the feature is on `main` and someone has tried it in a browser.
 
 - [ ] AC1: The solution builds without warnings in Visual Studio or with `dotnet build`, and one command creates and fills the database.
 - [ ] AC2: A visitor can register, sign in, sign out, change a password, recover the account with a code, export their data and delete the account.
@@ -58,7 +58,3 @@ Rebuild LANDAS, the accessible walking navigation app for the Philippines, as an
 - [ ] AC14: Every screen works at 390 px and 1440 px, in light and dark, in English and Filipino, with a keyboard, and has no serious accessibility findings.
 - [ ] AC15: NUnit tests cover the rules that matter (confirming reports, permissions, repairs, mapathon agreement, Hatid expiry, validation) and pass.
 - [ ] AC16: Saved areas and the last map view open without a signal.
-
-## Open questions
-
-- none
