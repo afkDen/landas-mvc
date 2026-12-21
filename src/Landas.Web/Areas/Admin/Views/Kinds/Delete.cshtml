@@ -1,0 +1,12 @@
+@model ProblemKindDetails
+@{
+    var isUsed = Model.Reports > 0;
+    var label = T[isUsed ? "admin_kind_switch_off" : "admin_kind_delete"].Value;
+    ViewData["Title"] = label;
+    ViewData["HideNav"] = true;
+}
+<div class="ls-focus">
+    <confirm-delete title="@T[isUsed ? "admin_kind_switch_off_title" : "admin_kind_delete_title", new { name = Model.Kind.Name() }]" body="@T[isUsed ? "admin_kind_switch_off_body" : "admin_kind_delete_body"]" action="@Url.Action("Delete", new { code = Model.Kind.Code })" keep-href="@Url.Action("Details", new { code = Model.Kind.Code })" delete-label="@label">
+        <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(Model.Kind.RowVersion)" />
+    </confirm-delete>
+</div>

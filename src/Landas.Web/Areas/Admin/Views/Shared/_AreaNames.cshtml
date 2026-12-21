@@ -1,0 +1,7 @@
+@* The suggestions behind an area field: <field ... list="area-names" />. *@
+<datalist id="area-names">
+    @foreach (var name in (IReadOnlyList<string>)ViewData["AreaNames"]!)
+    {
+        <option value="@name"></option>
+    }
+</datalist>

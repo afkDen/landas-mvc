@@ -171,6 +171,13 @@ public static class ReportRules
         return extended < latest ? extended : latest;
     }
 
+    /// <summary>The answers that count. After a city office says a repair is done, only those given since then.</summary>
+    public static List<CountedVote> CountedVotes(Report report)
+    {
+        var countFrom = report.Repair?.UpdatedAt ?? DateTimeOffset.MinValue;
+        return [.. report.Votes.Where(v => v.CreatedAt >= countFrom).Select(v => new CountedVote(v.Kind, v.Weight, v.CreatedAt))];
+    }
+
     /// <summary>
     /// The state after an answer. <paramref name="votes"/> holds every counted answer, one per person, including the
     /// new one. Held, rejected, joined and closed reports never move on answers alone.

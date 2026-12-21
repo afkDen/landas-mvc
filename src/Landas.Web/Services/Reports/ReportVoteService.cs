@@ -57,19 +57,8 @@ public class ReportVoteService(ApplicationDbContext db, ReportStatusChanger chan
 
         (vote.Kind, vote.Weight, vote.CreatedAt) = (answer, weight, now);
 
-        // After a city office says the repair is done, only answers given since then count.
-        var countFrom = report.Repair?.UpdatedAt ?? DateTimeOffset.MinValue;
-        var votes = report.Votes.Where(v => v.CreatedAt >= countFrom)
-            .Select(v => new CountedVote(v.Kind, v.Weight, v.CreatedAt)).ToList();
-        var next = ReportRules.Next(state, votes, new CountedVote(answer, weight, now), now);
+        var next = ReportRules.Next(state, ReportRules.CountedVotes(report), new CountedVote(answer, weight, now), now);
         await changer.ApplyAsync(report, next, byModerator: false, cancellationToken);
-        if (next.Status == ReportStatus.Cleared && report.Repair is { Status: RepairStatus.Scheduled } repair)
-        {
-            repair.Status = RepairStatus.Resolved;
-            repair.UpdatedAt = now;
-            db.RepairUpdates.Add(new RepairUpdate { RepairId = repair.Id, Status = RepairStatus.Resolved, CreatedAt = now });
-        }
-
         await db.SaveChangesAsync(cancellationToken);
         return ServiceResult<VoteEligibility>.Ok(VoteEligibility.Counted);
     }

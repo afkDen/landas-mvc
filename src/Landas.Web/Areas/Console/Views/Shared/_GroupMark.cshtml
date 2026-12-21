@@ -1,0 +1,12 @@
+@* The sign of a repair group: the same shape beside its name everywhere, so colour is never the only clue. *@
+@model BarrierGroup
+@{
+    var icon = Model switch
+    {
+        BarrierGroup.NeedsPlan => "state-problem",
+        BarrierGroup.Planned => "settings",
+        BarrierGroup.Checking => "eye",
+        _ => "state-ok"
+    };
+}
+<icon name="@icon" class="console-mark console-mark-@Model.ToString().ToLowerInvariant()" />

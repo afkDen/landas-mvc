@@ -1,0 +1,29 @@
+@model IReadOnlyList<ProblemKind>
+@{
+    ViewData["Title"] = T["console_admin_kinds"].Value;
+}
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <h1>@T["console_admin_kinds"]</h1>
+            <p>@T["console_kinds_intro"]</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Create">@T["admin_kind_add"]</a>
+    </header>
+    @if (Model.Count == 0)
+    {
+        <div class="ls-card"><empty-state title="@T["admin_kinds_none"]" turtle="idle"><p>@T["admin_kinds_none_body"]</p></empty-state></div>
+    }
+    @foreach (var tier in Model.GroupBy(k => k.Tier).OrderBy(g => g.Key == ProblemTier.Temporary))
+    {
+        <section class="ls-section" aria-labelledby="tier-@tier.Key">
+            <h2 id="tier-@tier.Key">@T[AdminWords.TierKey(tier.Key)]</h2>
+            <ul class="ls-card ls-rows">
+                @foreach (var kind in tier)
+                {
+                    <row-link href="@Url.Action("Details", new { code = kind.Code })" icon="@kind.Icon" tone="@(kind.IsActive ? "ok" : null)" title="@kind.Name()" sub="@(kind.IsActive ? kind.Hint() : T["admin_kind_off"].Value)" />
+                }
+            </ul>
+        </section>
+    }
+</div>

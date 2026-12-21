@@ -1,0 +1,10 @@
+@model StaffRow
+@{
+    ViewData["Title"] = T["console_roles_remove_button"].Value;
+    ViewData["HideNav"] = true;
+    var body = $"{T[AdminWords.RoleKey(Model.Role)].Value}, {Model.AreaName ?? T["console_roles_everywhere"].Value}. {T["admin_roles_remove_body"].Value}";
+}
+<div class="ls-focus">
+    <confirm-delete title="@T["console_roles_remove_ask", new { handle = Model.UserName }]" body="@body" action="@Url.Action("Remove", new { id = Model.GrantId })" keep-href="~/admin/roles" delete-label="@T["console_roles_remove_button"]">
+    </confirm-delete>
+</div>

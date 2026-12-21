@@ -1,0 +1,20 @@
+@model AreaForm
+@{
+    ViewData["Title"] = T["admin_area_edit"].Value;
+    ViewData["HideNav"] = true;
+}
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <h1 id="task-title">@T["admin_area_edit"]</h1>
+        <form method="post" class="form-page">
+            <div asp-validation-summary="ModelOnly"></div>
+            <input type="hidden" asp-for="Code" />
+            <input type="hidden" asp-for="RowVersion" />
+            <p class="ls-sub">@T["console_areas_col_code"]: @Model.Code</p>
+            <partial name="_AreaFields" model="Model" />
+            <button type="submit" class="btn btn-primary">@T["admin_save"]</button>
+            <a class="btn btn-secondary" asp-action="Details" asp-route-code="@Model.Code">@T["console_cancel_button"]</a>
+        </form>
+    </section>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

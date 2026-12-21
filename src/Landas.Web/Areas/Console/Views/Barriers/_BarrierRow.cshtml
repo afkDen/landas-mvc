@@ -1,0 +1,32 @@
+@model BarrierItem
+@{
+    var details = Url.Action("Details", "Barriers", new { id = Model.ReportId });
+    var titleId = $"barrier-{Model.ReportId}";
+}
+<li class="console-row" data-map-id="@Model.ReportId">
+    <span class="console-row-icon @ConsoleWords.RowTone(Model.Stage)" aria-hidden="true"><icon name="@Model.Kind.Icon" kind="tint" /></span>
+    <div>
+        <h3 id="@titleId"><a href="@details">@Model.Kind.Name()</a></h3>
+        <p class="ls-sub"><partial name="_BarrierPlace" model="Model" /></p>
+        <p class="console-stage">@T[ConsoleWords.StageKey(Model.Stage)]@(Model.PlannedFor is { } date ? $" · {date.ToLongPhilippineDate()}" : "")</p>
+        @if (Model.ConfirmedAt is { } confirmed)
+        {
+            <p class="ls-sub">@T["console_barrier_confirmed", new { date = confirmed.ToPhilippineDate() }]</p>
+        }
+        @if (Model.Note is not null)
+        {
+            <p class="ls-sub">@T["console_barrier_note", new { note = Model.Note }]</p>
+        }
+        <div class="console-row-actions">
+            @if (Model.Stage == BarrierStage.NeedsPlan)
+            {
+                <a class="btn btn-secondary btn-sm" asp-controller="Repairs" asp-action="Create" asp-route-reportId="@Model.ReportId" aria-describedby="@titleId">@T["console_plan_button"]</a>
+            }
+            else if (RepairRules.CanMarkDone(Model.Stage))
+            {
+                <a class="btn btn-secondary btn-sm" asp-controller="Repairs" asp-action="Done" asp-route-id="@Model.RepairId" aria-describedby="@titleId">@T["console_done_button"]</a>
+            }
+            <a class="btn btn-link btn-sm" href="@details" aria-describedby="@titleId">@T["console_barrier_details"]</a>
+        </div>
+    </div>
+</li>

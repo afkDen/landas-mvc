@@ -1,0 +1,2 @@
+@model BarrierItem
+@(Model.Station is null ? Model.AreaName : T["console_barrier_near", new { place = Model.Station, area = Model.AreaName }].Value)

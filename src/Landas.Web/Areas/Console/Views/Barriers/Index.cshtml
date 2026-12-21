@@ -1,0 +1,87 @@
+@model BarrierIndex
+@{
+    ViewData["Title"] = T["console_nav_barriers"].Value;
+    var place = Model.Head.Area!.Code;
+    var all = Model.Counts.Values.Sum();
+    string LinkTo(BarrierGroup? group) =>
+        $"~/console/barriers?place={place}{(group is null ? "" : $"&show={group}")}{(string.IsNullOrEmpty(Model.KindCode) ? "" : $"&kind={Uri.EscapeDataString(Model.KindCode)}")}";
+}
+@section Head { <link rel="stylesheet" href="~/css/console.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <partial name="_ConsoleHead" model="Model.Head" />
+
+    <div class="console-filters">
+        <nav class="console-chips" aria-label="@T["console_show_label"]">
+            <a class="ls-chip @(Model.Show is null ? "is-on" : "")" href="@Url.Content(LinkTo(null))" aria-current="@(Model.Show is null ? "true" : null)">@T["console_show_all"] <b>@all</b></a>
+            @foreach (var (group, count) in Model.Counts)
+            {
+                <a class="ls-chip @(Model.Show == group ? "is-on" : "")" href="@Url.Content(LinkTo(group))" aria-current="@(Model.Show == group ? "true" : null)">
+                    <partial name="_GroupMark" model="group" />@T[ConsoleWords.GroupKey(group)] <b>@count</b>
+                </a>
+            }
+        </nav>
+        <form method="get" class="console-pick">
+            <input type="hidden" name="place" value="@place" />
+            @if (Model.Show is not null)
+            {
+                <input type="hidden" name="show" value="@Model.Show" />
+            }
+            <label class="form-label" for="kind">@T["console_heat_kind_label"]</label>
+            <div>
+                <select class="form-select" id="kind" name="kind">
+                    <option value="">@T["console_heat_kind_all"]</option>
+                    @foreach (var kind in Model.Kinds.Where(k => k.Tier == ProblemTier.Permanent))
+                    {
+                        <option value="@kind.Code" selected="@(kind.Code == Model.KindCode)">@kind.Name()</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-secondary">@T["console_show_button"]</button>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="ls-card">
+            <empty-state title="@(Model.Show is { } shown ? T[ConsoleWords.GroupEmptyKey(shown)] : T["console_barriers_none"])" turtle="@(Model.Show == BarrierGroup.NeedsPlan ? "success" : "idle")">
+                <p>@T["console_barriers_none_body"]</p>
+                @if (Model.Show is not null || !string.IsNullOrEmpty(Model.KindCode))
+                {
+                    <a class="btn btn-link" href="~/console/barriers?place=@place">@T["console_barriers_show_all"]</a>
+                }
+            </empty-state>
+        </div>
+    }
+    else
+    {
+        <div class="console-work">
+            <div class="ls-col">
+                @foreach (var group in Model.Items.GroupBy(b => BarrierQueries.GroupOf(b.Stage)))
+                {
+                    <section class="ls-card" aria-labelledby="group-@group.Key">
+                        <h2 class="console-group" id="group-@group.Key"><partial name="_GroupMark" model="group.Key" />@T[ConsoleWords.GroupKey(group.Key)]</h2>
+                        <ul class="console-rows">
+                            @foreach (var barrier in group)
+                            {
+                                <partial name="_BarrierRow" model="barrier" />
+                            }
+                        </ul>
+                    </section>
+                }
+                <partial name="_Pager" model="Model.Pager" />
+                <div class="ls-card topics">
+                    <details>
+                        <summary><span class="topic-words"><b>@T["console_more_button"]</b></span></summary>
+                        <div>
+                            <p>@T["console_barriers_more_steps"]</p>
+                            <p>@T["console_barriers_more_fixed"]</p>
+                            <p>@T["console_barriers_more_private"]</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="ls-card console-map console-map-beside" data-landas-screen="view" data-props="@ConsoleMap.ForBarriers(Model.Items)"></div>
+        </div>
+    }
+</div>
+@section Scripts { <script type="module" src="~/app/screens.js"></script> }
