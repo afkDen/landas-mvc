@@ -1,0 +1,46 @@
+@model ConsoleHead
+@{
+    ViewData["Title"] = T["console_exports_title"].Value;
+    var place = Model.Area!.Code;
+}
+@section Head { <link rel="stylesheet" href="~/css/console.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <partial name="_ConsoleHead" model="Model" />
+    <div class="ls-grid ls-grid-2">
+        <section class="ls-section" aria-labelledby="files-title">
+            <h2 id="files-title">@T["console_exports_choose"]</h2>
+            <form method="post" action="~/console/evidence/print" asp-antiforgery="true" class="ls-card ls-card-pad">
+                <h3>@T["console_exports_pdf_title"]</h3>
+                <p class="ls-sub">@T["console_exports_pdf_body"]</p>
+                <input type="hidden" name="place" value="@place" />
+                <div><button type="submit" class="btn btn-primary">@T["console_exports_pdf_button"]</button></div>
+            </form>
+            <form method="post" action="~/console/evidence/csv" asp-antiforgery="true" class="ls-card ls-card-pad">
+                <h3>@T["console_exports_csv_title"]</h3>
+                <p class="ls-sub">@T["console_exports_csv_body"]</p>
+                <input type="hidden" name="place" value="@place" />
+                <div><button type="submit" class="btn btn-secondary"><icon name="download" kind="bold" />@T["console_exports_csv_button"]</button></div>
+            </form>
+        </section>
+        <section class="ls-section" aria-labelledby="inside-title">
+            <h2 id="inside-title">@T["console_exports_inside"]</h2>
+            <ul class="ls-card ls-rows">
+                <row-link icon="report-confirmed" tone="warn" title="@T["console_exports_inside_barriers"]" />
+                <row-link icon="state-ok" tone="jade" title="@T["console_exports_inside_repairs"]" />
+                <row-link icon="map" tone="ok" title="@T["console_exports_inside_areas"]" />
+                <row-link icon="you" tone="ok" title="@T["console_exports_inside_private"]" />
+            </ul>
+            <notice tone="info" title="@T["console_exports_label_note", new { label = T["console_export_label"].Value }]"></notice>
+            <div class="ls-card topics">
+                <details>
+                    <summary><span class="topic-words"><b>@T["console_more_button"]</b></span></summary>
+                    <div>
+                        <p>@T["console_exports_more_bp344"]</p>
+                        <p>@T["console_exports_more_inside"]</p>
+                        <p>@T["console_exports_more_limit"]</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+    </div>
+</div>

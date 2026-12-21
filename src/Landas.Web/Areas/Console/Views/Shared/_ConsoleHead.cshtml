@@ -1,0 +1,30 @@
+@* The heading of a console page, the area it is about and a way to choose another one. *@
+@model ConsoleHead
+@{
+    var area = Model.Area!;
+}
+<header class="ls-page-head">
+    <div>
+        <h1>@T[Model.Title, new { area = area.Name }]</h1>
+        <p>@T[Model.Intro, new { area = area.Name }]</p>
+        @if (area.IsDemo)
+        {
+            <p class="console-demo">@T["console_demo_note"]</p>
+        }
+    </div>
+    @if (Model.Areas.Count > 1)
+    {
+        <form method="get" class="console-pick">
+            <label class="form-label" for="place">@T["console_area_label"]</label>
+            <div>
+                <select class="form-select" id="place" name="place">
+                    @foreach (var choice in Model.Areas)
+                    {
+                        <option value="@choice.Code" selected="@(choice.Code == area.Code)">@(choice.IsDemo ? T["console_area_demo_option", new { name = choice.Name }] : choice.Name)</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-secondary">@T["console_show_button"]</button>
+            </div>
+        </form>
+    }
+</header>

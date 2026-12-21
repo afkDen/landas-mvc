@@ -1,0 +1,11 @@
+@model RepairQuestion
+@{
+    ViewData["Title"] = T["console_plan_delete_title"].Value;
+    ViewData["HideNav"] = true;
+}
+<div class="ls-focus">
+    <confirm-delete title="@T["console_plan_delete_title"]" body="@T["console_plan_delete_body"]" action="@Url.Action("Delete", new { id = Model.RepairId })" keep-href="@Url.Action("Details", "Barriers", new { id = Model.Barrier.ReportId })">
+        <input type="hidden" name="reportId" value="@Model.Barrier.ReportId" />
+        <input type="hidden" asp-for="RowVersion" />
+    </confirm-delete>
+</div>

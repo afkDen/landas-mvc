@@ -1,0 +1,10 @@
+@model ConsoleHead
+@{
+    ViewData["Title"] = T["route_console"].Value;
+}
+<div class="ls-page-inner">
+    <empty-state title="@T["console_no_area_title"]" turtle="thinking" large>
+        <p>@T["console_no_area"]</p>
+        <a class="btn btn-secondary" href="~/you">@T["shell_you_title"]</a>
+    </empty-state>
+</div>
