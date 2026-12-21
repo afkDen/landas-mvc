@@ -9,7 +9,7 @@
         ("/about/data", "layers", "route_about_data", "shell_sub_data"),
     };
 }
-<ul class="r2-card r2-rows">
+<ul class="ls-card ls-rows">
     @foreach (var about in pages.Where(p => p.Href != Model))
     {
         <row-link href="@("~" + about.Href)" icon="@about.Icon" title="@T[about.Title]" sub="@T[about.Sub]" />

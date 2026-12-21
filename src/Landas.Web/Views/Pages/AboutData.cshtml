@@ -1,19 +1,19 @@
 @{
     ViewData["Title"] = T["route_about_data"].Value;
 }
-<article class="r2-page-inner about" aria-labelledby="page-title">
-    <header class="r2-page-head">
+<article class="ls-page-inner about" aria-labelledby="page-title">
+    <header class="ls-page-head">
         <div>
-            <a class="r2-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
+            <a class="ls-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
             <h1 id="page-title">@T["route_about_data"]</h1>
             <p>@T["atlas_info_sources"]</p>
         </div>
     </header>
-    <div class="r2-grid r2-grid-2">
-        <div class="r2-col">
-            <section class="r2-section" aria-labelledby="where">
+    <div class="ls-grid ls-grid-2">
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="where">
                 <h2 id="where">@T["share_trust_where"]</h2>
-            <div class="r2-card topics">
+            <div class="ls-card topics">
                 <details>
                     <summary>
                         <span class="topic-icon" aria-hidden="true"><icon name="layer-street-details" kind="tint" /></span>
@@ -87,15 +87,15 @@
             </div>
             </section>
         </div>
-        <div class="r2-col">
-            <section class="r2-section" aria-labelledby="you">
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="you">
                 <h2 id="you">@T["share_trust_you"]</h2>
-                <ul class="r2-card r2-rows">
+                <ul class="ls-card ls-rows">
                     <row-link href="~/reports/create" icon="report" tone="jade" title="@T["share_trust_you_title"]" sub="@T["share_trust_you_sub"]" />
                     <row-link href="~/mapathons" icon="eye" tone="jade" title="@T["civic_mapathons"]" sub="@T["share_trust_check_sub"]" />
                 </ul>
             </section>
-            <section class="r2-section" aria-labelledby="others">
+            <section class="ls-section" aria-labelledby="others">
                 <h2 id="others">@T["share_trust_others"]</h2>
                 <partial name="_AboutRows" model="@("/about/data")" />
             </section>

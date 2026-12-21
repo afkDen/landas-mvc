@@ -1,19 +1,19 @@
 @{
     ViewData["Title"] = T["route_privacy"].Value;
 }
-<article class="r2-page-inner about" aria-labelledby="page-title">
-    <header class="r2-page-head">
+<article class="ls-page-inner about" aria-labelledby="page-title">
+    <header class="ls-page-head">
         <div>
-            <a class="r2-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
+            <a class="ls-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
             <h1 id="page-title">@T["route_privacy"]</h1>
             <p>@T["ui_privacy_intro"]</p>
         </div>
     </header>
-    <div class="r2-grid r2-grid-2">
-        <div class="r2-col">
-            <section class="r2-section" aria-labelledby="keep">
+    <div class="ls-grid ls-grid-2">
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="keep">
                 <h2 id="keep">@T["share_trust_keep"]</h2>
-                <ul class="r2-card r2-rows">
+                <ul class="ls-card ls-rows">
                     <row-link icon="pocket" tone="ok" title="@T["ui_privacy_route"]" sub="@T["ui_privacy_route_sub"]" />
                     <row-link icon="you" tone="ok" title="@T["share_trust_who"]" sub="@T["ui_privacy_account_sub"]" />
                     <row-link icon="saved" tone="ok" title="@T["ui_privacy_places"]" sub="@T["ui_privacy_places_sub"]" />
@@ -21,7 +21,7 @@
                     <row-link icon="share" tone="ok" title="@T["share_trust_hatid"]" sub="@T["share_trust_hatid_sub"]" />
                 </ul>
             </section>
-            <div class="r2-card topics">
+            <div class="ls-card topics">
                 <details>
                     <summary>
                         <span class="topic-words"><b>@T["atlas_info_send"]</b></span>
@@ -57,15 +57,15 @@
                 </details>
             </div>
         </div>
-        <div class="r2-col">
-            <section class="r2-section" aria-labelledby="control">
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="control">
                 <h2 id="control">@T["share_trust_control"]</h2>
-                <ul class="r2-card r2-rows">
+                <ul class="ls-card ls-rows">
                     <row-link href="~/account/manage" icon="you" tone="ok" title="@T["route_account"]" sub="@T["share_trust_account_sub"]" />
                     <row-link href="~/saved" icon="saved" tone="ok" title="@T["shell_saved_title"]" sub="@T["shell_saved_lead"]" />
                 </ul>
             </section>
-            <section class="r2-section" aria-labelledby="others">
+            <section class="ls-section" aria-labelledby="others">
                 <h2 id="others">@T["share_trust_others"]</h2>
                 <partial name="_AboutRows" model="@("/privacy")" />
             </section>

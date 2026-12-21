@@ -28,10 +28,10 @@
 <li>
     @if (Model.Href is null)
     {
-        <div class="r2-row">@{ await Inside(); }</div>
+        <div class="ls-row">@{ await Inside(); }</div>
     }
     else
     {
-        <a class="r2-row" href="@Url.Content(Model.Href)">@{ await Inside(); }</a>
+        <a class="ls-row" href="@Url.Content(Model.Href)">@{ await Inside(); }</a>
     }
 </li>

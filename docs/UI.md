@@ -7,24 +7,24 @@ Start the app in Development and open `/dev/ui`. It shows every part below in al
 - Use ordinary Bootstrap classes: `btn btn-primary`, `card`, `alert`, `table`, `badge`, `list-group`. `css/landas.css` gives them the LANDAS look in every theme.
 - Colours and sizes live in `css/tokens.css`. Use `var(--ink)` or `var(--s4)`, never a colour of your own.
 - One `btn-primary` per page. It is the main thing to do there.
-- Titles and paragraphs have no space around them. Space comes from the layout: `r2-col`, `r2-section`, `vstack gap-3`.
+- Titles and paragraphs have no space around them. Space comes from the layout: `ls-col`, `ls-section`, `vstack gap-3`.
 - No `style="..."` and no `<script>` with code inside a page. The security policy blocks both. Put them in a file.
 
 A page with two columns on a desktop and one on a phone:
 
 ```html
 @{ ViewData["Title"] = T["shell_saved_title"].Value; }
-<div class="r2-page-inner">
-    <header class="r2-page-head">
+<div class="ls-page-inner">
+    <header class="ls-page-head">
         <div>
-            <a class="r2-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
+            <a class="ls-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
             <h1>@T["shell_saved_title"]</h1>
             <p>@T["shell_saved_lead"]</p>
         </div>
     </header>
-    <div class="r2-grid r2-grid-2">
-        <section class="r2-section" aria-labelledby="places"><h2 id="places">...</h2> ... </section>
-        <div class="r2-col"> ... </div>
+    <div class="ls-grid ls-grid-2">
+        <section class="ls-section" aria-labelledby="places"><h2 id="places">...</h2> ... </section>
+        <div class="ls-col"> ... </div>
     </div>
 </div>
 ```
@@ -32,7 +32,7 @@ A page with two columns on a desktop and one on a phone:
 A short task, such as signing in, sits in one card in the middle:
 
 ```html
-<div class="r2-focus"><section class="r2-focus-card" aria-labelledby="t"><h1 id="t">...</h1> ... </section></div>
+<div class="ls-focus"><section class="ls-focus-card" aria-labelledby="t"><h1 id="t">...</h1> ... </section></div>
 ```
 
 ## Layouts
@@ -69,7 +69,7 @@ Icon. Names are the `i-...` ids in `wwwroot/icons/sprite.svg`. Kinds are `line`,
 Rows in a card. Tones are `ok`, `warn` and `jade`. Leave out `href` for a row that is not a link.
 
 ```html
-<ul class="r2-card r2-rows">
+<ul class="ls-card ls-rows">
     <row-link href="@Url.Action("Details", new { id = place.Id })" icon="saved" tone="ok" title="@place.Name" sub="@place.Note">3</row-link>
 </ul>
 ```
@@ -112,7 +112,7 @@ A yes or no value becomes a switch. A whole form:
 Delete page. The form posts with an antiforgery token. Put the row version between the tags.
 
 ```html
-<div class="r2-focus">
+<div class="ls-focus">
     <confirm-delete title="@T["..."]" body="@T["..."]" action="@Url.Action("Delete", new { id = Model.Id })" keep-href="~/saved">
         <input type="hidden" asp-for="RowVersion" />
     </confirm-delete>

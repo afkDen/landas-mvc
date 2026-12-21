@@ -12,9 +12,9 @@
         <a href="~/you" active-for="/you">You</a>
     </div>
 </nav>
-<div class="r2-page-inner">
-    <header class="r2-page-head"><div><h1>Shared parts</h1><p>Every part in every state. Shown in Development only. How to use them: docs/UI.md.</p><p><a href="~/dev/ui/map">The map layout</a></p></div></header>
-    <section class="r2-section"><h2>Buttons</h2>
+<div class="ls-page-inner">
+    <header class="ls-page-head"><div><h1>Shared parts</h1><p>Every part in every state. Shown in Development only. How to use them: docs/UI.md.</p><p><a href="~/dev/ui/map">The map layout</a></p></div></header>
+    <section class="ls-section"><h2>Buttons</h2>
         <div class="d-flex flex-wrap gap-3">
             <button class="btn btn-primary"><icon name="navigate" kind="bold" />Primary</button>
             <button class="btn btn-secondary">Secondary</button>
@@ -27,43 +27,43 @@
             <button class="btn btn-icon" aria-label="Layers"><icon name="layers" /></button>
         </div>
     </section>
-    <div class="r2-grid r2-grid-2">
-        <div class="r2-col">
-            <section class="r2-section"><h2>Rows</h2>
-                <ul class="r2-card r2-rows">
+    <div class="ls-grid ls-grid-2">
+        <div class="ls-col">
+            <section class="ls-section"><h2>Rows</h2>
+                <ul class="ls-card ls-rows">
                     <row-link href="~/you" icon="saved" tone="ok" title="A link row" sub="One supporting line">3</row-link>
                     <row-link href="~/you" icon="report" tone="warn" title="Needs attention" sub="Amber tile" />
                     <row-link icon="eye" tone="jade" title="A plain row" sub="No link, no arrow"><span class="badge text-bg-success">Fixed</span></row-link>
                     <row-link title="No icon" />
                 </ul>
             </section>
-            <section class="r2-section"><h2>Notices</h2>
+            <section class="ls-section"><h2>Notices</h2>
                 <notice title="Information">One more line.</notice>
                 <notice tone="success" title="It worked" />
                 <notice tone="warning" title="Not checked yet">Few people have checked this street.</notice>
                 <notice tone="danger" title="We could not send this"><a href="~/dev/ui">Try again</a></notice>
             </section>
-            <section class="r2-section"><h2>Empty state</h2>
-                <div class="r2-card"><empty-state title="@T["shell_saved_empty_title"]" object="saved"><p>@T["shell_saved_empty_body"]</p><a class="btn btn-link" href="~/">@T["shell_saved_empty_action"]</a></empty-state></div>
-                <div class="r2-card"><empty-state large title="Nothing here yet" object="mapathon"><p>For a whole page.</p><a class="btn btn-primary" href="~/">Start one</a></empty-state></div>
+            <section class="ls-section"><h2>Empty state</h2>
+                <div class="ls-card"><empty-state title="@T["shell_saved_empty_title"]" object="saved"><p>@T["shell_saved_empty_body"]</p><a class="btn btn-link" href="~/">@T["shell_saved_empty_action"]</a></empty-state></div>
+                <div class="ls-card"><empty-state large title="Nothing here yet" object="mapathon"><p>For a whole page.</p><a class="btn btn-primary" href="~/">Start one</a></empty-state></div>
             </section>
-            <section class="r2-section"><h2>Badges and chips</h2>
+            <section class="ls-section"><h2>Badges and chips</h2>
                 <div class="d-flex flex-wrap gap-2">
                     <span class="badge">Plain</span><span class="badge text-bg-primary">Primary</span><span class="badge text-bg-info">Info</span><span class="badge text-bg-success">Fixed</span><span class="badge text-bg-warning">Waiting</span><span class="badge text-bg-danger">Blocked</span>
                 </div>
-                <div class="d-flex flex-wrap gap-2"><a class="r2-chip is-on" href="~/dev/ui" aria-current="true"><icon name="report" /><span>Chosen</span></a><a class="r2-chip" href="~/dev/ui"><icon name="ramp" /><span>Chip</span></a></div>
+                <div class="d-flex flex-wrap gap-2"><a class="ls-chip is-on" href="~/dev/ui" aria-current="true"><icon name="report" /><span>Chosen</span></a><a class="ls-chip" href="~/dev/ui"><icon name="ramp" /><span>Chip</span></a></div>
             </section>
-            <section class="r2-section"><h2>Table and pages</h2>
-                <div class="r2-card table-responsive" tabindex="0" role="region" aria-label="Example table">
+            <section class="ls-section"><h2>Table and pages</h2>
+                <div class="ls-card table-responsive" tabindex="0" role="region" aria-label="Example table">
                     <table class="table table-hover"><thead><tr><th scope="col">Street</th><th scope="col">Problem</th><th scope="col" class="text-end">Answers</th></tr></thead>
                         <tbody><tr><td>Taft Avenue (example)</td><td>Blocked sidewalk</td><td class="text-end">4</td></tr><tr><td>Kalaw Avenue (example)</td><td>No curb ramp</td><td class="text-end">2</td></tr></tbody></table>
                 </div>
                 <partial name="_Pager" model="new PagerPage(2, 5)" />
             </section>
         </div>
-        <div class="r2-col">
-            <section class="r2-section"><h2>Form</h2>
-                <form method="post" class="r2-card r2-card-pad" id="example">
+        <div class="ls-col">
+            <section class="ls-section"><h2>Form</h2>
+                <form method="post" class="ls-card ls-card-pad" id="example">
                     <field asp-for="Place" hint="@T["shell_saved_empty_body"]" autocomplete="off" />
                     <field asp-for="Note" rows="3" />
                     <field asp-for="Language" items="languages" placeholder="Choose one" />
@@ -71,15 +71,15 @@
                     <button type="submit" class="btn btn-primary">@T["ui_save"]</button>
                 </form>
             </section>
-            <section class="r2-section"><h2>Confirm delete</h2>
+            <section class="ls-section"><h2>Confirm delete</h2>
                 <confirm-delete title="Delete this place?" body="It leaves your saved places." action="~/dev/ui" keep-href="~/dev/ui"><input type="hidden" name="Id" value="1" /></confirm-delete>
             </section>
-            <section class="r2-section"><h2>Bootstrap card and list</h2>
+            <section class="ls-section"><h2>Bootstrap card and list</h2>
                 <div class="card"><div class="card-body"><h3 class="card-title">Card title</h3><p>Ordinary Bootstrap card.</p></div></div>
                 <div class="list-group"><a class="list-group-item list-group-item-action" href="~/dev/ui">A list item</a><a class="list-group-item list-group-item-action active" href="~/dev/ui" aria-current="true">The current one</a></div>
                 <div class="progress" role="progressbar" aria-label="Streets checked" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar w-50"></div></div>
             </section>
-            <section class="r2-section"><h2>Turtle</h2>
+            <section class="ls-section"><h2>Turtle</h2>
                 <div class="d-flex flex-wrap gap-3">@foreach (var pose in new[] { "idle", "sleeping", "thinking", "explaining", "success", "empty" }) { <img class="turtle turtle-sm" src="~/images/turtle/@(pose).svg" alt="@pose" width="256" height="256" /> }</div>
             </section>
         </div>

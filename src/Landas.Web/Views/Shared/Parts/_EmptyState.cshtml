@@ -1,10 +1,10 @@
 @model Landas.Web.TagHelpers.EmptyStateTagHelper
-<div class="@(Model.Large ? "r2-empty-hero" : "r2-empty")">
-    <span class="r2-empty-pair">
+<div class="@(Model.Large ? "ls-empty-hero" : "ls-empty")">
+    <span class="ls-empty-pair">
         <img class="turtle @(Model.Large ? "turtle-lg" : "turtle-sm")" src="~/images/turtle/@(Model.Turtle).svg" alt="" width="256" height="256" />
         @if (Model.Object is not null)
         {
-            <icon name="@Model.Object" kind="duo" class="r2-empty-obj" />
+            <icon name="@Model.Object" kind="duo" class="ls-empty-obj" />
         }
     </span>
     <div class="empty-words">

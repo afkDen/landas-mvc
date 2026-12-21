@@ -10,12 +10,12 @@
 @if (IsSectionDefined("Panel"))
 {
     <div class="map-shell map-shell-page" data-sheet-step="half">
-        <section class="r2-panel map-panel" data-sheet="half" aria-label="@ViewData["Title"]">
-            <button type="button" class="r2-sheet-grab" aria-label="@T["shell_sheet_more"]" data-more="@T["shell_sheet_more"]" data-less="@T["shell_sheet_less"]"></button>
-            <div class="r2-panel-body">@await RenderSectionAsync("Panel")</div>
+        <section class="ls-panel map-panel" data-sheet="half" aria-label="@ViewData["Title"]">
+            <button type="button" class="ls-sheet-grab" aria-label="@T["shell_sheet_more"]" data-more="@T["shell_sheet_more"]" data-less="@T["shell_sheet_less"]"></button>
+            <div class="ls-panel-body">@await RenderSectionAsync("Panel")</div>
             @if (IsSectionDefined("PanelFoot"))
             {
-                <div class="r2-panel-foot">@await RenderSectionAsync("PanelFoot")</div>
+                <div class="ls-panel-foot">@await RenderSectionAsync("PanelFoot")</div>
             }
         </section>
         <div class="map-shell-map">@RenderBody()</div>

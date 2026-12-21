@@ -20,7 +20,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 ::selection { background: var(--tayum-soft); color: var(--ink); }
 ::placeholder { color: var(--ink-2); opacity: 1; }
-/* Space between things comes from the layout (r2-col, vstack gap-3, mb-3), so titles and paragraphs carry none. */
+/* Space between things comes from the layout (ls-col, vstack gap-3, mb-3), so titles and paragraphs carry none. */
 h1, h2, h3, h4, .h1, .h2, .h3, .h4 { margin: 0; font-weight: 700; line-height: var(--lh-tight); letter-spacing: -.01em; text-wrap: balance; }
 h1, .h1 { font-size: var(--fs-screen); }
 h2, .h2 { font-size: var(--fs-section); }
@@ -180,5 +180,5 @@ a { color: var(--tayum); text-underline-offset: .2em; text-decoration-thickness:
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
-  .btn:active, .r2-btn:active { transform: none; }
+  .btn:active, .ls-btn:active { transform: none; }
 }

@@ -31,7 +31,7 @@
   // The panel beside a map becomes a sheet on a phone. Its handle steps between a peek, half and the full screen.
   var steps = ['peek', 'half', 'full'];
   document.querySelectorAll('[data-sheet]').forEach(function (sheet) {
-    var handle = sheet.querySelector('.r2-sheet-grab');
+    var handle = sheet.querySelector('.ls-sheet-grab');
     var startY = null;
 
     function go(step) {
