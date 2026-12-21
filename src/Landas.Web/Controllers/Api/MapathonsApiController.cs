@@ -1,6 +1,8 @@
 using Landas.Web.Services.Accounts;
 using Landas.Web.Services.Mapathons;
+using Landas.Web.Services.Security;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Landas.Web.Controllers.Api;
 
@@ -15,6 +17,7 @@ public class MapathonsApiController(IMapathonService mapathons, ICurrentUser cur
     /// Nobody else's answers or names are in it.
     /// </summary>
     [HttpGet("{id:guid}")]
+    [EnableRateLimiting(RateLimits.Read)]
     public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken)
     {
         var mapathon = await mapathons.GetAsync(id, currentUser.Id, cancellationToken);

@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Landas.Web.Services.Admin;
 
-/// <summary>Asks the database if a person is an admin now. Their cookie may be older than a removed role.</summary>
+/// <summary>Asks the database if a person is an admin now. Pages and changes both use it.</summary>
 public class AdminCheck(ApplicationDbContext db)
 {
     public static readonly ServiceResult Refused = ServiceResult.Fail(ServiceError.Forbidden, "app_error_not_allowed");

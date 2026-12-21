@@ -11,7 +11,7 @@ public interface IAccountService
     Task<ServiceResult<IReadOnlyList<string>>> RegisterAsync(
         string userName, string password, string language, CancellationToken cancellationToken = default);
 
-    /// <summary>Signs in. Five wrong passwords lock the account for ten minutes.</summary>
+    /// <summary>Signs in. After five wrong passwords for one name, the same address waits ten minutes.</summary>
     Task<ServiceResult> SignInAsync(string userName, string password, bool rememberMe);
 
     Task SignOutAsync();
@@ -22,7 +22,7 @@ public interface IAccountService
     /// <summary>Changes the password and signs out every other device.</summary>
     Task<ServiceResult> ChangePasswordAsync(Guid userId, string currentPassword, string newPassword);
 
-    /// <summary>Checks the password again. Wrong tries count towards the lock.</summary>
+    /// <summary>Checks the password of someone who is signed in already. Wrong tries never keep them from signing in.</summary>
     Task<ServiceResult> CheckPasswordAsync(Guid userId, string password);
 
     Task<AccountOverview?> GetOverviewAsync(Guid userId, CancellationToken cancellationToken = default);

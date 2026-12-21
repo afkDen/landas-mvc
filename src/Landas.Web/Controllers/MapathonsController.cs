@@ -28,6 +28,7 @@ public class MapathonsController(
     private const string Organizers = $"{nameof(StaffRole.Organizer)},{nameof(StaffRole.Admin)}";
 
     [HttpGet("")]
+    [EnableRateLimiting(RateLimits.Read)]
     public async Task<IActionResult> Index(string? q, string? show, int page = 1, CancellationToken cancellationToken = default)
     {
         show = show is "ended" or "mine" ? show : "open";
@@ -37,6 +38,7 @@ public class MapathonsController(
     }
 
     [HttpGet("{id:guid}")]
+    [EnableRateLimiting(RateLimits.Read)]
     public async Task<IActionResult> Details(Guid id, int page = 1, CancellationToken cancellationToken = default)
     {
         var mapathon = await mapathons.GetAsync(id, currentUser.Id, cancellationToken);
