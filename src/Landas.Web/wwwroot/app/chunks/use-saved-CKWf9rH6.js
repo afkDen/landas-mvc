@@ -1,0 +1,1 @@
+import{gt as e,mt as t}from"../screens.js";import{c as n,o as r,r as i}from"./Sheet-0gcYbwnA.js";var a=e(t(),1),o=()=>({places:r(),shortcuts:i()}),s=null;function c(e){return s=null,n(()=>{s=null,e()})}var l=()=>(0,a.useSyncExternalStore)(c,()=>s??=o());export{l as t};
