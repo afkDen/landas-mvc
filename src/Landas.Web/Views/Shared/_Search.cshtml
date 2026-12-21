@@ -1,7 +1,14 @@
-@* A short search over a list. Puts the words in the address as ?q=. *@
+@* A short search over a list. Puts the words in the address as ?q= and keeps the filters that are there. *@
 @model SearchBox
+@{
+    var filters = Context.Request.Query.Where(q => q.Key is not ("q" or "page"));
+}
 <form method="get" role="search" class="list-search">
+    @foreach (var (name, value) in filters)
+    {
+        <input type="hidden" name="@name" value="@value" />
+    }
     <label class="visually-hidden" for="q">@T[Model.LabelKey]</label>
     <input class="form-control" id="q" name="q" type="search" value="@Model.Words" maxlength="100" autocomplete="off" placeholder="@T[Model.LabelKey]" />
-    <button type="submit" class="btn btn-secondary">@T["venue_search_button"]</button>
+    <button type="submit" class="btn btn-secondary">@T["ui_search"]</button>
 </form>

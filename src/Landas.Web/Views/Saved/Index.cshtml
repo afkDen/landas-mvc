@@ -69,11 +69,7 @@
                         </ul>
                         @if (Model.Total > 5 || Model.Search is not null)
                         {
-                            <form method="get" role="search" class="saved-search">
-                                <label class="visually-hidden" for="q">@T["saved_search_label"]</label>
-                                <input class="form-control" id="q" name="q" value="@Model.Search" maxlength="100" autocomplete="off" placeholder="@T["saved_search_label"]" />
-                                <button type="submit" class="btn btn-secondary">@T["saved_search_button"]</button>
-                            </form>
+                            <partial name="_Search" model="@(new SearchBox(Model.Search, "saved_search_label"))" />
                         }
                         @if (Model.Others.Count > 0)
                         {

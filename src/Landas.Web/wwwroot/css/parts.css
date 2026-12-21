@@ -199,4 +199,8 @@ button.ls-mapchip { cursor: pointer; }
   .ls-link:hover { text-decoration-thickness: 2.5px; }
 }
 
+/* The search over a list (_Search.cshtml). */
+.list-search { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.list-search .form-control { flex: 1 1 12rem; width: auto; min-width: 0; }
+
 .ls-hero .ls-hero-title { font-family: var(--font-brand); font-weight: var(--wt-brand); font-size: clamp(1.75rem, 4vw, var(--fs-brand)); line-height: var(--lh-title); letter-spacing: var(--tr-brand); }

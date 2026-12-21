@@ -16,10 +16,10 @@ namespace Landas.Web.Areas.Admin.Controllers;
 public class AreasController(ICurrentUser currentUser, IAreaService areas, IStringLocalizer text) : AdminController(currentUser)
 {
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? search, AreaLevel? level, int page = 1, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Index(string? q, AreaLevel? level, int page = 1, CancellationToken cancellationToken = default)
     {
-        var list = await areas.ListAsync(search, level, page, PageSize, cancellationToken);
-        return View(new AreaIndex(list.Items, search, level, PagerPage.For(page, list.Total, PageSize)));
+        var list = await areas.ListAsync(q, level, page, PageSize, cancellationToken);
+        return View(new AreaIndex(list.Items, q, level, PagerPage.For(page, list.Total, PageSize)));
     }
 
     [HttpGet("{code}")]
