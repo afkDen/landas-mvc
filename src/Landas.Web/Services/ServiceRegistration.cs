@@ -69,7 +69,7 @@ public static class ServiceRegistration
         services.ConfigureApplicationCookie(options =>
         {
             options.LoginPath = "/account/login";
-            options.AccessDeniedPath = "/account/denied";
+            options.AccessDeniedPath = "/error/403";
             options.Cookie.Name = "landas_session";
             options.Cookie.HttpOnly = true;
             options.Cookie.SameSite = SameSiteMode.Lax;

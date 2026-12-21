@@ -11,8 +11,9 @@ public class StaticPagesTests
     private WebApplicationFactory<Program> _factory = null!;
     private HttpClient _client = null!;
 
+    /// <summary>These pages need no database. Outside Development the app does not create one at the start.</summary>
     [OneTimeSetUp]
-    public void Start() => _factory = new WebApplicationFactory<Program>();
+    public void Start() => _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host => host.UseEnvironment("Testing"));
 
     [SetUp]
     public void OpenBrowser() => _client = _factory.CreateClient(new() { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });

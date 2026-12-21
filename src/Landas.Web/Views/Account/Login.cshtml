@@ -1,0 +1,33 @@
+@model LoginForm
+@{
+    ViewData["Title"] = T["settings_signin_title"].Value;
+    ViewData["HideNav"] = true;
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <h1 id="task-title">@T["settings_signin_title"]</h1>
+        <p>@T["settings_signin_body_no_account"]</p>
+        <form method="post" asp-action="Login" asp-route-returnUrl="@returnUrl" class="form-page">
+            <div asp-validation-summary="ModelOnly"></div>
+            <field asp-for="UserName" autocomplete="username" autocapitalize="none" spellcheck="false" />
+            <field asp-for="Password" autocomplete="current-password" />
+            <field asp-for="RememberMe" />
+            <button type="submit" class="btn btn-primary">@T["settings_signin_title"]</button>
+        </form>
+        <form method="post" asp-controller="Passkeys" asp-action="Login" asp-route-returnUrl="@returnUrl" class="form-page"
+              data-passkey="get" data-options="@Url.Action("LoginOptions", "Passkeys")" hidden>
+            <input type="hidden" name="credential" />
+            <button type="submit" class="btn btn-secondary">@T["settings_signin_button"]</button>
+            <p data-passkey-error class="text-danger" role="alert" hidden>@T["settings_signin_error_failed"]</p>
+        </form>
+        <div class="vstack">
+            <a class="btn btn-link" asp-action="Recover">@T["settings_signin_recovery_button"]</a>
+            <a class="btn btn-link" asp-action="Register">@T["settings_signin_new_button"]</a>
+        </div>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/passkey.js" asp-append-version="true"></script>
+}

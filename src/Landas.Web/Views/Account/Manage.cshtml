@@ -1,0 +1,76 @@
+@model AccountOverview
+@{
+    ViewData["Title"] = T["settings_account_title"].Value;
+}
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
+            <h1>@T["settings_account_title"]</h1>
+            <p>@T["account_signed_in_as"] <strong>@Model.UserName</strong></p>
+        </div>
+    </header>
+    <div class="ls-grid ls-grid-2">
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="signin-title">
+                <h2 id="signin-title">@T["account_signin_section"]</h2>
+                <ul class="ls-card ls-rows">
+                    <row-link href="@Url.Action("Password")" icon="settings" tone="ok" title="@T["account_password_change"]" sub="@T["account_password_change_intro"]" />
+                    <row-link href="@Url.Action("Codes")" icon="pocket" tone="@(Model.RecoveryCodesLeft < 3 ? "warn" : "ok")" title="@T["settings_account_codes_button"]" sub="@T["settings_account_codes_left", new { count = Model.RecoveryCodesLeft }]" />
+                </ul>
+            </section>
+            <section class="ls-section" aria-labelledby="data-title">
+                <h2 id="data-title">@T["settings_account_data_label"]</h2>
+                <div class="ls-card ls-card-pad">
+                    <p>@T["settings_account_data_body"]</p>
+                    <form method="post" asp-action="Export">
+                        <button type="submit" class="btn btn-secondary">@T["settings_account_data_button"]</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="passkeys-title">
+                <h2 id="passkeys-title">@T["account_passkeys_label"]</h2>
+                <div class="ls-card ls-card-pad">
+                    <p>@T["settings_signin_more_what_body"]</p>
+                    @foreach (var passkey in Model.Passkeys)
+                    {
+                        <form method="post" asp-controller="Passkeys" asp-action="Remove" class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                            <div>
+                                <strong>@passkey.Name</strong>
+                                <div class="ls-sub">@passkey.CreatedAt.ToPhilippineDate()</div>
+                            </div>
+                            <input type="hidden" name="id" value="@passkey.Id" />
+                            <button type="submit" class="btn btn-secondary" aria-label="@T["account_passkey_remove"]: @passkey.Name">@T["account_passkey_remove"]</button>
+                        </form>
+                    }
+                    <form method="post" asp-controller="Passkeys" asp-action="Add" class="form-page" data-passkey="create" data-options="@Url.Action("Options", "Passkeys")" hidden>
+                        <input type="hidden" name="credential" />
+                        <div class="field">
+                            <label class="form-label" for="passkey-name">@T["account_passkey_name_label"]</label>
+                            <div class="form-text" id="passkey-name-hint">@T["account_passkey_name_example"]</div>
+                            <input class="form-control" id="passkey-name" name="name" maxlength="40" required autocomplete="off" aria-describedby="passkey-name-hint" />
+                        </div>
+                        <button type="submit" class="btn btn-secondary">@T["settings_recovery_passkey_button"]</button>
+                        <p data-passkey-error class="text-danger" role="alert" hidden>@T["account_error_passkey_add"]</p>
+                    </form>
+                </div>
+            </section>
+            <section class="ls-section" aria-labelledby="leave-title">
+                <h2 id="leave-title">@T["share_account_leave"]</h2>
+                <div class="ls-card ls-card-pad">
+                    <div class="d-flex flex-wrap gap-3">
+                        <form method="post" asp-action="Logout">
+                            <button type="submit" class="btn btn-secondary">@T["settings_account_signout_button"]</button>
+                        </form>
+                        <a class="btn btn-outline-danger" asp-action="Delete">@T["settings_account_delete_button"]</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/passkey.js" asp-append-version="true"></script>
+}

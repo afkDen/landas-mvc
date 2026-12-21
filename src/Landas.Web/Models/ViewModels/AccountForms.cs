@@ -13,19 +13,19 @@ public static class AccountRules
 public class RegisterForm
 {
     [Display(Name = "account_username_label")]
-    [Required(ErrorMessage = "form_error_required")]
+    [Required]
     [RegularExpression(AccountRules.UserNamePattern, ErrorMessage = "account_error_username_shape")]
     public string UserName { get; set; } = "";
 
     [Display(Name = "account_password_label")]
-    [Required(ErrorMessage = "form_error_required")]
-    [StringLength(AccountRules.PasswordMax, MinimumLength = AccountRules.PasswordMin, ErrorMessage = "form_error_length_between")]
+    [Required]
+    [StringLength(AccountRules.PasswordMax, MinimumLength = AccountRules.PasswordMin)]
     [DataType(DataType.Password)]
     public string Password { get; set; } = "";
 
     [Display(Name = "account_password_again_label")]
-    [Required(ErrorMessage = "form_error_required")]
-    [Compare(nameof(Password), ErrorMessage = "form_error_compare")]
+    [Required]
+    [Compare(nameof(Password))]
     [DataType(DataType.Password)]
     public string PasswordAgain { get; set; } = "";
 }
@@ -33,13 +33,13 @@ public class RegisterForm
 public class LoginForm
 {
     [Display(Name = "account_username_label")]
-    [Required(ErrorMessage = "form_error_required")]
-    [StringLength(24, ErrorMessage = "form_error_length_max")]
+    [Required]
+    [StringLength(24)]
     public string UserName { get; set; } = "";
 
     [Display(Name = "account_password_label")]
-    [Required(ErrorMessage = "form_error_required")]
-    [StringLength(AccountRules.PasswordMax, ErrorMessage = "form_error_length_max")]
+    [Required]
+    [StringLength(AccountRules.PasswordMax)]
     [DataType(DataType.Password)]
     public string Password { get; set; } = "";
 
@@ -51,19 +51,19 @@ public class LoginForm
 public class RecoverForm
 {
     [Display(Name = "settings_recovery_label")]
-    [Required(ErrorMessage = "form_error_required")]
-    [StringLength(40, ErrorMessage = "form_error_length_max")]
+    [Required]
+    [StringLength(40)]
     public string Code { get; set; } = "";
 
     [Display(Name = "account_password_new_label")]
-    [Required(ErrorMessage = "form_error_required")]
-    [StringLength(AccountRules.PasswordMax, MinimumLength = AccountRules.PasswordMin, ErrorMessage = "form_error_length_between")]
+    [Required]
+    [StringLength(AccountRules.PasswordMax, MinimumLength = AccountRules.PasswordMin)]
     [DataType(DataType.Password)]
     public string NewPassword { get; set; } = "";
 
     [Display(Name = "account_password_again_label")]
-    [Required(ErrorMessage = "form_error_required")]
-    [Compare(nameof(NewPassword), ErrorMessage = "form_error_compare")]
+    [Required]
+    [Compare(nameof(NewPassword))]
     [DataType(DataType.Password)]
     public string NewPasswordAgain { get; set; } = "";
 }
@@ -71,20 +71,20 @@ public class RecoverForm
 public class ChangePasswordForm
 {
     [Display(Name = "account_password_current_label")]
-    [Required(ErrorMessage = "form_error_required")]
-    [StringLength(AccountRules.PasswordMax, ErrorMessage = "form_error_length_max")]
+    [Required]
+    [StringLength(AccountRules.PasswordMax)]
     [DataType(DataType.Password)]
     public string CurrentPassword { get; set; } = "";
 
     [Display(Name = "account_password_new_label")]
-    [Required(ErrorMessage = "form_error_required")]
-    [StringLength(AccountRules.PasswordMax, MinimumLength = AccountRules.PasswordMin, ErrorMessage = "form_error_length_between")]
+    [Required]
+    [StringLength(AccountRules.PasswordMax, MinimumLength = AccountRules.PasswordMin)]
     [DataType(DataType.Password)]
     public string NewPassword { get; set; } = "";
 
     [Display(Name = "account_password_again_label")]
-    [Required(ErrorMessage = "form_error_required")]
-    [Compare(nameof(NewPassword), ErrorMessage = "form_error_compare")]
+    [Required]
+    [Compare(nameof(NewPassword))]
     [DataType(DataType.Password)]
     public string NewPasswordAgain { get; set; } = "";
 }
@@ -93,8 +93,8 @@ public class ChangePasswordForm
 public class ConfirmPasswordForm
 {
     [Display(Name = "account_password_label")]
-    [Required(ErrorMessage = "form_error_required")]
-    [StringLength(AccountRules.PasswordMax, ErrorMessage = "form_error_length_max")]
+    [Required]
+    [StringLength(AccountRules.PasswordMax)]
     [DataType(DataType.Password)]
     public string Password { get; set; } = "";
 }
