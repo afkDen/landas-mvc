@@ -1519,6 +1519,7 @@
   "hatid_start_limits": "Puwedeng mahuli o hindi dumating ang mga mensahe. Hindi emergency service ang Hatid.",
   "hatid_start_aid": "Tinutulungan ka ng LANDAS na hanapin ang daan. Hindi ito kusang tumatawag ng tulong. Sa emergency, tumawag sa 911.",
   "hatid_start_error": "Hindi namin masimulan ang pagbabahagi. Tingnan ang signal mo at subukan ulit.",
+  "hatid_error_arrive": "Pumili ng oras ng pagdating sa loob ng susunod na 5 oras.",
   "hatid_start_more_private": "Ikinakandado ng phone mo ang bawat update gamit ang isang susi. Nasa link lang ang susi. Hindi mababasa ng server namin kung nasaan ka.",
   "hatid_start_more_kept": "Ang pinakahuling update lang ang tinatago namin. Binubura ito pagtigil ng pagbabahagi. Walang kasaysayan ng lakad.",
   "hatid_start_more_checkin": "Kapag huminto ka nang 10 minuto o nahuli ka, tatanungin ka ng Hatid kung OK ka. Kapag hindi ka sumagot sa loob ng 5 minuto, may mensahe ang mga contact mo.",
