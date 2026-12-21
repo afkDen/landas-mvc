@@ -42,7 +42,7 @@ public class CoveragePageTests
         var html = WebUtility.HtmlDecode(await browser.GetStringAsync("/about/coverage"));
 
         Assert.That(html, Does.Contain("Makati").And.Contain("Quezon City").And.Contain("91%"));
-        Assert.That(html, Does.Contain("3 areas found").And.Contain("2026-12-12"));
+        Assert.That(html, Does.Contain("3 found").And.Contain("2026-12-12"));
     }
 
     [Test]

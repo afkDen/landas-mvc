@@ -1,0 +1,59 @@
+@model AreaDetails
+@{
+    var area = Model.Area;
+    ViewData["Title"] = area.Name;
+}
+@section Head { <link rel="stylesheet" href="~/css/console.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" href="~/admin/areas"><icon name="back" kind="bold" />@T["console_admin_areas"]</a>
+            <h1>@area.Name</h1>
+            <p>@T[AdminWords.LevelKey(area.Level)]</p>
+            @if (area.IsDemo)
+            {
+                <p class="console-demo">@T["console_demo_note"]</p>
+            }
+        </div>
+        <a class="btn btn-primary" asp-action="Edit" asp-route-code="@area.Code">@T["admin_edit"]</a>
+    </header>
+    <div class="ls-grid ls-grid-2">
+        <section class="ls-section" aria-labelledby="about-title">
+            <h2 id="about-title">@T["admin_about"]</h2>
+            <dl class="ls-card console-facts">
+                <div><dt>@T["console_areas_col_code"]</dt><dd>@area.Code</dd></div>
+                <div>
+                    <dt>@T["admin_area_parent"]</dt>
+                    <dd>
+                        @if (Model.ParentCode is null)
+                        {
+                            @T["admin_area_no_parent"]
+                        }
+                        else
+                        {
+                            <a asp-action="Details" asp-route-code="@Model.ParentCode">@area.ParentName</a>
+                        }
+                    </dd>
+                </div>
+                <div><dt>@T["console_areas_col_map"]</dt><dd>@T[area.HasBoundary ? "console_areas_mapped" : "console_areas_unmapped"]</dd></div>
+            </dl>
+        </section>
+        <section class="ls-section" aria-labelledby="uses-title">
+            <h2 id="uses-title">@T["admin_area_uses"]</h2>
+            <dl class="ls-card console-facts">
+                <div><dt>@T["admin_area_uses_inside"]</dt><dd>@Model.Uses.Inside</dd></div>
+                <div><dt>@T["admin_area_uses_staff"]</dt><dd>@Model.Uses.Staff</dd></div>
+                <div><dt>@T["admin_area_uses_reports"]</dt><dd>@Model.Uses.Reports</dd></div>
+                <div><dt>@T["admin_area_uses_other"]</dt><dd>@Model.Uses.Other</dd></div>
+            </dl>
+            @if (Model.Uses.Any)
+            {
+                <p class="ls-sub">@T["admin_area_error_used"]</p>
+            }
+            else
+            {
+                <div><a class="btn btn-secondary" asp-action="Delete" asp-route-code="@area.Code">@T["admin_area_delete"]</a></div>
+            }
+        </section>
+    </div>
+</div>

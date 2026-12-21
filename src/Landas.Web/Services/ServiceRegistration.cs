@@ -5,6 +5,8 @@ using Landas.Web.Data;
 using Landas.Web.Models.Entities;
 using Landas.Web.Services.Accounts;
 using Landas.Web.Services.Activity;
+using Landas.Web.Services.Admin;
+using Landas.Web.Services.Console;
 using Landas.Web.Services.Mapathons;
 using Landas.Web.Services.Reports;
 using Landas.Web.Services.Security;
@@ -25,6 +27,8 @@ public static class ServiceRegistration
         services.AddScoped<IAreaAccess, AreaAccess>();
         services.AddScoped<IRoleGrantService, RoleGrantService>();
         services.AddScoped<IActivityLog, ActivityLogWriter>();
+        services.AddLandasConsole();
+        services.AddLandasAdmin();
         services.AddLandasMapathons();
         services.AddLandasReports();
         services.AddLandasWalkers();

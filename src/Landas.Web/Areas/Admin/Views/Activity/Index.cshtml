@@ -1,0 +1,56 @@
+@model ActivityIndex
+@{
+    ViewData["Title"] = T["console_admin_log"].Value;
+    var isFiltered = !string.IsNullOrEmpty(Model.Subject) || !string.IsNullOrEmpty(Model.Who);
+}
+@section Head { <link rel="stylesheet" href="~/css/console.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <h1>@T["console_admin_log"]</h1>
+            <p>@T["console_log_intro"]</p>
+        </div>
+    </header>
+    <form method="get" action="~/admin/log" class="console-find">
+        <div>
+            <label class="form-label" for="who">@T["console_roles_handle_label"]</label>
+            <input class="form-control" type="search" id="who" name="who" value="@Model.Who" maxlength="60" autocomplete="off" />
+        </div>
+        <div>
+            <label class="form-label" for="subject">@T["admin_log_about"]</label>
+            <select class="form-select" id="subject" name="subject">
+                <option value="">@T["admin_log_all"]</option>
+                @foreach (var (subject, key) in AdminWords.Subjects)
+                {
+                    <option value="@subject" selected="@(subject == Model.Subject)">@T[key]</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secondary">@T["console_show_button"]</button>
+    </form>
+    @if (Model.Items.Count == 0)
+    {
+        <div class="ls-card">
+            <empty-state title="@T["admin_log_none"]" turtle="idle">
+                <p>@T[isFiltered ? "admin_none_filtered" : "admin_log_none_body"]</p>
+                @if (isFiltered)
+                {
+                    <a class="btn btn-link" href="~/admin/log">@T["admin_show_all"]</a>
+                }
+            </empty-state>
+        </div>
+    }
+    else
+    {
+        <ol class="ls-card console-steps">
+            @foreach (var row in Model.Items)
+            {
+                <li>
+                    <b>@T[AdminWords.ActionKey(row.Action)]@(row.About is null ? "" : $": {row.About}")</b>
+                    <span class="ls-sub">@(row.Who ?? T[AdminWords.ActorKey(row)].Value)@(row is { HasActor: true, Role: { } role } ? $", {T[AdminWords.RoleKey(role)].Value}" : "") · @row.At.ToPhilippineDateTime()</span>
+                </li>
+            }
+        </ol>
+        <partial name="_Pager" model="Model.Pager" />
+    }
+</div>

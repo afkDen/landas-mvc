@@ -49,7 +49,7 @@ public class MapathonsController(
 
     [Authorize(Roles = Organizers)]
     [HttpGet("create")]
-    public IActionResult Create() => View(new MapathonAboutForm { LastDay = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(8)).AddDays(14) });
+    public IActionResult Create() => View(new MapathonAboutForm { LastDay = PhilippineTime.DayOf(DateTimeOffset.UtcNow).AddDays(14) });
 
     /// <summary>Checks step 1 and shows step 2. With <c>back</c> it only shows step 1 again.</summary>
     [Authorize(Roles = Organizers)]
@@ -155,7 +155,7 @@ public class MapathonsController(
             Id = id,
             Name = mapathon.Name,
             Description = mapathon.Description,
-            LastDay = mapathon.EndsAt is { } ends ? DateOnly.FromDateTime(ends.ToOffset(TimeSpan.FromHours(8)).DateTime) : null,
+            LastDay = mapathon.EndsAt is { } ends ? PhilippineTime.DayOf(ends) : null,
             RowVersion = mapathon.RowVersion
         });
     }

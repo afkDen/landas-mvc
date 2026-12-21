@@ -1,14 +1,16 @@
 using Landas.Web.Data;
 using Landas.Web.Models.Entities;
+using Landas.Web.Services.Console;
 using Microsoft.EntityFrameworkCore;
 
 namespace Landas.Web.Services.Reports;
 
 /// <summary>
-/// Writes a new state onto a report, with everything that goes with it: dates, the reporter's trust and the "Updated"
-/// mark in My reports. The caller saves. The report must be loaded with its reporter.
+/// Writes a new state onto a report, with everything that goes with it: dates, the reporter's trust, the "Updated"
+/// mark in My reports and the end of its repair. The caller saves. The report must be loaded with its reporter and its
+/// repair.
 /// </summary>
-public class ReportStatusChanger(ApplicationDbContext db, TimeProvider time)
+public class ReportStatusChanger(ApplicationDbContext db, IRepairOutcome repairOutcome, TimeProvider time)
 {
     /// <summary>Other people can raise someone's trust at most this many times in a day.</summary>
     private const int TrustGainsPerDay = 5;
@@ -33,6 +35,10 @@ public class ReportStatusChanger(ApplicationDbContext db, TimeProvider time)
 
         report.UpdatedAt = now;
         await MarkChangedAsync(report, cancellationToken);
+        if (next.Status == ReportStatus.Cleared && report.Repair is { } repair)
+        {
+            repairOutcome.WalkersSayFixed(repair);
+        }
 
         // Confirming a problem again after a repair does not pay the reporter twice.
         var paidBefore = next.Status == ReportStatus.Verified && verifiedBefore;

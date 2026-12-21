@@ -34,8 +34,8 @@ It is an ASP.NET Core MVC web app that works on a phone and on a desktop, in Eng
 | Account | `/account/register`, `/account/login`, `/account/manage`, recovery codes, passkeys, export, delete |
 | Live sharing (Hatid) | `/hatid`, `/h/{id}` |
 | Help out | `/help`, `/mapathons` with create (three steps), edit, close, delete, `/mapathons/{id}/results` and `results.csv`, `/mapathons/settle`, `/checks/{id}` with `/checks/{id}/{1-7}`, `review` and `done` |
-| Console | `/console` overview, barriers, repairs, evidence |
-| Moderation and admin | `/moderation`, `/moderation/photos`, `/moderation/duplicates`, `/admin` |
+| Console | `/console`, `/console/barriers`, `/console/barriers/{id}`, `/console/repairs` (create, edit, done, delete), `/console/evidence` |
+| Moderation and admin | `/moderation`, `/moderation/photos`, `/moderation/duplicates`, `/admin/roles`, `/admin/areas`, `/admin/kinds`, `/admin/log` |
 | About | `/privacy`, `/safety`, `/about/data`, `/about/coverage`, `/settings`, `/you` |
 
 ## Features and how to tell they work
@@ -52,7 +52,7 @@ A box is ticked once the feature is on `main` and someone has tried it in a brow
 - [ ] AC8: Walking guidance gives turn-by-turn directions with voice, vibration and a map.
 - [ ] AC9: Hatid shares a live walk through a link that the server cannot read, and says when the walker arrived.
 - [ ] AC10: An organizer can create, edit and delete a mapathon; helpers can check its streets; disagreements can be settled.
-- [ ] AC11: An officer sees only their area, can plan, update and close repairs, and can download CSV and PDF evidence.
+- [ ] AC11: An officer sees only their area, can plan, update and close repairs, and can download CSV evidence and print it or save it as a PDF.
 - [ ] AC12: Moderators review reports and photos; admins manage roles, areas and problem kinds; every such action is in the activity log.
 - [ ] AC13: Every form validates on the client and the server, uses antiforgery tokens and Post-Redirect-Get, and says plainly what went wrong or right.
 - [ ] AC14: Every screen works at 390 px and 1440 px, in light and dark, in English and Filipino, with a keyboard, and has no serious accessibility findings.

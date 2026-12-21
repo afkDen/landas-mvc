@@ -15,7 +15,6 @@ public class MapathonService(
     TimeProvider time) : IMapathonService
 {
     private const int NameMin = 3, NameMax = 80, DescriptionMax = 500, LongestMapathonDays = 90;
-    private static readonly TimeSpan Philippines = TimeSpan.FromHours(8);
 
     public async Task<PagedList<MapathonSummary>> ListAsync(MapathonFilter filter, Guid? viewerId, CancellationToken cancellationToken = default)
     {
@@ -302,13 +301,13 @@ public class MapathonService(
     /// <summary>The last moment of the day in the Philippines, or null when that day is in the past or too far away.</summary>
     private DateTimeOffset? EndOfDay(DateOnly day)
     {
-        var today = DateOnly.FromDateTime(time.GetUtcNow().ToOffset(Philippines).DateTime);
+        var today = PhilippineTime.Today(time);
         if (day < today || day > today.AddDays(LongestMapathonDays - 1))
         {
             return null;
         }
 
-        return new DateTimeOffset(day.AddDays(1).ToDateTime(TimeOnly.MinValue), Philippines).AddTicks(-1);
+        return PhilippineTime.StartOf(day.AddDays(1)).AddTicks(-1);
     }
 
     private static bool IsEnded(DateTimeOffset? endsAt, DateTimeOffset now) => endsAt is not null && endsAt <= now;
