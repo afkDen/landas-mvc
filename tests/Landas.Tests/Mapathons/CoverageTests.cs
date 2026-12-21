@@ -1,6 +1,8 @@
 using System.Net;
 using Landas.Web.Services.Mapathons;
+using Landas.Web.Services.Map;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
@@ -96,9 +98,12 @@ public class CoverageTests
         }
     }
 
+    private static LocalMapData NoLocalMap() =>
+        new(Options.Create(new MapDataOptions { Folder = "" }), new HostingEnvironment { ContentRootPath = "." });
+
     private static CoverageService ServiceFor(FakeServer server, string root = "https://data.test/landas") => new(
         new HttpClient(server), new MemoryCache(new MemoryCacheOptions()),
-        Options.Create(new CoverageOptions { DataRoot = root }), NullLogger<CoverageService>.Instance);
+        Options.Create(new CoverageOptions { DataRoot = root }), NoLocalMap(), NullLogger<CoverageService>.Instance);
 
     [Test]
     public async Task The_folder_named_by_the_pointer_is_used_and_the_answer_is_kept()
