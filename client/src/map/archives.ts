@@ -111,6 +111,17 @@ export function partReads(layout: PartsLayout, offset: number, length: number): 
   return reads;
 }
 
+// Reads made before a service worker looked after this page. It asks for them again once it does (src/offline/register.ts).
+const unkept: { url: string; headers: HeadersInit }[] = [];
+const MAX_UNKEPT = 200;
+
+export const readsBeforeWorker = () => unkept.splice(0);
+
+const mapFetch: Fetch = (url, init) => {
+  if (globalThis.navigator?.serviceWorker && !navigator.serviceWorker.controller && unkept.length < MAX_UNKEPT) unkept.push({ url, headers: init?.headers ?? {} });
+  return fetch(url, init);
+};
+
 /** Bytes `start..start+length-1` of one part. Anything but exactly those bytes throws (a missing part is a 404). */
 async function readPart(read: PartRead, fetchFn: Fetch, signal?: AbortSignal): Promise<Uint8Array> {
   const res = await fetchFn(read.url, { headers: { Range: `bytes=${read.start}-${read.start + read.length - 1}` }, signal });
@@ -145,7 +156,7 @@ export async function readSplit(layout: PartsLayout, offset: number, length: num
 export class PartsSource implements RangeSource {
   constructor(
     readonly layout: PartsLayout,
-    private readonly fetchFn: Fetch = (i, o) => fetch(i, o),
+    private readonly fetchFn: Fetch = mapFetch,
   ) {}
   getKey() {
     return this.layout.url;

@@ -30,7 +30,8 @@ It is an ASP.NET Core MVC web app that works on a phone and on a desktop, in Eng
 | Plan and walk | `/plan`, `/go` |
 | Reports | `/reports`, `/reports/create`, `/reports/details/{id}`, `/reports/edit/{id}`, `/reports/delete/{id}`, `/reports/mine`, `/reports/photos/{id}` |
 | Saved places | `/saved` with create, edit, delete |
-| Walking needs | `/needs` with create, edit, delete and use |
+| Maps without a signal | `/offline`; `/offline/no-signal` takes the place of a page that needs the server |
+| Walking needs | `/needs` with create, edit, delete and use. A visitor can use a ready-made set on the phone. `?back=` returns to the map |
 | Account | `/account/register`, `/account/login`, `/account/manage`, recovery codes, passkeys, export, delete |
 | Live sharing (Hatid) | `/hatid`, `/h/{id}` |
 | Stations and buildings (staff) | `/venues`, `/venues/stations/{slug}`, `/venues/facilities/status/{id}`; for admins also adding, changing and deleting a facility. `/venues/buildings` with details, create, edit, delete |

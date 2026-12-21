@@ -27,6 +27,11 @@ public static class SecurityHeaders
                 headers["X-Robots-Tag"] = "noindex, nofollow";
                 headers.CacheControl = "no-store";
             }
+            else if (context.Request.Path == "/app/sw.js")
+            {
+                // The service worker lives with the other built files and serves the whole site.
+                headers["Service-Worker-Allowed"] = "/";
+            }
             else if (context.Request.Path.StartsWithSegments("/api"))
             {
                 headers.CacheControl = "no-store";

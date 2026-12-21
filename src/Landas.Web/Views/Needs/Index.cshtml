@@ -9,13 +9,21 @@
         (WalkingBase.BlindLowVision, "atlas_needs_blind"),
         (WalkingBase.LigtasNight, "atlas_needs_night")
     };
+    var signIn = Url.Action("Login", "Account", new { returnUrl = Url.Action("Index", new { back = Model.Back }) });
     var inUseName = Model.Active?.Name ?? T[WalkingStandards.NameKey(Model.InUse)].Value;
 }
 @section Head { <link rel="stylesheet" href="~/css/needs.css" asp-append-version="true" /> }
 <div class="ls-page-inner needs-page">
     <header class="ls-page-head">
         <div>
-            <a class="ls-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
+            @if (Model.Back is not null)
+            {
+                <a class="ls-back" href="@Model.Back"><icon name="back" kind="bold" />@T["shell_back"]</a>
+            }
+            else
+            {
+                <a class="ls-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
+            }
             <h1>@T["atlas_needs_title"]</h1>
             <p>@T["atlas_needs_intro"]</p>
         </div>
@@ -30,23 +38,25 @@
     }
     else
     {
-        <notice title="@T["needs_signin_title"]">
-            @T["needs_signin_body"]
-            <a href="~/account/login?returnUrl=%2Fneeds">@T["settings_signin_title"]</a>
+        <notice title="@T["needs_phone_title"]">
+            @T["needs_phone_body"]
+            <a href="@signIn">@T["settings_signin_title"]</a>
         </notice>
+        <noscript><p class="ls-notice warning">@T["needs_phone_script"]</p></noscript>
+        <div data-needs-blocked hidden role="alert"><notice tone="warning" title="@T["needs_phone_blocked"]"></notice></div>
     }
     <div class="ls-grid ls-grid-2">
         <div class="ls-col">
             <section class="ls-section" aria-labelledby="ready-title">
                 <h2 id="ready-title">@T["atlas_needs_choose"]</h2>
-                <ul class="needs-tiles">
+                <ul class="needs-tiles" data-needs-here="@(Model.SignedIn ? null : "")" data-back="@(Model.SignedIn ? null : Model.Back)">
                     @foreach (var (option, hint) in options)
                     {
                         var on = Model.SignedIn && Model.Active is null && Model.InUse == option;
                         <li>
                             @if (Model.SignedIn)
                             {
-                                <form method="post" asp-action="UseReadyMade" asp-route-walkingBase="@option">
+                                <form method="post" asp-action="UseReadyMade" asp-route-walkingBase="@option" asp-route-back="@Model.Back">
                                     <button type="submit" class="needs-tile" aria-pressed="@(on ? "true" : "false")">
                                         <icon name="@WalkingStandards.Icon(option)" kind="duo" />
                                         <b>@T[WalkingStandards.NameKey(option)]</b>
@@ -57,11 +67,14 @@
                             }
                             else
                             {
-                                <div class="needs-tile">
+                                @* needs.js turns these on. *@
+                                <button type="button" class="needs-tile" data-needs="@WalkingStandards.WireName(option)" disabled>
                                     <icon name="@WalkingStandards.Icon(option)" kind="duo" />
                                     <b>@T[WalkingStandards.NameKey(option)]</b>
                                     <span class="needs-line">@T[hint]</span>
-                                </div>
+                                    <span class="needs-use" data-on hidden><icon name="state-ok" kind="bold" />@T["walk_needs_on"]</span>
+                                    <span class="needs-use" data-off hidden>@T["walk_needs_use"]</span>
+                                </button>
                             }
                         </li>
                     }
@@ -88,11 +101,34 @@
         <div class="ls-col">
             <section class="ls-section" aria-labelledby="what-title">
                 <h2 id="what-title">@T["walk_needs_what"]</h2>
-                <p class="ls-sub">@T["needs_current", new { name = inUseName }]</p>
-                <partial name="_Limits" model="Model.Lines" />
+                @if (Model.SignedIn)
+                {
+                    <p class="ls-sub">@T["needs_current", new { name = inUseName }]</p>
+                    <partial name="_Limits" model="Model.Lines" />
+                }
+                else
+                {
+                    @foreach (var (option, _) in options)
+                    {
+                        <div data-needs-limits="@WalkingStandards.WireName(option)" hidden="@(option != WalkingBase.Standard)" class="needs-what">
+                            <p class="ls-sub">@T["needs_current", new { name = T[WalkingStandards.NameKey(option)].Value }]</p>
+                            <partial name="_Limits" model="LimitWords.Lines(option, WalkingStandards.For(option).Limits, T)" />
+                        </div>
+                    }
+                }
                 <p class="ls-sub">@T[Model.MissingData == MissingDataChoice.Cautious ? "needs_cautious" : "atlas_needs_unknown"]</p>
-                <p class="ls-sub">@T["ui_privacy_places_sub"]</p>
+                @if (Model.SignedIn)
+                {
+                    <p class="ls-sub">@T["ui_privacy_places_sub"]</p>
+                }
             </section>
         </div>
     </div>
 </div>
+@section Scripts
+{
+    @if (!Model.SignedIn)
+    {
+        <script src="~/js/needs.js" asp-append-version="true"></script>
+    }
+}

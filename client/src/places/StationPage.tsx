@@ -21,7 +21,7 @@ import { Directions, PlaceActions } from './PlaceActions';
 import { facilityLabel } from './facility';
 import { doorNames, stationDoor } from './station-facts';
 import type { Known, Station, StationEntrance, StationFacility, StationsData } from './stations-types';
-import { type FacilityState, type FacilityStatus, readStatus, upcomingRepair } from './status';
+import { type FacilityState, type FacilityStatus, allFacilities, readStatus, upcomingRepair } from './status';
 import './places.css';
 
 interface StatusResponse {
@@ -53,6 +53,8 @@ function statusWords(s: FacilityState): string {
       return s.stale ? m.station_status_stale() : m.station_status_unknown();
   }
 }
+/** What staff said about a ramp or a toilet; null when there is no news. */
+const news = (s: FacilityState) => (s.state === 'unknown' ? null : statusWords(s));
 const stateIcon = (s: FacilityState) =>
   s.state === 'working' ? 'state-ok' : s.state === 'unknown' ? 'state-unknown' : 'state-problem';
 
@@ -122,7 +124,8 @@ export function Component() {
   useEffect(() => {
     void loadStations().then(setData);
   }, []);
-  const station = data?.stations.find((s) => s.id === id) ?? null;
+  const bundled = data?.stations.find((s) => s.id === id) ?? null;
+  const station = useMemo(() => bundled && { ...bundled, facilities: allFacilities(bundled.facilities, status?.facilities) }, [bundled, status]);
 
   const refresh = useCallback(
     () =>
@@ -146,14 +149,14 @@ export function Component() {
     return out;
   }, [station, status, now]);
 
-  // The whole station fits on the map: its doors, elevators and the station itself.
+  // The whole station fits on the map: its doors, elevators and the station itself. Staff's news has no spots.
   useEffect(() => {
-    if (!station) return;
-    frame([station, ...station.entrances, ...station.facilities.filter((f): f is StationFacility & { lon: number; lat: number } => f.lon !== null && f.lat !== null)], 17.5);
-  }, [station, frame]);
+    if (!bundled) return;
+    frame([bundled, ...bundled.entrances, ...bundled.facilities.filter((f): f is StationFacility & { lon: number; lat: number } => f.lon !== null && f.lat !== null)], 17.5);
+  }, [bundled, frame]);
   useMapLayers('find-chosen', (map) => {
-    if (station) drawMarks(map, { at: station, glyph: 'station', station }, { theme: resolved, highContrast });
-  }, clearMarks, [station, resolved, highContrast]);
+    if (bundled) drawMarks(map, { at: bundled, glyph: 'station', station: bundled }, { theme: resolved, highContrast });
+  }, clearMarks, [bundled, resolved, highContrast]);
 
   usePageTitle(station?.name);
   useTitleFocus(!!station, 'plc-title');
@@ -216,7 +219,7 @@ export function Component() {
       </Section>
       {toilets.length > 0 && (
         <Section title={m.station_section_toilets_title()} id="station-toilets">
-          <Rows rows={toilets.map((t) => ({ key: t.id, icon: 'toilet', title: t.where ?? m.station_facility_toilet(), sub: stepWord(t.stepFree ?? 'unknown') }))} />
+          <Rows rows={toilets.map((t) => ({ key: t.id, icon: 'toilet', title: t.where ?? m.station_facility_toilet(), sub: news(states.get(t.id)!) ?? stepWord(t.stepFree ?? 'unknown') }))} />
         </Section>
       )}
       <Disclosure label={m.station_more_button()}>
@@ -288,17 +291,17 @@ function FacilityRow({
       setError(err instanceof ApiError ? err.detail : m.app_error_server());
     }
   };
-  const hasNews = facility.kind === 'elevator' || facility.kind === 'escalator';
+  const canBreak = facility.kind === 'elevator' || facility.kind === 'escalator';
   return (
     <li className="find-lift" data-facility={facility.id}>
       <div className="ls-row">
         <span className={state.state === 'working' ? 'lead ok' : 'lead'} aria-hidden="true"><Icon name={facility.kind} variant="tint" /></span>
         <span className="text">
           <b>{facilityName(facility)}{facility.where && ` · ${facility.where}`}</b>
-          {/* A ramp has no news to give: it is there or it is not. */}
-          {hasNews && <span className="find-state" data-state={state.state}><Icon name={stateIcon(state)} weight="bold" />{statusWords(state)}</span>}
+          {/* A ramp is there or it is not, unless its staff says otherwise. */}
+          {(canBreak || news(state)) && <span className="find-state" data-state={state.state}><Icon name={stateIcon(state)} weight="bold" />{statusWords(state)}</span>}
         </span>
-        {hasNews && askWalkers && !done && !open && (
+        {canBreak && askWalkers && !done && !open && (
           <button type="button" className="ls-link" aria-expanded={false} onClick={() => setOpen(true)}>{m.station_report_button()}</button>
         )}
       </div>

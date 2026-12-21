@@ -2,6 +2,7 @@ using System.Net;
 using Landas.Tests.Support;
 using Landas.Web.Models.Entities;
 using Landas.Web.Services.Accounts;
+using Landas.Web.Services.Geo;
 using Microsoft.EntityFrameworkCore;
 
 namespace Landas.Tests.Pages;
@@ -84,6 +85,29 @@ public class StationPageTests : DatabaseTest
         Assert.That(walkerAnswer.Headers.Location!.AbsolutePath, Is.EqualTo("/error/403"));
         Assert.That(otherAnswer.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
         Assert.That(adminPage.Headers.Location!.AbsolutePath, Is.EqualTo("/error/403"));
+    }
+
+    [Test]
+    public async Task AMadeUpStation_OffersNoPageOnTheMap()
+    {
+        // Arrange
+        using var browser = await SignInAsync(StaffRole.Admin, null);
+        var area = new Area { Code = "9900000077", Name = "Made up", IsDemo = true };
+        var station = new Station
+        {
+            Slug = $"demo-{Guid.NewGuid():N}"[..12], Line = "demo", LineName = "Demo line", Name = "Demo station",
+            Location = GeoShapes.Point(120.986, 14.573), Area = area
+        };
+        Db.Stations.Add(station);
+        await Db.SaveChangesAsync();
+
+        // Act
+        var madeUp = await browser.GetStringAsync($"/venues/stations/{station.Slug}");
+        var real = await browser.GetStringAsync("/venues/stations/lrt1-balintawak");
+
+        // Assert
+        Assert.That(madeUp, Does.Contain("Demo station").And.Not.Contain($"href=\"/station/{station.Slug}\""));
+        Assert.That(real, Does.Contain("href=\"/station/lrt1-balintawak\""));
     }
 
     [Test]

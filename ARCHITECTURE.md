@@ -69,6 +69,27 @@ Other: `WeatherNotice`, `ActivityLog`.
 - Streets, search and routing data come from the address in `client/.env`. Routes are worked out in the browser.
 - The build gives the same bytes every time, with Unix line ends. CI builds it again and compares.
 
+## Without a signal
+
+`client/src/offline/sw.ts` is a service worker for the whole site, built to `/app/sw.js`. The server always answers first. A kept copy opens only when no answer comes, or after 6 seconds on a map page.
+
+| Cache | Holds | Goes away |
+|---|---|---|
+| `landas-app-<version>` | The built files, and `/`, `/plan`, `/go`, `/offline` and `/offline/no-signal` in both languages with their styles, fonts and icons | When a new version takes over |
+| `landas-areas` | Areas a person downloaded: map, street graph, search and stops from the public map data | When the person removes the area |
+| `landas-seen` | The last 600 reads of public map data, so the last map view opens again | When the account signs out or changes |
+
+- Files without a version in their address, such as the scripts of live sharing, are asked for again each time. Their copies are for when there is no signal.
+- **What is never stored:** a page made for an account, an answer to a form, and anything under `/account`, `/console`, `/admin`, `/moderation`, `/h`, `/hatid` or `/api`. `rules.ts` lists what may be kept; all else goes to the server.
+- **Pages without an account.** The pages are asked for without cookies. A page whose `<html data-account>` is not empty is refused, and form tokens are taken out.
+- **A person's needs and saved places** for the map are in local storage, next to the id of their account. `device.js` runs in the head of every page and compares that id with `data-account`. When it differs, or when someone signs out, it removes that copy, recent searches and walks, and `landas-seen`. So two accounts on one browser never see each other's data, also without a signal. Downloaded areas are public data and stay. A walk being shared waits when the session ends, so its walker can sign in and go on; signing out or another account removes it.
+- **Back online:** a kept page has no form token, so it asks `GET /api/map/context` for one.
+- **Updates:** a new version waits. It takes over when a map page opens, before anything is drawn, or when a person comes back after a minute to a screen where nothing can be lost. It keeps waiting while any tab has a walk, a plan, a form or a download open. The other tabs then reload, so no page mixes two versions.
+- **Saving an area** reads the archives' directories first, so the size shown is the real size. The record is written last: a stopped download leaves nothing behind.
+- **Low-data mode** in Settings is kept on the phone. The map loads only when asked, and the service worker starts only with the first saved area.
+
+`node checks/offline.mjs` in `client/` proves this in a real browser. Run it by hand after a change here.
+
 ## Shared services
 
 | Service | Use it for |
@@ -115,6 +136,7 @@ How many tries are allowed is in `appsettings.json` under `RateLimits`: sign-ins
 - A saved place has one id the map knows: the id search gave it, or `saved-<guid>`. "Open on map" is `/place/{id}?name=&kind=&at=lat,lng&area=` and "Directions" is `/plan?to={id}&name=&kind=&at=&area=`.
 - "Keep the places on this phone?" is `Views/Shared/_KeepQuestion.cshtml` with `wwwroot/js/keep-places.js`. It shows once per phone, only when the phone holds places or needs, and posts them to `POST /saved/keep`. Without the script the question never shows and nothing is lost.
 - The data export and account deletion in `AccountDataService` already include both tables.
+- Without an account, `/needs` keeps the chosen ready-made set on the phone (`wwwroot/js/needs.js`), under the key the map reads. `?back=` holds the map screen that asked; only an address of this site is used.
 
 ## Live sharing (Hatid)
 
@@ -137,7 +159,7 @@ A walker shares one walk through a link. The server passes on what it cannot rea
 
 - News about an elevator, ramp or gate counts for one day (`FacilityReading`). After that the page says "Not checked today". Planned repairs count on the days they last.
 - Walkers can also say if something works, on the map's station page. News from the station staff wins for its one day. After that a walker may change it. An account younger than a day is thanked, but its news is not saved. Who gave the news is stored for the data export and never shown.
-- `Facility.Key` is `{station}/{facility}`, the same ids as the station list the map brings along. A facility added by an admin is in the API answer, but the map draws only the ones it knows.
+- `Facility.Key` is `{station}/{facility}`, the same ids as the station list the map brings along. The map's station page also lists the ones an admin added, with their news. They have no spot, so they are not drawn on the map.
 
 ## Seed data
 
@@ -157,8 +179,8 @@ The demo area, its reports and the demo accounts are made in Development only. T
 ## Interfaces
 
 - Pages: see the routes in `SPEC.md`. Friendly lowercase routes.
-- JSON under `/api` is for the map screens: `GET /api/reports?cell=`, `GET /api/reports/{id}`, `POST /api/reports/{id}/votes`, `GET /api/weather?cell=`, `GET /api/stations/{slug}/status`, `POST /api/stations/{slug}/facilities/{facility}/report`, `GET /api/mapathons/{id}`, and Hatid: `POST /api/hatid`, `PUT /api/hatid/{id}/pos`, `POST /api/hatid/{id}/heartbeat`, `POST /api/hatid/{id}/checkin`, `DELETE /api/hatid/{id}`, `DELETE /api/hatid` and, without an account, `GET /api/hatid/{id}`. Writes need the antiforgery header `RequestVerificationToken`. Errors are RFC 9457 problem details.
-- Page to map screen: `<script type="application/json" id="landas-context">` holds the user, language, theme, active walking needs, saved places and antiforgery token. Map screens mount on `<div data-landas-screen="home|plan|go|pick|area|view|walk" data-props='{…}'>`.
+- JSON under `/api` is for the map screens: `GET /api/reports?cell=`, `GET /api/reports/{id}`, `POST /api/reports/{id}/votes`, `GET /api/weather?cell=`, `GET /api/stations/{slug}/status`, `POST /api/stations/{slug}/facilities/{facility}/report`, `GET /api/mapathons/{id}`, `GET /api/map/context`, and Hatid: `POST /api/hatid`, `PUT /api/hatid/{id}/pos`, `POST /api/hatid/{id}/heartbeat`, `POST /api/hatid/{id}/checkin`, `DELETE /api/hatid/{id}`, `DELETE /api/hatid` and, without an account, `GET /api/hatid/{id}`. Writes need the antiforgery header `RequestVerificationToken`. Errors are RFC 9457 problem details.
+- Page to map screen: `<script type="application/json" id="landas-context">` holds the user, language, theme, active walking needs, saved places and antiforgery token. Map screens mount on `<div data-landas-screen="home|plan|go|pick|area|view|walk|areas" data-props='{…}'>`.
 
 ## Decisions
 

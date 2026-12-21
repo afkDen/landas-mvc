@@ -24,6 +24,14 @@ public class PagesController(IStringLocalizer text, IWebHostEnvironment environm
     [HttpGet("about/data")]
     public IActionResult AboutData() => View();
 
+    /// <summary>The map areas saved on this phone. The page's script reads and changes them; the server never knows.</summary>
+    [HttpGet("offline")]
+    public IActionResult Offline() => View();
+
+    /// <summary>The phone keeps this page and shows it in place of a page that needs a signal.</summary>
+    [HttpGet("offline/no-signal")]
+    public IActionResult NoSignal() => View();
+
     [HttpGet("settings")]
     public IActionResult Settings()
     {

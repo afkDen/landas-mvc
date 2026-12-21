@@ -2984,5 +2984,12 @@
   "mapathon_error_streets_read": "We could not read the street list.",
   "mapathon_error_streets_bad": "One street in the list is not right. Ask the map for the list again.",
   "mapathon_error_streets_outside": "A street in the list is outside your area.",
-  "mapathon_error_streets_twice": "A street is in the list twice."
+  "mapathon_error_streets_twice": "A street is in the list twice.",
+  "offline_page_title": "You're offline",
+  "offline_page_body": "This page needs a signal. The map and your saved areas still work.",
+  "offline_open_map": "Open the map",
+  "needs_phone_title": "Choose a set to use on this phone",
+  "needs_phone_body": "Your choice stays on this phone. With an account you can set and keep your own limits.",
+  "needs_phone_script": "Choosing without an account needs JavaScript. You can also sign in.",
+  "needs_phone_blocked": "This browser blocks storage, so your choice can't be kept. Sign in instead."
 }

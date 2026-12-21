@@ -158,14 +158,14 @@ public class SavedAndNeedsPageTests : DatabaseTest
     }
 
     [Test]
-    public async Task The_needs_page_shows_the_ready_made_sets_to_signed_out_people_and_hides_the_buttons()
+    public async Task Signed_out_people_can_use_a_ready_made_set_on_the_phone_but_not_in_an_account()
     {
         using var browser = App.CreateBrowser();
 
         var page = await browser.GetStringAsync("/needs");
         using var use = await browser.PostFormAsync("/account/login", "/needs/ready/wheelchair");
 
-        Assert.That(page, Does.Contain("Wheelchair and stroller").And.Contain("/account/login").And.Not.Contain("/needs/ready/"));
+        Assert.That(page, Does.Contain("Wheelchair and stroller").And.Contain("data-needs=\"cane_senior\"").And.Contain("Your choice stays on this phone.").And.Contain("/account/login").And.Not.Contain("/needs/ready/"));
         Assert.That(use.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         Assert.That(use.Headers.Location!.ToString(), Does.Contain("/account/login"));
     }
@@ -218,6 +218,31 @@ public class SavedAndNeedsPageTests : DatabaseTest
         Assert.That(response.Headers.Location!.ToString(), Is.EqualTo("/needs"));
         Assert.That((await Db.UserSettings.SingleAsync(s => s.UserId == user.Id)).WalkingBase, Is.EqualTo(WalkingBase.CaneSenior));
         Assert.That(page, Does.Contain("In use"));
+    }
+
+    [TestCase("/plan", "/plan")]
+    [TestCase("https://example.com/", "/needs")]
+    public async Task Choosing_a_set_returns_to_the_map_screen_that_asked_and_never_to_another_site(string back, string expected)
+    {
+        var (browser, _) = await SignInAsync();
+        using var signedIn = browser;
+
+        using var response = await browser.PostFormAsync("/needs", $"/needs/ready/Wheelchair?back={Uri.EscapeDataString(back)}");
+        var page = await browser.GetStringAsync($"/needs?back={Uri.EscapeDataString(back)}");
+
+        Assert.That(response.Headers.Location!.ToString(), Is.EqualTo(expected));
+        Assert.That(page, Does.Not.Contain("example.com"));
+    }
+
+    [Test]
+    public async Task Every_page_names_its_own_account_so_the_phone_can_clear_the_one_before()
+    {
+        var (browser, user) = await SignInAsync();
+        using var _ = browser;
+
+        var page = await browser.GetStringAsync("/you");
+
+        Assert.That(page, Does.Contain($"data-account=\"{user.Id}\""));
     }
 
     [Test]

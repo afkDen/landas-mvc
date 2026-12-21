@@ -63,6 +63,19 @@
                     <li><field asp-for="Motion" hint="@T["share_set_motion_hint"]" /></li>
                 </ul>
             </section>
+            @* Kept on this phone, not in the form: device.js shows it, reads it and saves it at once. *@
+            <section class="ls-section" aria-labelledby="data" hidden>
+                <h2 id="data">@T["share_offline_data"]</h2>
+                <div class="ls-card ls-rows switches">
+                    <div class="field form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="low-data" data-low-data aria-describedby="low-data-hint" />
+                        <div>
+                            <label class="form-check-label" for="low-data">@T["offline_lowdata_label"]</label>
+                            <div class="form-text" id="low-data-hint">@T["offline_lowdata_hint"]</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
             <button type="submit" class="btn btn-primary">@T["ui_save"]</button>
         </div>
     </form>
