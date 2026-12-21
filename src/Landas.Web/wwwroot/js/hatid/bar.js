@@ -56,7 +56,6 @@ async function showBar() {
   });
   startSending();
 
-  // The walking screen says when the walk is over. Contacts must hear it, so it is tried until the server answers.
-  const arrive = () => stopShare('arrived').catch(() => setTimeout(arrive, 15_000));
-  addEventListener('hatid:arrived', arrive);
+  // The walking screen says when the walk is over. Without an answer the share keeps it, and share.js tries again.
+  addEventListener('hatid:arrived', () => stopShare('arrived').catch(() => {}));
 }

@@ -120,6 +120,8 @@ function finish(reason) {
 export async function stopShare(reason) {
   const share = getShare();
   if (!share) return;
+  // Kept first: with no signal it is sent later, so the contacts are not told that the walker is late.
+  if (reason === 'arrived' && !share.arrived) keep({ ...share, arrived: true });
   try {
     await send('DELETE', `/${share.id}`, { reason });
   } catch (error) {
@@ -211,6 +213,11 @@ function sendUntilTheEnd(done) {
     }
     busy = true;
     try {
+      // The walker is there, but the server has not heard it yet.
+      if (share.arrived) {
+        await stopShare('arrived');
+        return close();
+      }
       await update(share);
     } catch (error) {
       if (error.code === 404) {
