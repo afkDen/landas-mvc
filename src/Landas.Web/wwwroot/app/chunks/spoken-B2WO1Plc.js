@@ -1,0 +1,1 @@
+function e(e,t){let n=t===`blind_low_vision`;return{voice:e.voice??n,haptics:e.haptics??n}}export{e as t};
