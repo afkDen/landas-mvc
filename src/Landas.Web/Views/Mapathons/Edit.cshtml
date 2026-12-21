@@ -1,0 +1,25 @@
+@model MapathonEditForm
+@{
+    ViewData["Title"] = T["mapathon_edit_title"].Value;
+    var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(8));
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <div>
+            <h1 id="task-title">@T["mapathon_edit_title"]</h1>
+            <p>@T["mapathon_edit_body"]</p>
+        </div>
+        <form method="post" asp-action="Edit" asp-route-id="@Model.Id" class="form-page" novalidate>
+            <div asp-validation-summary="ModelOnly"></div>
+            <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
+            <field asp-for="Name" hint="@T["console_mapathon_new_name_hint"]" maxlength="80" autocomplete="off" />
+            <field asp-for="Description" rows="3" maxlength="500" />
+            <field asp-for="LastDay" type="date" hint="@T["console_mapathon_new_end_hint"]"
+                   min="@today.ToString("yyyy-MM-dd")" max="@today.AddDays(89).ToString("yyyy-MM-dd")" />
+            <button type="submit" class="btn btn-primary">@T["ui_save"]</button>
+            <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">@T["ui_cancel"]</a>
+        </form>
+    </section>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

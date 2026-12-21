@@ -1,0 +1,116 @@
+@model MapathonPage
+@{
+    var mapathon = Model.Mapathon;
+    var counts = mapathon.Counts;
+    ViewData["Title"] = mapathon.Name;
+    var until = mapathon.EndsAt is { } ends ? T[mapathon.IsEnded ? "mapathon_ended_row" : "civic_until", new { date = ends.ToPhilippineDate() }].Value : null;
+    var finished = counts.Total > 0 && counts.Left == 0;
+}
+@section Head { <link rel="stylesheet" href="~/css/mapathons.css" asp-append-version="true" /> }
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" asp-action="Index"><icon name="back" kind="bold" />@T["community_mapathon_back_link"]</a>
+            <h1>@mapathon.Name</h1>
+            <p>@mapathon.AreaName@(until is null ? "" : " · " + until)</p>
+        </div>
+        @if (!mapathon.IsEnded && Model.SignedIn && mapathon.NextStreetId is { } next)
+        {
+            <div class="ls-actions"><a class="btn btn-primary" asp-controller="Checks" asp-action="Start" asp-route-id="@next"><icon name="navigate" kind="bold" />@T["community_mapathon_start_button"]</a></div>
+        }
+        else if (!mapathon.IsEnded && !Model.SignedIn)
+        {
+            <div class="ls-actions"><a class="btn btn-primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">@T["community_mapathon_signin_button"]</a></div>
+        }
+    </header>
+
+    @if (mapathon.IsEnded)
+    {
+        <notice tone="info" title="@T["community_mapathon_ended"]" />
+    }
+    else if (finished)
+    {
+        <notice tone="success" title="@T["community_mapathon_done"]" />
+    }
+    else if (!Model.SignedIn)
+    {
+        <notice tone="info" title="@T["community_mapathon_signin_body"]" />
+    }
+    else if (mapathon.NextStreetId is null && counts.Total > 0)
+    {
+        <notice tone="info" title="@T["community_mapathon_all_mine"]" />
+    }
+    @if (mapathon.IsDemo)
+    {
+        <notice tone="info" title="@T["console_demo_note"]" />
+    }
+
+    <div class="ls-grid ls-grid-2">
+        <div class="ls-col">
+            <div class="mapathon-map mapathon-map-tall" data-landas-screen="view" data-props="@MapParts.ViewOf(mapathon.Boundary)"
+                 role="img" aria-label="@T["civic_mapathons_map"]">
+                <p class="ls-sub p-3">@T["civic_map_off"]</p>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(mapathon.Description))
+            {
+                <p>@mapathon.Description</p>
+            }
+            <section class="ls-section mapathon-sum" aria-labelledby="progress-title">
+                <h2 id="progress-title">@T["civic_progress", new { done = counts.Done, total = counts.Total }]</h2>
+                <progress class="mapathon-bar" value="@counts.Done" max="@Math.Max(1, counts.Total)" aria-labelledby="progress-title"></progress>
+                <dl class="count-grid">
+                    <div><dt>@T["console_mapathon_done_label"]</dt><dd><span class="count-num">@counts.Done</span><small>@T["console_mapathon_done_help"]</small></dd></div>
+                    <div><dt>@T["console_mapathon_one_label"]</dt><dd><span class="count-num">@counts.One</span><small>@T["console_mapathon_one_help"]</small></dd></div>
+                    <div><dt>@T["console_mapathon_disputed_label"]</dt><dd><span class="count-num">@counts.Disputed</span><small>@T["console_mapathon_disputed_help"]</small></dd></div>
+                    <div><dt>@T["console_mapathon_open_label"]</dt><dd><span class="count-num">@counts.Open</span><small>@T["console_mapathon_open_help"]</small></dd></div>
+                </dl>
+            </section>
+        </div>
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="streets-title">
+                <h2 id="streets-title">@T["civic_pick_title"]</h2>
+                @if (Model.Streets.Items.Count == 0)
+                {
+                    <div class="ls-card"><empty-state title="@T["mapathon_streets_none"]" object="check-street"><p>@T["mapathon_streets_none_body"]</p></empty-state></div>
+                }
+                else
+                {
+                    <ul class="ls-card ls-rows">
+                        @foreach (var street in Model.Streets.Items)
+                        {
+                            var name = street.Name ?? T["community_audit_unnamed"].Value;
+                            var status = T[street.Status.StatusKey()].Value;
+                            var canCheck = !mapathon.IsEnded && Model.SignedIn && !street.CheckedByMe && (street.Status is StreetTaskStatus.Open or StreetTaskStatus.One);
+                            if (canCheck)
+                            {
+                                <row-link href="@Url.Action("Start", "Checks", new { id = street.Id })" icon="layer-street-details" tone="jade" title="@name" sub="@status" />
+                            }
+                            else
+                            {
+                                <row-link icon="@(street.Status is StreetTaskStatus.Agreed or StreetTaskStatus.Resolved ? "state-ok" : "state-unknown")" title="@name"
+                                          sub="@(street.CheckedByMe ? status + " · " + T["community_mapathon_key_yours"] : status)" />
+                            }
+                        }
+                    </ul>
+                    <partial name="_Pager" model="new PagerPage(Model.Streets.Page, Model.Streets.PageCount)" />
+                }
+            </section>
+            @if (mapathon.CanManage)
+            {
+                <section class="ls-section" aria-labelledby="manage-title">
+                    <h2 id="manage-title">@T["console_mapathon_title"]</h2>
+                    <ul class="ls-card ls-rows">
+                        <row-link href="@Url.Action("Results", new { id = mapathon.Id })" icon="download" tone="jade" title="@T["mapathon_results_link"]" sub="@T["mapathon_results_link_sub"]" />
+                        @if (!mapathon.IsEnded)
+                        {
+                            <row-link href="@Url.Action("Edit", new { id = mapathon.Id })" icon="save" title="@T["mapathon_edit_link"]" />
+                            <row-link href="@Url.Action("Close", new { id = mapathon.Id })" icon="state-ok" title="@T["mapathon_close_link"]" sub="@T["mapathon_close_link_sub"]" />
+                        }
+                        <row-link href="@Url.Action("Delete", new { id = mapathon.Id })" icon="close" tone="warn" title="@T["ui_delete"]" />
+                    </ul>
+                </section>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts { <script type="module" src="~/app/screens.js"></script> }

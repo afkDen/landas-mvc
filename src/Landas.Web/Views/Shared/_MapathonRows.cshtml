@@ -1,0 +1,15 @@
+@* Rows of mapathons: name, place, how far along, and until when. *@
+@model IReadOnlyList<Landas.Web.Services.Mapathons.MapathonSummary>
+<ul class="ls-card ls-rows">
+    @foreach (var mapathon in Model)
+    {
+        var progress = mapathon.Done >= mapathon.Total && mapathon.Total > 0
+            ? T["community_list_done"].Value
+            : T["civic_progress", new { done = mapathon.Done, total = mapathon.Total }].Value;
+        var when = mapathon.IsEnded
+            ? T["mapathon_ended_row", new { date = mapathon.EndsAt!.Value.ToPhilippineDate() }].Value
+            : mapathon.EndsAt is { } ends ? T["civic_until", new { date = ends.ToPhilippineDate() }].Value : "";
+        <row-link href="@Url.Action("Details", "Mapathons", new { id = mapathon.Id })" icon="layer-street-details" tone="jade"
+                  title="@mapathon.Name" sub="@($"{mapathon.AreaName} · {progress}{(when.Length > 0 ? " · " + when : "")}")" />
+    }
+</ul>
