@@ -1,0 +1,8 @@
+@{
+    Layout = "Layout_Map";
+    ViewData["Title"] = T["map_go_title"].Value;
+    ViewData["HideNav"] = true;
+}
+@section Head { <partial name="_MapHead" /> }
+<div data-landas-screen="go"></div>
+<noscript><p class="ls-notice">@T["map_needs_script"]</p></noscript>
