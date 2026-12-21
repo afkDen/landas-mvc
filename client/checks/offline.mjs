@@ -122,6 +122,9 @@ const checks = {
     await picture(page, 'no-signal-phone');
     step('a page that needs the server says so');
     await context.setOffline(false);
+    // The page tries again by itself, and the server asks to sign in.
+    await page.waitForURL('**/account/login**');
+    await page.waitForLoadState();
     await savePateros(page);
     await picture(page, 'saved-phone');
     await signalOff(context, page);
