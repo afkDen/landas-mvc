@@ -7,6 +7,9 @@ generates the Planetiler profiles `pedestrian.yml` and `buildings.yml`. Their fi
 this page, the tiles and the tests describe the same thing. The routing graph has its own format
 (`docs/graph-format.md`); the pedestrian layer reads accessibility tags with the graph's rules (`pipeline/graph/attrs.py`).
 
+`scripts/cut-map-data.mjs` cuts a small copy for a few areas out of the published data, for use without internet. It has the
+same layout, and the tiles are the same bytes. The whole country is in it up to zoom 10.
+
 ## The honesty rule
 
 **An absent property means unknown.** Nothing is defaulted, guessed or filled from the road class. A value is written
