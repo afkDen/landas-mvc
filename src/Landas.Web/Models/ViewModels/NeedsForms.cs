@@ -82,7 +82,8 @@ public record NeedsPage(
     WalkingProfileItem? Active,
     IReadOnlyList<WalkingProfileItem> Own,
     IReadOnlyList<LimitLine> Lines,
-    MissingDataChoice MissingData);
+    MissingDataChoice MissingData,
+    string? Back);
 
 /// <summary>One of a person's own sets, with its limits in words.</summary>
 public record NeedsDetails(WalkingProfileItem Item, IReadOnlyList<LimitLine> Lines);

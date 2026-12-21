@@ -7,7 +7,8 @@
   border: 1.5px solid var(--card-line); border-radius: var(--r-card); background: var(--card); color: var(--ink); font: inherit; text-align: start;
   transition: border-color var(--t-ui) ease, background-color var(--t-ui) ease, transform var(--t-press) var(--ease-out);
 }
-button.needs-tile { cursor: pointer; }
+button.needs-tile:enabled { cursor: pointer; }
+.needs-what:not([hidden]) { display: grid; gap: var(--s3); }
 .needs-tile > .icon { --icon: 3rem; color: var(--tayum); }
 .needs-tile b { font-size: var(--fs-lead); line-height: 1.2; overflow-wrap: anywhere; }
 .needs-line { color: var(--ink-2); font-size: var(--fs-sub); line-height: 1.4; overflow-wrap: anywhere; }

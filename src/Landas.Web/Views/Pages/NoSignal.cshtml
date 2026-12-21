@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = T["offline_page_title"].Value;
+}
+<section class="page-state" aria-labelledby="offline-title">
+    <img class="turtle turtle-lg" src="~/images/turtle/thinking.svg" alt="" width="256" height="256" />
+    <h1 id="offline-title">@T["offline_page_title"]</h1>
+    <p>@T["offline_page_body"]</p>
+    <div class="ls-actions">
+        <button type="button" class="btn btn-primary" data-retry>@T["offline_confirm_retry_button"]</button>
+        <a class="btn btn-secondary" href="~/">@T["offline_open_map"]</a>
+        <a class="btn btn-link" href="~/offline">@T["walk_offline_link"]</a>
+    </div>
+</section>

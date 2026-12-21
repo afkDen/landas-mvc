@@ -12,7 +12,7 @@
     "dev": "vite build --watch",
     "i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/i18n/paraglide --output-structure locale-modules --strategy localStorage globalVariable baseLocale --emit-ts-declarations",
     "lint": "eslint .",
-    "typecheck": "npm run i18n && tsc --noEmit",
+    "typecheck": "npm run i18n && tsc --noEmit && tsc --noEmit -p tsconfig.sw.json",
     "test": "npm run i18n && vitest run",
     "build": "npm run typecheck && vite build"
   },

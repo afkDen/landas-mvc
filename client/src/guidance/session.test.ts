@@ -26,6 +26,7 @@ const walk: Walk = { from: place(121, 14), to: place(121, 14.01), route: first, 
 
 let now = 0;
 let send: (p: GeolocationPosition) => void;
+let fail: (code: 1 | 2 | 3) => void;
 const at = (longitude: number, latitude: number, stepMs = 2000) => {
   now += stepMs;
   send({ timestamp: now, coords: { longitude, latitude, accuracy: 4, speed: 1 } } as GeolocationPosition);
@@ -38,7 +39,11 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async () => { throw new Error('offline'); });
   vi.stubGlobal('document', { hidden: false, addEventListener: () => undefined, removeEventListener: () => undefined });
   vi.stubGlobal('navigator', {
-    geolocation: { watchPosition: (ok: typeof send) => { send = ok; return 1; }, clearWatch: () => undefined },
+    geolocation: { watchPosition: (ok: typeof send, bad: PositionErrorCallback) => {
+        send = ok;
+        fail = (code) => bad({ code } as GeolocationPositionError);
+        return 1;
+      }, clearWatch: () => undefined },
   });
 });
 afterEach(() => {
@@ -71,6 +76,76 @@ describe('after a new way is found', () => {
     expect(ahead!.atM - last!.guide.progressM).toBeGreaterThan(90);
     expect(ahead!.atM - last!.guide.progressM).toBeLessThan(120);
     expect(reportsAlong(first.geometry, [report], profile)).toEqual([]);
+    session.stop();
+  });
+});
+
+describe('a position error during a walk', () => {
+  let last: Snapshot | undefined;
+  const alerts = { play: vi.fn(), cancel: vi.fn() };
+  const start = () => watchWalk(walk, alerts as unknown as Alerts, (s) => (last = s), () => undefined);
+  const arrivedAfter = (errors: boolean) => {
+    const session = start();
+    for (let i = 0; i <= 100; i++) at(121, 14 + i * 0.0001);
+    let fixes = 0;
+    while (last!.guide.status !== 'arrived' && fixes < 30) {
+      if (errors) fail(fixes % 2 ? 2 : 3);
+      at(121 + (fixes % 2) * 1e-6, 14.01);
+      fixes++;
+    }
+    session.stop();
+    return fixes;
+  };
+
+  beforeEach(() => {
+    last = undefined;
+    alerts.cancel.mockClear();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('does not delay arrival when it is brief', () => {
+    const without = arrivedAfter(false);
+    expect(last!.guide.status).toBe('arrived');
+    expect(without).toBeGreaterThan(0);
+    expect(arrivedAfter(true)).toBe(without);
+    expect(last!.guide.status).toBe('arrived');
+  });
+
+  it('leaves the next step and the voice alone while the last fix is fresh', () => {
+    const session = start();
+    for (let i = 0; i < 5; i++) at(121, 14 + i * 0.0001);
+    alerts.cancel.mockClear();
+    now += 14_000;
+    fail(2);
+    expect(last!.guide.status).toBe('tracking');
+    expect(alerts.cancel).not.toHaveBeenCalled();
+    now += 1_000;
+    fail(2);
+    expect(last!.guide.status).toBe('weak');
+    session.stop();
+  });
+
+  it('still says the signal is weak when no fix comes for 15 seconds', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.stubGlobal('window', { setTimeout, clearTimeout, setInterval, clearInterval, addEventListener: () => undefined });
+    const session = start();
+    for (let i = 0; i < 5; i++) at(121, 14 + i * 0.0001);
+    vi.advanceTimersByTime(14_000);
+    now += 14_000;
+    fail(3);
+    expect(last!.guide.status).toBe('tracking');
+    vi.advanceTimersByTime(1_000);
+    expect(last!.guide.status).toBe('weak');
+    expect(last!.denied).toBe(false);
+    session.stop();
+  });
+
+  it('reports a refused permission at once', () => {
+    const session = start();
+    for (let i = 0; i < 5; i++) at(121, 14 + i * 0.0001);
+    fail(1);
+    expect(last!.guide.status).toBe('weak');
+    expect(last!.denied).toBe(true);
     session.stop();
   });
 });
