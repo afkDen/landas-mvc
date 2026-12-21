@@ -66,6 +66,8 @@ Other: `WeatherNotice`, `ActivityLog`.
 
 - `opening.js` runs in the head. On a first visit it shows a still picture of the first map view until the live map has drawn over it.
 - Three smaller parts work inside other pages and forms: `pick` (a spot), `area` (a polygon) and `view` (places from a list). Each has a version without a map. `client/README.md` has the examples and the JSON the screens expect.
+- A read of the map data that fails is tried again a few times. One missing tile, icon or font never closes a map (`client/src/map/try-again.ts`). Without any street tile the page says so and offers "Try again".
+- The phone keeps the reports of a square for ten minutes. A person's own report, change, removal or answer makes it ask again at once (`reports.js`, `client/src/modes/store.ts`).
 - Streets, search and routing data come from the address in `client/.env`. Routes are worked out in the browser.
 - The build gives the same bytes every time, with Unix line ends. CI builds it again and compares.
 
