@@ -40,7 +40,7 @@ jobs:
           dotnet test Landas.sln -c Release --logger "html;LogFileName=tests.html" --collect "XPlat Code Coverage" --results-directory "$RUNNER_TEMP/results"
           mkdir -p "$RUNNER_TEMP/report"
           cp "$RUNNER_TEMP/results/tests.html" "$RUNNER_TEMP/report/"
-          dotnet tool install dotnet-reportgenerator-globaltool --version 5.4.17 --tool-path "$RUNNER_TEMP/tools"
+          dotnet tool install dotnet-reportgenerator-globaltool --version 5.6.3 --tool-path "$RUNNER_TEMP/tools"
           "$RUNNER_TEMP/tools/reportgenerator" "-reports:$RUNNER_TEMP/results/*/coverage.cobertura.xml" "-targetdir:$RUNNER_TEMP/coverage" "-reporttypes:HtmlSummary" "-filefilters:-*Migrations*;-*.g.cs"
           cp "$RUNNER_TEMP/coverage/summary.html" "$RUNNER_TEMP/report/coverage.html"
       - name: Make the ZIP files

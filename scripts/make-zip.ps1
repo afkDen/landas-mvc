@@ -38,7 +38,7 @@ Push-Location $root
 try {
     # Only committed files go in, so no build output, local settings or passwords can slip in.
     $plain = Join-Path $work 'source.zip'
-    Invoke-Checked { git archive --format=zip -o $plain HEAD -- . ':!docs/evidence' ':!.github' }
+    Invoke-Checked { git archive --format=zip -o $plain HEAD }
     [IO.Compression.ZipFile]::ExtractToDirectory($plain, $folder)
     if ($Reports) { Copy-Item $Reports (Join-Path $folder 'test-report') -Recurse }
     New-Zip "Landas-$Version-source.zip"
