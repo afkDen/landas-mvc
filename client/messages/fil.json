@@ -462,6 +462,7 @@
   "mode_flood_more_body": "May nag-ulat ng baha malapit dito. Umiiwas dito ang bawat ruta hanggang humupa.",
   "mode_flood_more_map": "Iba ang mga lugar ng baha sa mapa. Ipinapakita roon kung saan maaaring bumaha sa malakas na ulan, hindi kung saan may baha ngayon.",
   "map_no_detail_body": "Hindi pa handa ang detalye ng kalye para sa lugar na ito.",
+  "map_only_here": "Mapa lang ng {places} ang nasa kopyang ito ng LANDAS.",
   "map_load_error_body": "Hindi nag-load ang mapa. Tingnan ang koneksyon mo.",
   "map_load_error_button": "Subukan ulit",
   "map_locate_error": "Hindi ka namin mahanap. Tingnan kung nakabukas ang lokasyon.",

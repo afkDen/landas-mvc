@@ -60,7 +60,12 @@ export interface AreaIndex {
   latest: unknown;
 }
 
-export function indexOf(areas: readonly SavedArea[]): AreaIndex {
+/** Whether the area was saved from this data address. Another address has other files under the same paths. */
+export const cameFrom = (area: SavedArea, root: string) => area.files.some((file) => file.startsWith(`${root}/`));
+
+/** What the areas saved from one data address hold. */
+export function indexOf(all: readonly SavedArea[], root: string): AreaIndex {
+  const areas = all.filter((area) => cameFrom(area, root));
   const blocks = new Map<string, SavedBlock[]>();
   for (const { path, blocks: own } of areas.flatMap((a) => a.archives)) blocks.set(path, [...(blocks.get(path) ?? []), ...own]);
   for (const list of blocks.values()) list.sort((a, b) => a.start - b.start);

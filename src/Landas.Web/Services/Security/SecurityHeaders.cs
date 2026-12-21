@@ -1,14 +1,17 @@
+using Landas.Web.Services.Map;
+
 namespace Landas.Web.Services.Security;
 
 /// <summary>Adds the headers that tell the browser what these pages may load and share.</summary>
 public static class SecurityHeaders
 {
     /// <summary>Where the prepared map files are published.</summary>
-    private const string MapData = "https://afkden.github.io";
+    private const string MapData = " https://afkden.github.io";
 
     public static IApplicationBuilder UseSecurityHeaders(this WebApplication app)
     {
-        var contentSecurityPolicy = BuildContentSecurityPolicy(app.Environment);
+        var contentSecurityPolicy = BuildContentSecurityPolicy(
+            app.Environment, hasLocalMap: app.Services.GetRequiredService<LocalMapData>().Folder is not null);
         return app.Use((context, next) =>
         {
             var headers = context.Response.Headers;
@@ -42,8 +45,11 @@ public static class SecurityHeaders
         });
     }
 
-    private static string BuildContentSecurityPolicy(IHostEnvironment environment)
+    private static string BuildContentSecurityPolicy(IHostEnvironment environment, bool hasLocalMap)
     {
+        // With its own copy of the map, the app asks no other address for it.
+        var mapData = hasLocalMap ? "" : MapData;
+
         // Visual Studio and "dotnet watch" refresh the page over their own local port.
         var refresh = environment.IsDevelopment() ? " http://localhost:* ws://localhost:* wss://localhost:*" : "";
         string[] rules =
@@ -51,8 +57,8 @@ public static class SecurityHeaders
             "default-src 'self'",
             "script-src 'self' 'wasm-unsafe-eval'",
             "worker-src 'self' blob:",
-            $"connect-src 'self' {MapData}{refresh}",
-            $"img-src 'self' data: blob: {MapData}",
+            $"connect-src 'self'{mapData}{refresh}",
+            $"img-src 'self' data: blob:{mapData}",
             "font-src 'self'",
             "style-src 'self'",
             "manifest-src 'self'",

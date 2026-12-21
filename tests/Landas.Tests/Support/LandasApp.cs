@@ -23,6 +23,9 @@ public class LandasApp : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:DefaultConnection", connection.ConnectionString);
 
+        // The published map data, also on a computer that has its own copy.
+        builder.UseSetting("MapData:Folder", "");
+
         // Tests send many requests from one address.
         builder.UseSetting("RateLimits:SignIn", "1000");
         builder.UseSetting("RateLimits:Register", "1000");

@@ -462,6 +462,7 @@
   "mode_flood_more_body": "People reported flooding near here. Every route goes around it until it clears.",
   "mode_flood_more_map": "Flood areas on the map are different. They show where it may flood in heavy rain, not where it is flooded now.",
   "map_no_detail_body": "Street details are not ready for this area yet.",
+  "map_only_here": "This copy of LANDAS has the map of {places} only.",
   "map_load_error_body": "The map did not load. Check your connection.",
   "map_load_error_button": "Try again",
   "map_locate_error": "We could not find you. Check that location is on.",

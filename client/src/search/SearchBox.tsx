@@ -17,7 +17,9 @@
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { m } from '../i18n/paraglide/messages.js';
 import { Icon } from '../ui/Icon';
+import { useOnline } from '../app/online';
 import { whenQuiet } from '../app/quiet';
+import { areaNames, useLocalAreas } from '../map/local-areas';
 import { getSearch } from './client';
 import type { BBox, LngLat, SearchResponse, SearchResult } from './engine';
 import { kindIcon, kindLabel } from './kinds';
@@ -27,21 +29,6 @@ import './search.css';
 const TYPE_PAUSE_MS = 120;
 const ANNOUNCE_PAUSE_MS = 700;
 const SLOW_MS = 900;
-
-function useOnline(): boolean {
-  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
-  useEffect(() => {
-    const on = () => setOnline(true);
-    const off = () => setOnline(false);
-    window.addEventListener('online', on);
-    window.addEventListener('offline', off);
-    return () => {
-      window.removeEventListener('online', on);
-      window.removeEventListener('offline', off);
-    };
-  }, []);
-  return online;
-}
 
 export interface SearchBoxProps {
   onSelect(place: SearchResult): void;
@@ -97,7 +84,10 @@ export function SearchBox({ onSelect, bbox, near, focusOnEntry, shell, initialQu
       ? (response?.results ?? NONE)
       : NONE;
   const noMatch = !showingRecent && settled && response.results.length === 0 && trimmed.length >= 2;
+  const local = useLocalAreas();
   const offlineMiss = noMatch && (response.offline || !online);
+  const missText = offlineMiss ? m.search_offline_no_match_body()
+    : [m.search_no_match_body({ searchText: trimmed }), local && m.map_only_here({ places: areaNames(local) })].filter(Boolean).join(' ');
   const expanded = !closed && (open || !!shell) && options.length > 0;
   useEffect(() => onOptions?.(options), [onOptions, options]);
 
@@ -139,12 +129,11 @@ export function SearchBox({ onSelect, bbox, near, focusOnEntry, shell, initialQu
     let text = '';
     if (slow) text = m.search_status_searching();
     else if (showingRecent) text = open && recent.length ? m.search_status_recent({ count: recent.length }) : '';
-    else if (noMatch)
-      text = offlineMiss ? m.search_offline_no_match_body() : m.search_no_match_body({ searchText: trimmed });
+    else if (noMatch) text = missText;
     else if (settled) text = m.search_status_count({ count: options.length });
     const t = window.setTimeout(() => setAnnouncement(text), text ? ANNOUNCE_PAUSE_MS : 0);
     return () => window.clearTimeout(t);
-  }, [slow, showingRecent, open, recent.length, noMatch, offlineMiss, trimmed, settled, options.length]);
+  }, [slow, showingRecent, open, recent.length, noMatch, missText, settled, options.length]);
 
   const choose = useCallback(
     (place: SearchResult) => {
@@ -356,7 +345,7 @@ export function SearchBox({ onSelect, bbox, near, focusOnEntry, shell, initialQu
 
       {noMatch && !closed && (
         <div className="srch-empty">
-          <p>{offlineMiss ? m.search_offline_no_match_body() : m.search_no_match_body({ searchText: trimmed })}</p>
+          <p>{missText}</p>
           <button
             type="button"
             className="srch-again"

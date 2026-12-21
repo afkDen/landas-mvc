@@ -1,6 +1,7 @@
 import { PMTiles, zxyToTileId, type Source } from 'pmtiles';
 import { describe, expect, test } from 'vitest';
 import { deserializeDirectory, HEAD_BYTES, planArchive, tileSpan, AreaTooBigError } from './archive-plan';
+import { cutArchive } from './cut-archive';
 import { findBlock, mergeRanges, parseRange, totalBytes, type ByteRange } from './ranges';
 
 // --- a tiny PMTiles v3 writer for tests (spec: https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md) ---
@@ -185,5 +186,38 @@ describe('planning a download from an archive', () => {
   test('stops when the area passes the size limit', async () => {
     const { read } = reader(buildArchive(everyTile(3)));
     await expect(planArchive(read, [-180, -85, 180, 85], { maxBytes: 500 })).rejects.toBeInstanceOf(AreaTooBigError);
+  });
+});
+
+describe('cutting a smaller archive', () => {
+  test.each([['one directory', 5, undefined], ['leaf directories', 8, 1000]])('holds the tiles of the area and the far zooms, nothing else (%s)', async (_, maxZ, leafEvery) => {
+    const tiles = new Map<number, Uint8Array>();
+    for (let z = 0; z <= maxZ; z++)
+      for (let x = 0; x < 2 ** z; x++) for (let y = 0; y < 2 ** z; y++) tiles.set(zxyToTileId(z, x, y), new Uint8Array([z, x, y]));
+    const whole = buildArchive(tiles, leafEvery);
+    whole[101] = maxZ;
+    const { read } = reader(whole);
+    const area = await planArchive(read, leafEvery ? [-170, -80, 170, 80] : [120, 10, 130, 20]);
+    const country = await planArchive(read, [-180, -85, 180, 85], { maxZoom: 2 });
+    expect(country.tiles).toBe(1 + 4 + 16);
+
+    const cut = await cutArchive(await read(0, HEAD_BYTES), new TextEncoder().encode('{}'), [...area.found, ...country.found]);
+    const small = new Uint8Array(cut.bytes);
+    small.set(cut.front);
+    let at = cut.front.length;
+    for (const { start, length } of cut.copy) {
+      small.set(whole.subarray(start, start + length), at);
+      at += length;
+    }
+    expect(at).toBe(cut.bytes);
+
+    const map = new PMTiles(blockSource(small, [{ start: 0, length: small.length }]));
+    const wanted = new Set([...area.found, ...country.found].map((tile) => tile.id));
+    for (const [id, body] of tiles) {
+      const [z, x, y] = body as unknown as [number, number, number];
+      const tile = await map.getZxy(z, x, y);
+      if (wanted.has(id)) expect(new Uint8Array(tile!.data)).toEqual(body);
+      else expect(tile).toBeUndefined();
+    }
   });
 });

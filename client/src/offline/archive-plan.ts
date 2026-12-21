@@ -23,6 +23,12 @@ export interface ArchivePlan {
   blocks: ByteRange[];
   bytes: number;
   tiles: number;
+  /** Where each tile lies in the archive, by tile id. */
+  found: TileAt[];
+}
+
+export interface TileAt extends ByteRange {
+  id: number;
 }
 
 /** Tile x/y spans at zoom `z` that meet the box (Web Mercator, y down). */
@@ -68,6 +74,8 @@ export interface PlanOptions {
   signal?: AbortSignal;
   /** Stop early (throws AreaTooBigError) when the planned bytes pass this. */
   maxBytes?: number;
+  /** Leave out closer zooms than this. */
+  maxZoom?: number;
 }
 
 export class AreaTooBigError extends Error {
@@ -117,22 +125,22 @@ export async function planArchive(read: RangeReader, bbox: BBox, opts: PlanOptio
   };
 
   const ids: number[] = [];
-  for (let z = header.minZoom; z <= header.maxZoom; z++) {
+  for (let z = header.minZoom; z <= Math.min(header.maxZoom, opts.maxZoom ?? header.maxZoom); z++) {
     const s = tileSpan(bbox, z);
     for (let x = s.x0; x <= s.x1; x++) for (let y = s.y0; y <= s.y1; y++) ids.push(zxyToTileId(z, x, y));
   }
   ids.sort((a, b) => a - b); // directory order: nearby ids share leaf directories
-  let tiles = 0;
+  const found: TileAt[] = [];
   let planned = 0;
   for (const id of ids) {
     if (opts.signal?.aborted) throw new DOMException('The download was cancelled.', 'AbortError');
     const r = await locate(id);
     if (!r) continue;
-    tiles++;
+    found.push({ id, ...r });
     planned += r.length;
     ranges.push(r);
     if (opts.maxBytes && planned > opts.maxBytes) throw new AreaTooBigError();
   }
   const blocks = mergeRanges(ranges);
-  return { header, blocks, bytes: totalBytes(blocks), tiles };
+  return { header, blocks, bytes: totalBytes(blocks), tiles: found.length, found };
 }

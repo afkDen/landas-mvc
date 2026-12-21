@@ -46,9 +46,18 @@ jobs:
           dotnet tool install dotnet-reportgenerator-globaltool --version 5.6.3 --tool-path "$RUNNER_TEMP/tools"
           "$RUNNER_TEMP/tools/reportgenerator" "-reports:$RUNNER_TEMP/results/*/coverage.cobertura.xml" "-targetdir:$RUNNER_TEMP/coverage" "-reporttypes:HtmlSummary" "-filefilters:-*Migrations*;-*.g.cs"
           cp "$RUNNER_TEMP/coverage/summary.html" "$RUNNER_TEMP/report/coverage.html"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Make the map data for use without internet
+        run: |
+          npm ci --prefix client
+          node scripts/cut-map-data.mjs --out "$RUNNER_TEMP/map-data"
       - name: Make the ZIP files
         shell: pwsh
-        run: ./scripts/make-zip.ps1 -Version ($env:TAG -replace '^v') -Out dist -Reports "$env:RUNNER_TEMP/report"
+        run: ./scripts/make-zip.ps1 -Version ($env:TAG -replace '^v') -Out dist -Reports "$env:RUNNER_TEMP/report" -MapData "$env:RUNNER_TEMP/map-data"
       - name: The full ZIP builds without internet
         run: |
           mkdir "$RUNNER_TEMP/try" && unzip -q "dist/Landas-${TAG#v}.zip" -d "$RUNNER_TEMP/try"

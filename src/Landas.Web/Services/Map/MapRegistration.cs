@@ -11,6 +11,8 @@ public static class MapRegistration
     /// </summary>
     public static IServiceCollection AddLandasMap(this IServiceCollection services)
     {
+        services.AddOptions<MapDataOptions>().BindConfiguration("MapData");
+        services.AddSingleton<LocalMapData>();
         services.TryAddScoped<IAreaNoticeSource, NoAreaNotices>();
         services.AddScoped<IMapContextBuilder, MapContextBuilder>();
         services.AddMemoryCache();
