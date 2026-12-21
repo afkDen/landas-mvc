@@ -28,3 +28,10 @@ test('goes on from the last good reading through a poor one, and turns weak once
   expect(weak).toMatchObject({ status: 'weak', next: null });
   expect(updateGuidance(weak, fix(18, 18)).status).toBe('tracking');
 });
+
+test('names the barrier ahead once, when the map says what it is', () => {
+  const walk = { ...straight, points: [{ index: 1, x: 0, y: 0, kind: 'barrier', barrier: 'gate' as const, issues: [] }] };
+  const barriers = createGuidance(walk).internal.path.landmarks.filter((l) => l.kind === 'barrier');
+  expect(barriers).toHaveLength(1);
+  expect(barriers[0]).toMatchObject({ what: 'gate' });
+});
