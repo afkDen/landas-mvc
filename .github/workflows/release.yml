@@ -1,9 +1,11 @@
 # Pushing a tag such as v1.0.0 tests that commit, then publishes a GitHub release with the ZIP files.
+# Started by hand, it does everything except publishing.
 name: Release
 
 on:
   push:
     tags: ['v*.*.*']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -45,13 +47,14 @@ jobs:
           cp "$RUNNER_TEMP/coverage/summary.html" "$RUNNER_TEMP/report/coverage.html"
       - name: Make the ZIP files
         shell: pwsh
-        run: ./scripts/make-zip.ps1 -Version "$env:GITHUB_REF_NAME".TrimStart('v') -Out dist -Reports "$env:RUNNER_TEMP/report"
+        run: ./scripts/make-zip.ps1 -Version ($env:GITHUB_REF_NAME -replace '^v') -Out dist -Reports "$env:RUNNER_TEMP/report"
       - name: The full ZIP builds without internet
         run: |
           mkdir "$RUNNER_TEMP/try" && unzip -q "dist/Landas-${GITHUB_REF_NAME#v}.zip" -d "$RUNNER_TEMP/try"
           cd "$RUNNER_TEMP"/try/Landas-*
           NUGET_PACKAGES="$RUNNER_TEMP/try/cache" dotnet build Landas.sln -c Release
       - name: Publish the release
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
