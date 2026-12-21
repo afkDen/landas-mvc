@@ -6,8 +6,10 @@ using Landas.Web.Models.Entities;
 using Landas.Web.Services.Accounts;
 using Landas.Web.Services.Activity;
 using Landas.Web.Services.Hatid;
+using Landas.Web.Services.Reports;
 using Landas.Web.Services.Security;
 using Landas.Web.Services.Stations;
+using Landas.Web.Services.Walkers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -25,7 +27,9 @@ public static class ServiceRegistration
         services.AddScoped<IRoleGrantService, RoleGrantService>();
         services.AddScoped<IActivityLog, ActivityLogWriter>();
         services.AddLandasHatid();
+        services.AddLandasReports();
         services.AddLandasStations();
+        services.AddLandasWalkers();
 
         // Every POST needs the antiforgery token, also when an action forgets its attribute.
         services.AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))

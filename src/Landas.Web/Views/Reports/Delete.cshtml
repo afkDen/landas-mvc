@@ -1,0 +1,10 @@
+@model ReportToDelete
+@{
+    ViewData["Title"] = T["report_delete_title"].Value;
+}
+<div class="ls-focus">
+    <confirm-delete title="@T["report_delete_title"]" body="@($"{Model.Kind.Name()}. {T["report_delete_body"]}")"
+                    action="@Url.Action("Delete", new { id = Model.Id })" keep-href="@Url.Action("Mine")">
+        <input type="hidden" asp-for="RowVersion" />
+    </confirm-delete>
+</div>

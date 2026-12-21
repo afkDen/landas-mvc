@@ -1,0 +1,98 @@
+@model NeedsPage
+@{
+    ViewData["Title"] = T["atlas_needs_title"].Value;
+    var options = new[]
+    {
+        (WalkingBase.Standard, "atlas_needs_standard"),
+        (WalkingBase.Wheelchair, "atlas_needs_wheels"),
+        (WalkingBase.CaneSenior, "atlas_needs_cane"),
+        (WalkingBase.BlindLowVision, "atlas_needs_blind"),
+        (WalkingBase.LigtasNight, "atlas_needs_night")
+    };
+    var inUseName = Model.Active?.Name ?? T[WalkingStandards.NameKey(Model.InUse)].Value;
+}
+@section Head { <link rel="stylesheet" href="~/css/needs.css" asp-append-version="true" /> }
+<div class="ls-page-inner needs-page">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
+            <h1>@T["atlas_needs_title"]</h1>
+            <p>@T["atlas_needs_intro"]</p>
+        </div>
+        @if (Model.SignedIn)
+        {
+            <a class="btn btn-primary" asp-action="Create" asp-route-from="@(Model.Active?.Base ?? Model.InUse)">@T["needs_new"]</a>
+        }
+    </header>
+    @if (Model.SignedIn)
+    {
+        <partial name="_KeepQuestion" />
+    }
+    else
+    {
+        <notice title="@T["needs_signin_title"]">
+            @T["needs_signin_body"]
+            <a href="~/account/login?returnUrl=%2Fneeds">@T["settings_signin_title"]</a>
+        </notice>
+    }
+    <div class="ls-grid ls-grid-2">
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="ready-title">
+                <h2 id="ready-title">@T["atlas_needs_choose"]</h2>
+                <ul class="needs-tiles">
+                    @foreach (var (option, hint) in options)
+                    {
+                        var on = Model.SignedIn && Model.Active is null && Model.InUse == option;
+                        <li>
+                            @if (Model.SignedIn)
+                            {
+                                <form method="post" asp-action="UseReadyMade" asp-route-walkingBase="@option">
+                                    <button type="submit" class="needs-tile" aria-pressed="@(on ? "true" : "false")">
+                                        <icon name="@WalkingStandards.Icon(option)" kind="duo" />
+                                        <b>@T[WalkingStandards.NameKey(option)]</b>
+                                        <span class="needs-line">@T[hint]</span>
+                                        <span class="needs-use">@if (on) { <icon name="state-ok" kind="bold" /> }@T[on ? "walk_needs_on" : "walk_needs_use"]</span>
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <div class="needs-tile">
+                                    <icon name="@WalkingStandards.Icon(option)" kind="duo" />
+                                    <b>@T[WalkingStandards.NameKey(option)]</b>
+                                    <span class="needs-line">@T[hint]</span>
+                                </div>
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+            @if (Model.Own.Count > 0)
+            {
+                <section class="ls-section" aria-labelledby="own-title">
+                    <h2 id="own-title">@T["walk_needs_yours"]</h2>
+                    <ul class="ls-card ls-rows">
+                        @foreach (var set in Model.Own)
+                        {
+                            <row-link href="@Url.Action("Details", new { id = set.Id })" icon="@WalkingStandards.Icon(set.Base)" tone="ok" title="@set.Name" sub="@T["needs_based", new { profile = T[WalkingStandards.NameKey(set.Base)].Value }]">
+                                @if (set.IsActive)
+                                {
+                                    <span class="ls-badge">@T["walk_needs_on"]</span>
+                                }
+                            </row-link>
+                        }
+                    </ul>
+                </section>
+            }
+        </div>
+        <div class="ls-col">
+            <section class="ls-section" aria-labelledby="what-title">
+                <h2 id="what-title">@T["walk_needs_what"]</h2>
+                <p class="ls-sub">@T["needs_current", new { name = inUseName }]</p>
+                <partial name="_Limits" model="Model.Lines" />
+                <p class="ls-sub">@T[Model.MissingData == MissingDataChoice.Cautious ? "needs_cautious" : "atlas_needs_unknown"]</p>
+                <p class="ls-sub">@T["ui_privacy_places_sub"]</p>
+            </section>
+        </div>
+    </div>
+</div>

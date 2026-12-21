@@ -1,0 +1,28 @@
+@model ReportForm
+@{
+    ViewData["Title"] = T["report_edit_title"].Value;
+}
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" asp-action="Details" asp-route-id="@ViewContext.RouteData.Values["id"]"><icon name="back" kind="bold" />@T["report_yours_title"]</a>
+            <h1>@T["report_edit_title"]</h1>
+        </div>
+    </header>
+    <div class="ls-grid ls-grid-2">
+        <form method="post" asp-action="Edit" enctype="multipart/form-data" class="form-page">
+            <partial name="_Form" />
+            <input type="hidden" asp-for="RowVersion" />
+            <div>
+                <button type="submit" class="btn btn-primary">@T["ui_save"]</button>
+            </div>
+        </form>
+        <partial name="_Steps" />
+    </div>
+</div>
+@section Head { <link rel="stylesheet" href="~/css/reports.css" asp-append-version="true" /> }
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/reports.js" asp-append-version="true"></script>
+    <script type="module" src="~/app/screens.js"></script>
+}

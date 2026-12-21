@@ -1,0 +1,51 @@
+@using System.Globalization
+@model WaitingReportsPage
+@{
+    ViewData["Title"] = T["console_mod_reports"].Value;
+    string Number(double value) => value.ToString("0.#####", CultureInfo.InvariantCulture);
+}
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div><h1>@T["console_mod_reports"]</h1><p>@T["console_mod_intro"]</p></div>
+    </header>
+    @if (Model.Reports.Count == 0)
+    {
+        <div class="ls-card">
+            <empty-state title="@T["console_mod_reports_empty"]" turtle="success"><a class="btn btn-link" href="~/reports">@T["ui_reported_problems"]</a></empty-state>
+        </div>
+    }
+    else
+    {
+        <ul class="rp-queue">
+            @foreach (var report in Model.Reports)
+            {
+                <li class="ls-card ls-card-pad">
+                    <h2 class="rp-kind"><icon name="@report.Kind.Icon" kind="tint" />@report.Kind.Name()</h2>
+                    <p>@(report.Status == ReportStatus.Held ? T["console_mod_held"] : T["console_mod_lasting"])</p>
+                    @if (report.Note is not null)
+                    {
+                        <p class="rp-note-text">@T["console_mod_note", new { note = report.Note }]</p>
+                    }
+                    <ul class="rp-facts">
+                        <li>@(report.AreaName ?? T["report_area_unknown"])</li>
+                        <partial name="_Reporter" model="report.Reporter" />
+                        <li>@T["console_mod_votes", new { yes = Number(report.StillThere), no = Number(report.Cleared) }]</li>
+                    </ul>
+                    @if (report.IsDemo)
+                    {
+                        <div><span class="badge">@T["report_demo"]</span></div>
+                    }
+                    <div><a class="btn btn-link px-0" href="/#18/@Number(report.Latitude)/@Number(report.Longitude)">@T["console_mod_open_map"]</a></div>
+                    <div class="d-flex flex-wrap gap-3">
+                        <form method="post" asp-action="ApproveReport" asp-route-id="@report.Id">
+                            <button type="submit" class="btn btn-secondary">@(report.Status == ReportStatus.Held ? T["console_mod_release"] : T["console_mod_verify"])</button>
+                        </form>
+                        <a class="btn btn-link" asp-action="RejectReport" asp-route-id="@report.Id">@T["console_mod_reject"]</a>
+                    </div>
+                </li>
+            }
+        </ul>
+        <partial name="_Pager" model="Model.Pager" />
+    }
+</div>
+@section Head { <link rel="stylesheet" href="~/css/reports.css" asp-append-version="true" /> }
