@@ -208,6 +208,9 @@ public class ReportServiceTests : ReportDatabaseTest
         var ended = await AddReportAsync(null, ReportStatus.Cleared, "flooding", spot);
         var doubtful = await AddReportAsync(null, ReportStatus.Unconfirmed, "flooding", (14.67, 121.05), Makati);
         var held = await AddReportAsync(null, ReportStatus.Held, "flooding", spot);
+        await Get<IReportVoteService>().CastAsync(
+            (await AddWalkerAsync()).Id, open.Id, VoteKind.StillThere, spot.Latitude, spot.Longitude);
+        var unseen = await AddReportAsync(null, kind: "flooding", spot: (14.52, 121.05), areaCode: Makati);
 
         async Task<IEnumerable<Guid>> ListAsync(ReportFilter filter) => (await Reports.GetListAsync(filter)).Reports.Select(r => r.Id);
         ReportFilter Floods(ReportFilterState state = ReportFilterState.Active) => new() { Kind = "flooding", State = state };
@@ -219,12 +222,12 @@ public class ReportServiceTests : ReportDatabaseTest
         inMakati.Area = Makati;
         Assert.Multiple(async () =>
         {
-            Assert.That(await ListAsync(Floods()), Is.EquivalentTo(new[] { open.Id, doubtful.Id }));
+            Assert.That(await ListAsync(Floods()), Is.EquivalentTo(new[] { open.Id, doubtful.Id, unseen.Id }));
             Assert.That(await ListAsync(Floods(ReportFilterState.Confirmed)), Is.EqualTo(new[] { open.Id }));
-            Assert.That(await ListAsync(Floods(ReportFilterState.Unchecked)), Is.EqualTo(new[] { doubtful.Id }));
+            Assert.That(await ListAsync(Floods(ReportFilterState.Unchecked)), Is.EquivalentTo(new[] { doubtful.Id, unseen.Id }), "nobody answered yet");
             Assert.That(await ListAsync(Floods(ReportFilterState.Ended)), Is.EqualTo(new[] { ended.Id }));
             Assert.That(await ListAsync(near), Is.EqualTo(new[] { open.Id }));
-            Assert.That(await ListAsync(inMakati), Is.EqualTo(new[] { doubtful.Id }));
+            Assert.That(await ListAsync(inMakati), Is.EquivalentTo(new[] { doubtful.Id, unseen.Id }));
         });
         Assert.That(held.Status, Is.EqualTo(ReportStatus.Held));
     }

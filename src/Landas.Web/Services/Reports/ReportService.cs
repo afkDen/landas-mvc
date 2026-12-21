@@ -223,6 +223,8 @@ public class ReportService(
         var rows = await ordered.Skip((pager.Page - 1) * PageSize).Take(PageSize)
             .Select(r => new { r.Id, r.Kind, r.Tier, r.Status, r.ExpiresAt, AreaName = r.Area!.Name, r.IsDemo })
             .ToListAsync(cancellationToken);
+        var ids = rows.Select(r => r.Id).ToList();
+        var checkedIds = await db.Reports.Where(r => ids.Contains(r.Id)).WhereChecked(true).Select(r => r.Id).ToListAsync(cancellationToken);
         var usedAreas = await db.Areas.AsNoTracking()
             .Where(a => db.Reports.Any(r => r.AreaCode == a.Code))
             .OrderBy(a => a.Name)
@@ -230,19 +232,22 @@ public class ReportService(
             .ToListAsync(cancellationToken);
         return new ReportListPage(
             filter,
-            [.. rows.Select(r => new ReportRow(
-                r.Id, r.Kind!, ReportRules.PublicState(r.Tier, r.Status, r.ExpiresAt, now) ?? PublicReportState.Ended, r.AreaName, r.IsDemo))],
+            [.. rows.Select(r => new ReportRow(r.Id, r.Kind!, StateOf(r.Id, r.Tier, r.Status, r.ExpiresAt), r.AreaName, r.IsDemo))],
             await GetKindsAsync(cancellationToken),
             usedAreas,
             pager);
+
+        PublicReportState StateOf(Guid id, ProblemTier tier, ReportStatus status, DateTimeOffset? expiresAt)
+        {
+            var state = ReportRules.PublicState(tier, status, expiresAt, now) ?? PublicReportState.Ended;
+            return state == PublicReportState.Confirmed && !checkedIds.Contains(id) ? PublicReportState.Reported : state;
+        }
     }
 
     private static IQueryable<Report> Filter(IQueryable<Report> reports, ReportFilterState state, DateTimeOffset now) => state switch
     {
-        ReportFilterState.Confirmed => reports.WhereLive(now)
-            .Where(r => r.Status == ReportStatus.Open || r.Status == ReportStatus.Verified),
-        ReportFilterState.Unchecked => reports.WhereLive(now)
-            .Where(r => r.Status == ReportStatus.Unconfirmed || r.Status == ReportStatus.Pending),
+        ReportFilterState.Confirmed => reports.WhereLive(now).WhereChecked(true),
+        ReportFilterState.Unchecked => reports.WhereLive(now).WhereChecked(false),
         ReportFilterState.Ended => reports.Where(r => r.MergedIntoId == null
             && r.Status != ReportStatus.Held && r.Status != ReportStatus.Rejected
             && (r.Status == ReportStatus.Cleared || (r.Tier == ProblemTier.Temporary && r.ExpiresAt <= now))),
@@ -254,7 +259,8 @@ public class ReportService(
         var report = await db.Reports.AsNoTracking().Where(r => r.Id == id)
             .Select(r => new
             {
-                r.MergedIntoId, r.Kind, r.Tier, r.Status, r.ExpiresAt, r.ClosedAt, r.Location, r.IsDemo, r.Note, r.CreatedAt, r.ReporterId,
+                r.MergedIntoId, r.Kind, r.Tier, r.Status, r.ExpiresAt, r.ClosedAt, r.Location, r.IsDemo, r.Note, r.CreatedAt, r.ReporterId, r.VerifiedAt,
+                IsSeenByOthers = r.Votes.Any(v => v.Kind == VoteKind.StillThere),
                 AreaName = r.Area!.Name,
                 Photo = r.Photo == null ? null : new { r.Photo.Id, r.Photo.Width, r.Photo.Height, r.Photo.Status, r.Photo.HiddenAt },
                 HasJoinedPin = db.Reports.Any(j => j.MergedIntoId == r.Id && j.ReporterId == viewerId && viewerId != null),
@@ -291,6 +297,8 @@ public class ReportService(
             Tier = report.Tier,
             Status = report.Status,
             State = state,
+            IsSeenByOthers = report.IsSeenByOthers,
+            IsVerified = report.VerifiedAt is not null,
             Latitude = isReporter ? report.Location.Y : ReportRules.ToPublicPlace(report.Location.Y),
             Longitude = isReporter ? report.Location.X : ReportRules.ToPublicPlace(report.Location.X),
             AreaName = report.AreaName,

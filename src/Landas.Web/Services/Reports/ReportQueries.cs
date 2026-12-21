@@ -12,6 +12,14 @@ public static class ReportQueries
             || (r.Tier == ProblemTier.Temporary && r.ExpiresAt > now
                 && (r.Status == ReportStatus.Open || r.Status == ReportStatus.Unconfirmed || r.Status == ReportStatus.Verified))));
 
+    /// <summary>
+    /// Whether anyone but the reporter looked at it. A trusted person's report goes on the map as open at once, and
+    /// lists should not call that "Checked".
+    /// </summary>
+    public static IQueryable<Report> WhereChecked(this IQueryable<Report> reports, bool isChecked) => reports.Where(r =>
+        (r.VerifiedAt != null || r.Status == ReportStatus.Verified
+            || (r.Status == ReportStatus.Open && r.Votes.Any(v => v.Kind == VoteKind.StillThere))) == isChecked);
+
     /// <summary>Live, or held for a moderator: the reports a moderator can still act on.</summary>
     public static IQueryable<Report> WhereUndecided(this IQueryable<Report> reports, DateTimeOffset now) => reports.Where(r =>
         r.MergedIntoId == null && r.ClosedAt == null

@@ -49,6 +49,12 @@ public class ReportDetails
     /// <summary>Null while only the reporter may see it.</summary>
     public PublicReportState? State { get; init; }
 
+    /// <summary>Someone else said "still there".</summary>
+    public bool IsSeenByOthers { get; init; }
+
+    /// <summary>A moderator approved it, or enough people did.</summary>
+    public bool IsVerified { get; init; }
+
     /// <summary>Rounded for everyone but the reporter.</summary>
     public double Latitude { get; init; }
     public double Longitude { get; init; }
