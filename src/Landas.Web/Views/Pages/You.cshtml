@@ -1,0 +1,67 @@
+@using Landas.Web.Services.Display
+@{
+    ViewData["Title"] = T["shell_you_title"].Value;
+    var look = DisplaySettings.FromCookie(Context.Request.Cookies[DisplaySettings.CookieName]);
+    var size = look.Text switch { "large" => T["settings_text_label"], "double" => T["settings_extra"], _ => T["settings_regular"] };
+}
+<div class="r2-page-inner">
+    <header class="r2-page-head">
+        <div>
+            <h1>@T["shell_you_title"]</h1>
+            <p>@T["shell_you_lead"]</p>
+        </div>
+    </header>
+    <div class="r2-grid r2-grid-2">
+        <div class="r2-col">
+            <section class="r2-section r2-cq" aria-labelledby="you-needs">
+                <h2 id="you-needs">@T["shell_needs_label"]</h2>
+                <div class="r2-needs">
+                    <icon name="profile-standard" />
+                    <span class="text"><b>@T["ui_needs_choose"]</b><span>@T["ui_needs_choose_sub"]</span></span>
+                    <a class="r2-link" href="~/needs">@T["ui_needs_open"]</a>
+                </div>
+            </section>
+            <section class="r2-section" aria-labelledby="you-settings">
+                <h2 id="you-settings">@T["shell_you_settings"]</h2>
+                <ul class="r2-card r2-rows">
+                    <row-link href="~/settings#look" icon="sun" tone="ok" title="@T["share_set_look"]" sub="@T[$"settings_theme_{look.Theme}"] · @size" />
+                    <row-link href="~/settings#language" icon="voice" tone="ok" title="@T["settings_language_label"]" sub="@T["settings_language_hint"]">@T[TranslationFiles.IsFilipino ? "settings_language_fil" : "settings_language_en"]</row-link>
+                    <row-link href="~/saved" icon="saved" tone="ok" title="@T["shell_saved_title"]" sub="@T["shell_saved_lead"]" />
+                </ul>
+            </section>
+        </div>
+        <div class="r2-col">
+            <section class="r2-section" aria-labelledby="you-account">
+                <h2 id="you-account">@T["shell_you_account"]</h2>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <ul class="r2-card r2-rows">
+                        <row-link href="~/account/manage" icon="you" tone="ok" title="@User.Identity.Name" sub="@T["share_trust_account_sub"]" />
+                    </ul>
+                    <form method="post" action="~/account/logout" asp-antiforgery="true">
+                        <button type="submit" class="btn btn-secondary">@T["settings_account_signout_button"]</button>
+                    </form>
+                }
+                else
+                {
+                    <div class="r2-card r2-card-pad">
+                        <p class="r2-sub">@T["share_you_signed_out"]</p>
+                        <ul class="gives">
+                            <li><icon name="report" kind="tint" />@T["share_account_reports"]</li>
+                            <li><icon name="share" kind="tint" />@T["share_account_hatid"]</li>
+                            <li><icon name="save" kind="tint" />@T["ui_account_keeps"]</li>
+                        </ul>
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <a class="btn btn-secondary" href="~/account/register">@T["settings_signin_new_button"]</a>
+                            <a class="btn btn-link" href="~/account/login">@T["settings_signin_title"]</a>
+                        </div>
+                    </div>
+                }
+            </section>
+            <section class="r2-section" aria-labelledby="you-about">
+                <h2 id="you-about">@T["shell_you_about"]</h2>
+                <partial name="_AboutRows" model="@("")" />
+            </section>
+        </div>
+    </div>
+</div>

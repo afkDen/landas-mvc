@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Landas.Web.Data;
+using Landas.Web.Controllers;
 using Landas.Web.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,11 +26,12 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
+app.UseLandasErrorPages();
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseLandasLocalization();

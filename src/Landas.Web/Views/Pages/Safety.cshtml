@@ -1,0 +1,83 @@
+@{
+    ViewData["Title"] = T["route_safety"].Value;
+}
+<article class="r2-page-inner about" aria-labelledby="page-title">
+    <header class="r2-page-head">
+        <div>
+            <a class="r2-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
+            <h1 id="page-title">@T["route_safety"]</h1>
+            <p>@T["trust_safety_aid"]</p>
+        </div>
+    </header>
+    <div class="r2-grid r2-grid-2">
+        <div class="r2-col">
+            <div class="r2-card r2-card-pad justify-items-start">
+                <a class="btn btn-primary" href="tel:911"><icon name="call" kind="bold" />@T["trust_safety_call"]</a>
+                <p class="text-muted">@T["share_trust_911_sub"]</p>
+            </div>
+            <section class="r2-section" aria-labelledby="do">
+                <h2 id="do">@T["share_trust_do"]</h2>
+                <ul class="r2-card r2-rows">
+                    <row-link icon="eye" tone="ok" title="@T["share_trust_look"]" sub="@T["share_trust_look_sub"]" />
+                    <row-link icon="mode-flood" tone="warn" title="@T["share_trust_flood"]" sub="@T["share_trust_flood_sub"]" />
+                    <row-link icon="lamp" tone="ok" title="@T["share_trust_night"]" sub="@T["share_trust_night_sub"]" />
+                </ul>
+            </section>
+            <div class="r2-card topics">
+                <details>
+                    <summary>
+                        <span class="topic-words"><b>@T["atlas_info_limits"]</b></span>
+                    </summary>
+                    <div>
+                        <p>@T["atlas_info_more_limits"]</p>
+                        <p>@T["atlas_info_more_likely"]</p>
+                    </div>
+                </details>
+                <details>
+                    <summary>
+                        <span class="topic-words"><b>@T["atlas_info_rain"]</b></span>
+                    </summary>
+                    <div>
+                        <p>@T["mode_flood_more_map"]</p>
+                        <p>@T["atlas_info_more_flood"]</p>
+                        <p>@T["trust_safety_more_rain"]</p>
+                    </div>
+                </details>
+                <details>
+                    <summary>
+                        <span class="topic-words"><b>@T["atlas_info_dark"]</b></span>
+                    </summary>
+                    <div>
+                        <p>@T["atlas_info_more_dark"]</p>
+                    </div>
+                </details>
+                <details>
+                    <summary>
+                        <span class="topic-words"><b>@T["atlas_info_help"]</b></span>
+                    </summary>
+                    <div>
+                        <p>@T["share_trust_hatid_more"]</p>
+                        <p>@T["atlas_info_more_help"]</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+        <div class="r2-col">
+            <section class="r2-section" aria-labelledby="now">
+                <h2 id="now">@T["share_trust_help"]</h2>
+                <ul class="r2-card r2-rows">
+                    <row-link href="~/hatid" icon="share" tone="jade" title="@T["share_trust_walk"]" sub="@T["share_trust_walk_sub"]" />
+                    <row-link href="~/reports/create" icon="report" tone="jade" title="@T["share_report_title"]" sub="@T["share_trust_report_sub"]" />
+                </ul>
+            </section>
+            <section class="r2-section" aria-labelledby="others">
+                <h2 id="others">@T["share_trust_others"]</h2>
+                <partial name="_AboutRows" model="@("/safety")" />
+            </section>
+            <div class="about-tip">
+                <img class="turtle turtle-sm" src="~/images/turtle/explaining.svg" alt="" width="256" height="256" />
+                <p>@T["atlas_info_change"]</p>
+            </div>
+        </div>
+    </div>
+</article>

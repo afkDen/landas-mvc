@@ -1,0 +1,108 @@
+@{
+    ViewData["Title"] = T["route_about_data"].Value;
+}
+<article class="r2-page-inner about" aria-labelledby="page-title">
+    <header class="r2-page-head">
+        <div>
+            <a class="r2-back" href="~/you"><icon name="back" kind="bold" />@T["shell_you_title"]</a>
+            <h1 id="page-title">@T["route_about_data"]</h1>
+            <p>@T["atlas_info_sources"]</p>
+        </div>
+    </header>
+    <div class="r2-grid r2-grid-2">
+        <div class="r2-col">
+            <section class="r2-section" aria-labelledby="where">
+                <h2 id="where">@T["share_trust_where"]</h2>
+            <div class="r2-card topics">
+                <details>
+                    <summary>
+                        <span class="topic-icon" aria-hidden="true"><icon name="layer-street-details" kind="tint" /></span>
+                        <span class="topic-words"><b>@T["atlas_info_streets"]</b><span>@T["share_trust_streets_sub"]</span></span>
+                    </summary>
+                    <div>
+                        <a href="https://www.openstreetmap.org/copyright">@T["atlas_info_more_osm"]</a>
+                        <a href="https://protomaps.com/">@T["trust_data_more_base"]</a>
+                        <p>@T["atlas_info_more_odbl"]</p>
+                        <a href="https://opendatacommons.org/licenses/odbl/1-0/">@T["trust_data_more_licence"]</a>
+                    </div>
+                </details>
+                <details>
+                    <summary>
+                        <span class="topic-icon" aria-hidden="true"><icon name="place" kind="tint" /></span>
+                        <span class="topic-words"><b>@T["trust_data_more_names"]</b><span>@T["share_trust_names_sub"]</span></span>
+                    </summary>
+                    <div>
+                        <a href="https://psa.gov.ph/classification/psgc">@T["trust_data_more_psgc"]</a>
+                        <p>@T["trust_data_more_boundaries"]</p>
+                        <a href="https://data.humdata.org/dataset/cod-ab-phl">@T["trust_data_more_hdx"]</a>
+                    </div>
+                </details>
+                <details>
+                    <summary>
+                        <span class="topic-icon" aria-hidden="true"><icon name="ramp" kind="tint" /></span>
+                        <span class="topic-words"><b>@T["terrain_title"]</b><span>@T["share_trust_hills_sub"]</span></span>
+                    </summary>
+                    <div>
+                        <p>@T["terrain_intro"]</p>
+                        <a href="https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf">@T["terrain_licence"]</a>
+                        <p>@T["app_credit_terrain_notice"]</p>
+                        <p>@T["app_credit_terrain_liability"]</p>
+                        <p>@T["terrain_reuse"]</p>
+                    </div>
+                </details>
+                <details>
+                    <summary>
+                        <span class="topic-icon" aria-hidden="true"><icon name="mode-rain" kind="tint" /></span>
+                        <span class="topic-words"><b>@T["atlas_info_weather"]</b><span>@T["share_trust_weather_sub"]</span></span>
+                    </summary>
+                    <div>
+                        <p>@T["mode_rain_more_flood_map"]</p>
+                        <a href="https://huggingface.co/datasets/bettergovph/project-noah-hazard-maps">@T["app_credit_flood"]</a>
+                        <p>@T["trust_data_more_flood"]</p>
+                        <a href="https://open-meteo.com/">@T["app_credit_weather"]</a>
+                        <p>@T["trust_data_more_rain"]</p>
+                        <a href="https://creativecommons.org/licenses/by/4.0/">@T["trust_data_more_cc"]</a>
+                    </div>
+                </details>
+                <details>
+                    <summary>
+                        <span class="topic-icon" aria-hidden="true"><icon name="eye" kind="tint" /></span>
+                        <span class="topic-words"><b>@T["atlas_info_type"]</b><span>@T["share_trust_type_sub"]</span></span>
+                    </summary>
+                    <div>
+                        <p>@T["atlas_info_more_fonts"]</p>
+                        <a href="~/fonts/OFL.txt">@T["atlas_info_more_atkinson"]</a>
+                        <a href="~/fonts/OFL-Fraunces.txt">@T["atlas_info_more_fraunces"]</a>
+                    </div>
+                </details>
+                <details>
+                    <summary>
+                        <span class="topic-icon" aria-hidden="true"><icon name="info" kind="tint" /></span>
+                        <span class="topic-words"><b>@T["atlas_info_when"]</b><span>@T["share_trust_age_sub"]</span></span>
+                    </summary>
+                    <div>
+                        <p>@T["atlas_info_more_date"]</p>
+                    </div>
+                </details>
+            </div>
+            </section>
+        </div>
+        <div class="r2-col">
+            <section class="r2-section" aria-labelledby="you">
+                <h2 id="you">@T["share_trust_you"]</h2>
+                <ul class="r2-card r2-rows">
+                    <row-link href="~/reports/create" icon="report" tone="jade" title="@T["share_trust_you_title"]" sub="@T["share_trust_you_sub"]" />
+                    <row-link href="~/mapathons" icon="eye" tone="jade" title="@T["civic_mapathons"]" sub="@T["share_trust_check_sub"]" />
+                </ul>
+            </section>
+            <section class="r2-section" aria-labelledby="others">
+                <h2 id="others">@T["share_trust_others"]</h2>
+                <partial name="_AboutRows" model="@("/about/data")" />
+            </section>
+            <div class="about-tip">
+                <img class="turtle turtle-sm" src="~/images/turtle/explaining.svg" alt="" width="256" height="256" />
+                <p>@T["atlas_info_age"]</p>
+            </div>
+        </div>
+    </div>
+</article>
