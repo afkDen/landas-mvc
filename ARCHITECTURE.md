@@ -123,7 +123,8 @@ A walker shares one walk through a link. The server passes on what it cannot rea
 - Sending needs the walker's session and the share's secret. Only the hash of the secret is stored. The number of a position must go up; a late or repeated one is ignored and gets 409.
 - `HatidTiming` holds every limit without a database. Standing still for 10 minutes or being 10 minutes late asks the walker "Are you OK?". Without an answer in 5 minutes the contact's page shows a warning. "I'm OK" is quiet for 15 minutes.
 - A share lasts until an hour after the arrival time, 6 hours at most. Ending deletes the route, the position and the secret at once. For 24 hours the link still says "arrived", "stopped" or "ended", and when. `HatidSweep` runs every minute.
-- `bar.js` is on every page. While a share is on, it keeps sending, shows the line at the top and asks "Are you OK?". Only one tab sends at a time.
+- `picture.js` draws the walk as a plain sketch and hands it to the map part `walk` in the browser. The street map covers the sketch once it is loaded; without a map the sketch stays. Map data comes in large blocks from the public data site, and no request to our server names a place.
+- `bar.js` is on every page. While a share is on, it keeps sending, shows the line at the top and asks "Are you OK?". Only one tab sends at a time. The walking screen fires `hatid:arrived` and listens to `hatid:changed` (`client/src/hatid/share.ts`).
 - `/hatid` reads the planned walk from `sessionStorage["landas.trip.v1"]`, which the map writes when the walker leaves it. The current share is in `localStorage["landas-hatid-share-v1"]`, without any position.
 - There are no push messages. The contact keeps the page open, and the texts say so. `HatidSubscriber` is not used yet.
 
@@ -154,7 +155,7 @@ The demo area, its reports and the demo accounts are made in Development only. T
 
 - Pages: see the routes in `SPEC.md`. Friendly lowercase routes.
 - JSON under `/api` is for the map screens: `GET /api/reports?cell=`, `GET /api/reports/{id}`, `POST /api/reports/{id}/votes`, `GET /api/weather?cell=`, `GET /api/stations/{slug}/status`, `POST /api/stations/{slug}/facilities/{facility}/report`, `GET /api/mapathons/{id}`, and Hatid: `POST /api/hatid`, `PUT /api/hatid/{id}/pos`, `POST /api/hatid/{id}/heartbeat`, `POST /api/hatid/{id}/checkin`, `DELETE /api/hatid/{id}`, `DELETE /api/hatid` and, without an account, `GET /api/hatid/{id}`. Writes need the antiforgery header `RequestVerificationToken`. Errors are RFC 9457 problem details.
-- Page to map screen: `<script type="application/json" id="landas-context">` holds the user, language, theme, active walking needs, saved places and antiforgery token. Map screens mount on `<div data-landas-screen="home|plan|go|pick|area|view" data-props='{…}'>`.
+- Page to map screen: `<script type="application/json" id="landas-context">` holds the user, language, theme, active walking needs, saved places and antiforgery token. Map screens mount on `<div data-landas-screen="home|plan|go|pick|area|view|walk" data-props='{…}'>`.
 
 ## Decisions
 
