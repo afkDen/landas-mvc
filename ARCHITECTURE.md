@@ -84,7 +84,8 @@ How many tries are allowed is in `appsettings.json` under `RateLimits`: sign-ins
 
 - A console page reads its area from `?place=`, because MVC keeps the name `area` for itself. `IConsoleAreas` answers only for areas of the signed-in officer. An area that is not theirs is "not found".
 - `RepairRules` decides where a barrier is from the report and the repair together: needs a plan, planned, walkers are checking, still there, fixed.
-- "Work is done" sets the repair to `Done` and the report back to `Pending`, so only answers from then on count. An officer can never set "fixed". When enough walkers say the problem is gone, the code that counts their answers closes the report and calls `IRepairOutcome.WalkersSayFixed(repair)`. "Still there" needs no call.
+- "Work is done" sets the repair to `Done` and the report back to `Pending`, so only answers from then on count. An officer can never set "fixed". When enough walkers say the problem is gone, `ReportStatusChanger` closes the report and calls `IRepairOutcome.WalkersSayFixed(repair)` in the same save. When they say "still there", the report is confirmed again and the console adds that answer to the history. A moderator cannot answer for them.
+- Reports are filed under the smallest area with an outline, which today is always a city. So the roles of officer and moderator cannot be given for a barangay.
 - A plan can be deleted until its work was marked as done once. After that its history stays.
 - `BusyAreas` shows a map square only when five or more different people met problems there, rounds the number to 5 and leaves out today.
 - Each evidence file has a number in the activity log, and an account can make ten a day. In the CSV a cell that looks like a formula gets an apostrophe, so a spreadsheet shows it as text.
