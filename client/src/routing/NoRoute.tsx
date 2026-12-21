@@ -107,7 +107,7 @@ export function NoRoute({ plan, target, inspect }: { plan: Plan; target?: Target
       )}
       {result.error === 'too_far' && <NearestStation from={from} go={(next) => plan.update({ from: plan.from, to: next })} />}
       {limits && (
-        <Link className="ls-link walk-start" to={pages.needs}>
+        <Link className="ls-link walk-start" to={pages.needs('/plan')}>
           {m.walk_other_needs()}
         </Link>
       )}
@@ -119,7 +119,7 @@ export function NoRoute({ plan, target, inspect }: { plan: Plan; target?: Target
 export function NotSaved() {
   return (
     <div role="alert">
-      <Notice icon="download" title={m.walk_offline_title()}>
+      <Notice icon="download" title={m.walk_offline_title()} action={<Link className="ls-link" to={pages.offline}>{m.walk_offline_link()}</Link>}>
         {m.walk_offline_body()}
       </Notice>
     </div>

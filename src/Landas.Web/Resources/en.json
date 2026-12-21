@@ -2668,5 +2668,12 @@
   "console_roles_area_pick": "Pick an area first.",
   "console_roles_area_list": "Areas to pick from",
   "civic_started_label": "Streets you started",
-  "civic_started_sub": "You started this street. You can go on without signal."
+  "civic_started_sub": "You started this street. You can go on without signal.",
+  "offline_page_title": "You're offline",
+  "offline_page_body": "This page needs a signal. The map and your saved areas still work.",
+  "offline_open_map": "Open the map",
+  "needs_phone_title": "Choose a set to use on this phone",
+  "needs_phone_body": "Your choice stays on this phone. With an account you can set and keep your own limits.",
+  "needs_phone_script": "Choosing without an account needs JavaScript. You can also sign in.",
+  "needs_phone_blocked": "This browser blocks storage, so your choice can't be kept. Sign in instead."
 }
