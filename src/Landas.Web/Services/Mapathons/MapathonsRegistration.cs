@@ -9,7 +9,6 @@ public static class MapathonsRegistration
         services.AddScoped<IMapathonService, MapathonService>();
         services.AddScoped<IStreetCheckService, StreetCheckService>();
         services.AddScoped<IMapathonResultsService, MapathonResultsService>();
-        services.AddScoped<IReportedProblems, ReportedProblems>();
 
         services.AddMemoryCache();
         services.AddOptions<CoverageOptions>().BindConfiguration("Coverage");
