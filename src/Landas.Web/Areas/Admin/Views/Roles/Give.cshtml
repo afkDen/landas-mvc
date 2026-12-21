@@ -1,0 +1,22 @@
+@model GiveRoleForm
+@{
+    ViewData["Title"] = T["console_roles_add_title"].Value;
+    ViewData["HideNav"] = true;
+    var roles = Enum.GetValues<StaffRole>().OrderBy(r => r == StaffRole.Admin)
+        .Select(r => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(T[AdminWords.RoleKey(r)], r.ToString()));
+}
+<div class="ls-focus">
+    <section class="ls-focus-card" aria-labelledby="task-title">
+        <h1 id="task-title">@T["console_roles_add_title"]</h1>
+        <form method="post" class="form-page">
+            <div asp-validation-summary="ModelOnly"></div>
+            <field asp-for="UserName" hint="@T["admin_roles_account_hint"]" autocomplete="off" autocapitalize="none" spellcheck="false" />
+            <field asp-for="Role" items="roles" placeholder="@T["admin_choose"]" />
+            <field asp-for="Area" hint="@T["admin_roles_area_hint"]" list="area-names" autocomplete="off" />
+            <partial name="_AreaNames" />
+            <button type="submit" class="btn btn-primary">@T["console_roles_give_button"]</button>
+            <a class="btn btn-secondary" asp-action="Index">@T["console_cancel_button"]</a>
+        </form>
+    </section>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

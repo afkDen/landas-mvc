@@ -1,0 +1,8 @@
+@model AreaForm
+@{
+    var levels = Enum.GetValues<AreaLevel>().Select(l => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(T[AdminWords.LevelKey(l)], l.ToString()));
+}
+<field asp-for="Name" autocomplete="off" />
+<field asp-for="Level" items="levels" placeholder="@T["admin_choose"]" />
+<field asp-for="Parent" hint="@T["admin_area_parent_hint"]" list="area-names" autocomplete="off" />
+<partial name="_AreaNames" />
