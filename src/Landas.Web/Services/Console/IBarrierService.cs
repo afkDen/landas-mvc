@@ -30,8 +30,10 @@ public sealed record BarrierItem(
 
 public sealed record BarrierList(IReadOnlyList<BarrierItem> Items, int Total);
 
-/// <summary>One line in the history of a repair. <paramref name="IsChange"/>: the plan changed but did not move on.</summary>
-public sealed record RepairStep(RepairStatus Status, bool IsChange, string? Officer, string? Note, DateTimeOffset At);
+/// <summary>One line in the history of a repair.</summary>
+/// <param name="Status">Null when walkers answered that the problem is still there.</param>
+/// <param name="IsChange">The plan changed but did not move on.</param>
+public sealed record RepairStep(RepairStatus? Status, bool IsChange, string? Officer, string? Note, DateTimeOffset At);
 
 public sealed record BarrierDetails(BarrierItem Barrier, bool CanDelete, bool HasPhoto, IReadOnlyList<RepairStep> Steps);
 

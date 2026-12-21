@@ -35,6 +35,7 @@ public static class ConsoleWords
 
     public static string StepKey(RepairStep step) => step switch
     {
+        { Status: null } => "console_stage_still_there",
         { IsChange: true, Status: RepairStatus.Registered or RepairStatus.Scheduled } => "console_step_changed",
         { Status: RepairStatus.Registered } => "console_step_planned",
         { Status: RepairStatus.Scheduled } => "console_step_dated",

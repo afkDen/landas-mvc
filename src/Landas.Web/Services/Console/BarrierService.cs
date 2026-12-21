@@ -54,6 +54,14 @@ public class BarrierService(ApplicationDbContext db, IAreaAccess access, Nearest
         var steps = updates.Select((u, i) =>
             new RepairStep(u.Status, i > 0 && updates[i - 1].Status == u.Status, u.Officer, u.Note, u.CreatedAt)).ToList();
 
+        // Confirmed again after the work was done: that is the walkers' answer, and it belongs in the history.
+        var answeredAt = row.VerifiedAt;
+        if (updates.Any(u => u.Status == RepairStatus.Done && u.CreatedAt < answeredAt))
+        {
+            var after = steps.FindLastIndex(s => s.At <= answeredAt) + 1;
+            steps.Insert(after, new RepairStep(null, IsChange: false, Officer: null, Note: null, answeredAt!.Value));
+        }
+
         await stations.LoadAsync(cancellationToken);
         var barrier = ToBarrier(row);
         var wasDone = updates.Any(u => u.Status == RepairStatus.Done);

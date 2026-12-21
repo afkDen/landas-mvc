@@ -2,6 +2,7 @@ using Landas.Web.Models.Entities;
 using Landas.Web.Models.ViewModels;
 using Landas.Web.Services;
 using Landas.Web.Services.Console;
+using Landas.Web.Services.Reports;
 using Microsoft.EntityFrameworkCore;
 
 namespace Landas.Tests.Staff;
@@ -132,40 +133,87 @@ public class RepairServiceTests : StaffDatabaseTest
     }
 
     [Test]
-    public async Task WhenWalkersSayItIsFixed_TheRepairEnds_Once()
+    public async Task WhenWalkersSayItIsGone_TheConsoleShowsFixed_WithTheirAnswerLast()
     {
         // Arrange
         var officer = await AddOfficerAsync();
         var repair = await AddPlanAsync(officer);
         await Repairs.MarkDoneAsync(officer.Id, repair.Id, repair.RowVersion);
-        var tracked = await Reload().Repairs.Include(r => r.Report).SingleAsync(r => r.Id == repair.Id);
 
         // Act
-        Get<IRepairOutcome>().WalkersSayFixed(tracked);
-        Get<IRepairOutcome>().WalkersSayFixed(tracked);
-        (tracked.Report!.Status, tracked.Report.ClosedAt) = (ReportStatus.Cleared, App.Clock.GetUtcNow());
-        await Db.SaveChangesAsync();
+        await AnswerAsync(repair, VoteKind.Cleared, people: 2);
 
         // Assert
-        var details = await Get<IBarrierService>().FindAsync(officer.Id, repair.ReportId);
-        Assert.That(details!.Barrier.Stage, Is.EqualTo(BarrierStage.Fixed));
-        Assert.That(details.Steps.Count(s => s.Status == RepairStatus.Resolved), Is.EqualTo(1));
+        var details = (await Get<IBarrierService>().FindAsync(officer.Id, repair.ReportId))!;
+        Assert.That(details.Barrier.Stage, Is.EqualTo(BarrierStage.Fixed));
+        Assert.That(details.Steps.Select(s => s.Status), Is.EqualTo(new RepairStatus?[] { RepairStatus.Registered, RepairStatus.Done, RepairStatus.Resolved }));
     }
 
     [Test]
-    public async Task WhenWalkersSayItIsStillThere_TheOfficeCanWorkOnItAgain_ButNotDeleteIt()
+    public async Task OneAnswer_IsNotEnoughToCallItFixed()
     {
         var officer = await AddOfficerAsync();
         var repair = await AddPlanAsync(officer);
         await Repairs.MarkDoneAsync(officer.Id, repair.Id, repair.RowVersion);
-        await Db.Reports.Where(r => r.Id == repair.ReportId).ExecuteUpdateAsync(r => r.SetProperty(x => x.Status, ReportStatus.Verified));
-        var version = (await StoredRepairAsync(repair.ReportId)).RowVersion;
 
+        await AnswerAsync(repair, VoteKind.Cleared, people: 1);
+
+        Assert.That((await Get<IBarrierService>().FindAsync(officer.Id, repair.ReportId))!.Barrier.Stage, Is.EqualTo(BarrierStage.Checking));
+    }
+
+    [Test]
+    public async Task WhenWalkersSayItIsStillThere_TheOfficeSeesTheirAnswer_AndCanWorkOnItAgain_ButNotDeleteIt()
+    {
+        // Arrange
+        var officer = await AddOfficerAsync();
+        var repair = await AddPlanAsync(officer);
+        await Repairs.MarkDoneAsync(officer.Id, repair.Id, repair.RowVersion);
+
+        // Act
+        await AnswerAsync(repair, VoteKind.StillThere, people: 2);
+
+        // Assert
+        var details = (await Get<IBarrierService>().FindAsync(officer.Id, repair.ReportId))!;
+        Assert.That(details.Barrier.Stage, Is.EqualTo(BarrierStage.StillThere));
+        Assert.That(ConsoleWords.StepKey(details.Steps[^1]), Is.EqualTo("console_stage_still_there"));
+
+        var version = (await StoredRepairAsync(repair.ReportId)).RowVersion;
         var deleted = await Repairs.DeleteAsync(officer.Id, repair.Id, version);
         var edited = await Repairs.EditAsync(officer.Id, repair.Id, new RepairForm { Note = "again", RowVersion = version });
-
         Assert.That(deleted.MessageKey, Is.EqualTo("console_error_started"));
         Assert.That(edited.Succeeded, Is.True);
+    }
+
+    [Test]
+    public async Task WhileWalkersCheck_AModeratorCannotAnswerForThem()
+    {
+        var officer = await AddOfficerAsync();
+        var moderator = await AddStaffAsync(StaffRole.Moderator, Manila);
+        var repair = await AddPlanAsync(officer);
+        await Repairs.MarkDoneAsync(officer.Id, repair.Id, repair.RowVersion);
+        Reload();
+
+        var result = await Get<IModerationService>().ApproveReportAsync(moderator.Id, repair.ReportId);
+
+        Assert.That(result.Error, Is.EqualTo(ServiceError.Conflict));
+    }
+
+    /// <summary>People at the spot answer, a minute after the work was called done.</summary>
+    private async Task AnswerAsync(Repair repair, VoteKind answer, int people)
+    {
+        App.Clock.Advance(TimeSpan.FromMinutes(1));
+        for (var i = 0; i < people; i++)
+        {
+            var walker = await AddUserAsync();
+            (walker.Trust, walker.CreatedAt) = (10, App.Clock.GetUtcNow().AddDays(-30));
+            await Db.SaveChangesAsync();
+            Reload();
+            var spot = repair.Report!.Location;
+            var result = await Get<IReportVoteService>().CastAsync(walker.Id, repair.ReportId, answer, spot.Y, spot.X);
+            Assert.That(result.Value, Is.EqualTo(VoteEligibility.Counted));
+        }
+
+        Reload();
     }
 
     [Test]
