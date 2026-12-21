@@ -26,6 +26,7 @@ jobs:
           MSSQL_SA_PASSWORD: Ci-only-Passw0rd
         ports: ['1433:1433']
     env:
+      TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.0.0' }}
       DOTNET_NOLOGO: 'true'
       DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
     steps:
@@ -47,10 +48,10 @@ jobs:
           cp "$RUNNER_TEMP/coverage/summary.html" "$RUNNER_TEMP/report/coverage.html"
       - name: Make the ZIP files
         shell: pwsh
-        run: ./scripts/make-zip.ps1 -Version ($env:GITHUB_REF_NAME -replace '^v') -Out dist -Reports "$env:RUNNER_TEMP/report"
+        run: ./scripts/make-zip.ps1 -Version ($env:TAG -replace '^v') -Out dist -Reports "$env:RUNNER_TEMP/report"
       - name: The full ZIP builds without internet
         run: |
-          mkdir "$RUNNER_TEMP/try" && unzip -q "dist/Landas-${GITHUB_REF_NAME#v}.zip" -d "$RUNNER_TEMP/try"
+          mkdir "$RUNNER_TEMP/try" && unzip -q "dist/Landas-${TAG#v}.zip" -d "$RUNNER_TEMP/try"
           cd "$RUNNER_TEMP"/try/Landas-*
           NUGET_PACKAGES="$RUNNER_TEMP/try/cache" dotnet build Landas.sln -c Release
       - name: Publish the release
@@ -59,4 +60,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd dist && sha256sum *.zip > SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "LANDAS ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --title "LANDAS ${TAG#v}" --notes-file docs/release-notes.md
