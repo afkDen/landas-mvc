@@ -1,7 +1,7 @@
 // /hatid: start sharing the planned walk, send the link, stop. The page holds every step; this shows the right one.
 import { linkFor } from './sealing.js';
 import { getShare, onChange, startShare, stopShare } from './share.js';
-import { drawWalk } from './sketch.js';
+import { showWalk } from './picture.js';
 import { clock, readTexts, show } from './texts.js';
 
 const NAME = 'landas-hatid-name';
@@ -35,9 +35,9 @@ function go(view) {
 }
 
 function draw(view, walker) {
-  const picture = views.find((element) => element.dataset.view === view).querySelector('[data-sketch]');
-  show(picture, Boolean(walk));
-  if (walk) drawWalk(picture, walk.line, null, { start: text('share_hatid_start'), to: walk.to, walker });
+  const names = { start: text('share_hatid_start'), to: walk.to, walker };
+  const label = text('hatid_start_to', { placeName: walk.to });
+  showWalk(views.find((element) => element.dataset.view === view).querySelector('[data-picture]'), { line: walk.line, at: null, names, label });
 }
 
 // ---------- start ----------
@@ -55,13 +55,19 @@ function offerArrivals() {
   });
 }
 
+function markName(missing) {
+  const field = form.elements.name;
+  show(part('name-error'), missing);
+  field.classList.toggle('is-invalid', missing);
+  field.setAttribute('aria-invalid', String(missing));
+}
+form.elements.name.addEventListener('input', () => markName(false));
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const field = form.elements.name;
   const name = field.value.trim();
-  show(part('name-error'), !name);
-  field.classList.toggle('is-invalid', !name);
-  field.setAttribute('aria-invalid', String(!name));
+  markName(!name);
   if (!name) return field.focus();
 
   localStorage.setItem(NAME, name);
@@ -129,11 +135,10 @@ function update(share, status) {
   if (share) {
     sayHowItGoes(share, status);
     if (shown !== 'live') {
-      const own = walk?.to === share.to;
-      draw('live', share.name);
-      show(views.find((v) => v.dataset.view === 'live').querySelector('[data-sketch]'), own);
+      // The walk itself is known only in the tab that planned it. Drawn after the step is visible, because a map needs its size.
+      go('live');
+      if (walk?.to === share.to) draw('live', share.name);
     }
-    go('live');
   } else if (status.ended || shown === 'live') {
     part('ended').textContent = text(status.ended === 'arrived' ? 'hatid_ended_arrived_body' : 'hatid_ended_body');
     go('ended');
@@ -144,7 +149,7 @@ if (!getShare() && walk && page.dataset.signedIn === 'yes') {
   form.elements.name.value = localStorage.getItem(NAME) ?? '';
   part('to').textContent = text('hatid_start_to', { placeName: walk.to });
   offerArrivals();
-  draw('start', '');
   go('start');
+  draw('start', '');
 }
 onChange(update);

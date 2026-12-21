@@ -51,9 +51,7 @@ export function drawWalk(host, line, at, names) {
   svg.setAttribute('viewBox', `0 0 ${WIDTH} ${HEIGHT}`);
   svg.append(path(way, 'hatid-way-edge'), path(way, 'hatid-way'));
 
-  const drawing = document.createElement('div');
-  drawing.setAttribute('aria-hidden', 'true');
-  drawing.append(svg, mark('start', way[0], names.start), mark('goal', way.at(-1), names.to));
-  if (at) drawing.append(mark('you', place([at.lon, at.lat]), names.walker));
-  host.replaceChildren(drawing);
+  const drawing = [svg, mark('start', way[0], names.start), mark('goal', way.at(-1), names.to)];
+  if (at) drawing.push(mark('you', place([at.lon, at.lat]), names.walker));
+  host.replaceChildren(...drawing);
 }

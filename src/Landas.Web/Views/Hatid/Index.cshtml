@@ -16,7 +16,10 @@
         texts[$"viewers_{count}"] = T["hatid_active_viewers", new { count }].Value;
     }
 }
-@section Head { <link rel="stylesheet" href="~/css/hatid.css" asp-append-version="true" /> }
+@section Head {
+    <partial name="_MapHead" />
+    <link rel="stylesheet" href="~/css/hatid.css" asp-append-version="true" />
+}
 <div class="ls-page-inner" data-hatid data-signed-in="@(signedIn ? "yes" : "no")" data-texts="@JsonSerializer.Serialize(texts)">
     @if (signedIn)
     {
@@ -102,7 +105,7 @@
                 <button type="submit" class="btn btn-primary"><icon name="share" kind="bold" />@T["hatid_start_button"]</button>
             </form>
             <div class="ls-col">
-                <div class="ls-card hatid-picture" data-sketch></div>
+                <div class="ls-card hatid-picture" data-picture><div data-sketch></div><div data-landas-screen="walk"></div></div>
                 <ul class="ls-card ls-rows">
                     <row-link icon="share" tone="ok" title="@T["hatid_start_shared"]" />
                     <row-link icon="arrive" tone="ok" title="@T["hatid_start_ends"]" />
@@ -140,7 +143,7 @@
                 <p class="text-danger" role="alert" data-stop-error hidden>@T["hatid_stop_error"]</p>
             </div>
             <div class="ls-col">
-                <div class="ls-card hatid-picture" data-sketch hidden></div>
+                <div class="ls-card hatid-picture" data-picture hidden><div data-sketch></div><div data-landas-screen="walk"></div></div>
                 <partial name="_Limits" />
                 <partial name="_MoreInfo" />
             </div>

@@ -84,6 +84,17 @@ The field is empty while the drawing has fewer than three corners, crosses itsel
 
 An element with `data-map-id` belongs to the item with that id. Focus or a click there shows the item, and a tap on the map moves to the row. The chosen row gets the class `is-on`. Write `data-props="@json"` when the value comes from C#; Razor escapes the quotes.
 
+### `walk`: follow a shared walk
+
+Used by the Hatid pages. It takes no `data-props`, because the walk is opened in the browser and must not be written into the page by the server. A script sets it on the host and says so, also after each new position:
+
+```js
+host.walk = { line: [[120.98, 14.58], [120.99, 14.59]], at: { lon: 120.985, lat: 14.585 }, names: { start: 'Start', to: 'Quiapo Church', walker: 'Ana' }, label: 'Map of the walk' };
+host.dispatchEvent(new Event('hatid:walk'));
+```
+
+`at` is null before the first position. The marks are styled in `wwwroot/css/hatid.css`.
+
 When no map can be shown, `pick` and `area` offer number fields and `view` points to the list. So always list the items on the page too.
 
 ## Links into the map

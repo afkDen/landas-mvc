@@ -10,7 +10,7 @@ addEventListener('storage', (event) => {
 addEventListener('hatid:started', showBar);
 
 async function showBar() {
-  const [{ getShare, onChange, startSending, answerCheckIn }, { readTexts, clock, show }] =
+  const [{ getShare, onChange, startSending, stopShare, answerCheckIn }, { readTexts, clock, show }] =
     await Promise.all([import('./share.js'), import('./texts.js')]);
   if (!getShare() || document.querySelector('[data-hatid-bar]')) return;
   const response = await fetch('/hatid/bar');
@@ -31,6 +31,7 @@ async function showBar() {
 
   onChange((share, status) => {
     show(bar, Boolean(share));
+    dispatchEvent(new CustomEvent('hatid:changed', { detail: { sharing: Boolean(share), ended: status.ended } }));
     if (!share) return;
     show(part('line'), !document.querySelector('[data-hatid]'));
     part('line').toggleAttribute('data-paused', status.paused);
@@ -52,4 +53,8 @@ async function showBar() {
     asked = status.ask;
   });
   startSending();
+
+  // The walking screen says when the walk is over. Contacts must hear it, so it is tried until the server answers.
+  const arrive = () => stopShare('arrived').catch(() => setTimeout(arrive, 15_000));
+  addEventListener('hatid:arrived', arrive);
 }

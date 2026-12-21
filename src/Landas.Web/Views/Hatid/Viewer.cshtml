@@ -14,7 +14,10 @@
     ];
     var texts = JsonSerializer.Serialize(keys.ToDictionary(key => key, key => T[key].Value));
 }
-@section Head { <link rel="stylesheet" href="~/css/hatid.css" asp-append-version="true" /> }
+@section Head {
+    <partial name="_MapHead" />
+    <link rel="stylesheet" href="~/css/hatid.css" asp-append-version="true" />
+}
 @* No turtle on this page: a contact may be reading it in a worrying moment. *@
 <div data-hatid-viewer="@Model" data-texts="@texts">
     <div class="map-shell map-shell-page" data-sheet-step="half" data-view="live" hidden>
@@ -53,7 +56,7 @@
                 <a class="btn btn-secondary flex-fill" href="tel:911" data-call><icon name="call" kind="bold" />@T["hatid_viewer_call_button"]</a>
             </div>
         </section>
-        <div class="map-shell-map hatid-picture" role="img" data-sketch></div>
+        <div class="map-shell-map hatid-picture" data-picture><div data-sketch></div><div data-landas-screen="walk"></div></div>
     </div>
 
     <div class="ls-focus" data-view="message">

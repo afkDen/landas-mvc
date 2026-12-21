@@ -1,6 +1,6 @@
 // /h/{id}: what a contact sees. No account is needed. The key after the "#" opens what the server only keeps locked.
 import { SHARE_ID, keyFromLink, open, openPacked, randomText, readKey } from './sealing.js';
-import { drawWalk } from './sketch.js';
+import { showWalk } from './picture.js';
 import { clock, distance, readTexts, show } from './texts.js';
 import { howFresh, metersLeft } from './walk.js';
 
@@ -17,6 +17,7 @@ const keyText = keyFromLink(location.hash);
 
 let key;
 let route = null;
+let names = null;
 let position = null;
 let lastNumber = 0;
 let answer = null;
@@ -91,9 +92,9 @@ function update() {
 }
 
 function draw() {
-  const picture = part('sketch');
-  picture.setAttribute('aria-label', text('hatid_viewer_map_aria', { name: route.name, placeName: route.to }));
-  drawWalk(picture, route.line, position, { start: text('share_hatid_start'), to: route.to, walker: route.name });
+  names ??= { start: text('share_hatid_start'), to: route.to, walker: route.name };
+  const label = text('hatid_viewer_map_aria', { name: route.name, placeName: route.to });
+  showWalk(part('picture'), { line: route.line, at: position, names, label });
 }
 
 async function read(view) {
@@ -106,7 +107,6 @@ async function read(view) {
   answer = view;
   offline = false;
   failures = 0;
-  draw();
 }
 
 async function look() {
@@ -130,6 +130,7 @@ async function look() {
     return sayBroken();
   }
   update();
+  draw();
   plan();
 }
 

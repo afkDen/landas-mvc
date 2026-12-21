@@ -8,11 +8,10 @@
 }
 .hatid-line:hover { background: var(--tayum-soft); color: var(--ink); }
 .hatid-line:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: -4px; }
-/* Over a map it floats, so the map keeps its place. */
-.app-main-home .hatid-line {
-  position: fixed; inset: calc(var(--s16) + env(safe-area-inset-top)) var(--s4) auto; z-index: 30; width: fit-content; margin-inline: auto;
-  border: 0; border-radius: var(--r-ctl); box-shadow: var(--shadow-1);
-}
+/* On a full map it takes a row of its own, so it never covers a direction or a button. */
+.shell .app-main-home:has(> .hatid-bar:not([hidden])) { display: flex; flex-direction: column; padding-bottom: 0; }
+.hatid-bar:not([hidden]) ~ [data-landas-screen] { flex: 1 1 0; min-height: 0; }
+.hatid-bar:not([hidden]) ~ [data-landas-screen] :is(.map-shell, .ls-panel) { height: 100%; }
 .hatid-dot { flex: none; width: 12px; height: 12px; margin: 5px; border-radius: 50%; background: var(--tayum); box-shadow: 0 0 0 3px var(--panel), 0 0 0 4.5px var(--tayum); }
 :is([data-paused], [data-warn]) .hatid-dot { background: var(--panel); box-shadow: inset 0 0 0 3px var(--luyang), 0 0 0 1px var(--luyang); }
 
@@ -51,16 +50,21 @@
 .hatid-marks .hatid-mark { justify-self: center; }
 .hatid-marks [data-warn] { background: var(--luyang-soft); }
 
-/* the drawing */
-.hatid-picture { display: grid; place-items: center; background: var(--map-land); container-type: size; }
+/* the picture: a plain drawing, and the street map over it once it is there */
+.hatid-picture { position: relative; display: grid; place-items: center; background: var(--map-land); container-type: size; }
 .ls-card.hatid-picture { aspect-ratio: 360 / 230; }
 .hatid-picture[hidden] { display: none; }
-.hatid-picture > div { position: relative; width: min(100cqw, 138.46cqh); aspect-ratio: 360 / 260; }
-.hatid-picture svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hatid-picture path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.hatid-picture > [data-sketch] { position: relative; isolation: isolate; width: min(100cqw, 138.46cqh); aspect-ratio: 360 / 260; }
+.hatid-picture [data-sketch] > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hatid-picture [data-sketch] > svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .hatid-way-edge { stroke: var(--route-casing); stroke-width: 11; }
 .hatid-way { stroke: var(--route); stroke-width: 6; }
+/* The drawing stays in view until the map is there. */
+.hatid-picture .part-map { background: none; }
 @media (max-width: 1023.98px) { .map-shell-map.hatid-picture { bottom: 50%; } }
+
+.map-shell-map.hatid-picture { position: absolute; }
+@media (min-width: 1024px) { .map-shell-map.hatid-picture { position: relative; } }
 
 /* A mark is centred on its spot, the pin stands on its tip, and the name sits beside it. */
 .hatid-pin { position: absolute; width: 0; height: 0; }

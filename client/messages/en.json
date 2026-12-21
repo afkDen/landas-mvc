@@ -1109,5 +1109,6 @@
   "part_area_use": "Use this area",
   "part_view_map": "Map of the places listed on this page",
   "part_view_all": "Show all",
+  "share_hatid_whole": "Show the whole walk",
   "part_view_failed": "We can’t load the places right now."
 }

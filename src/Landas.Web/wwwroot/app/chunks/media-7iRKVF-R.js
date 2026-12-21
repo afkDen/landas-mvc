@@ -1,0 +1,1 @@
+import{rt as e,tt as t}from"../screens.js";var n=e(t(),1),r=`(min-width: 1024px)`;function i(e){return(0,n.useSyncExternalStore)(t=>{let n=window.matchMedia(e);return n.addEventListener(`change`,t),()=>n.removeEventListener(`change`,t)},()=>window.matchMedia(e).matches,()=>!1)}var a=()=>i(r);export{a as t};

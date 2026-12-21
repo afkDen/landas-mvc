@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { Link } from 'react-router';
 import { setDisplay } from '../app/display';
 import { pages } from '../app/nav';
-import { useHatid } from '../hatid/active';
+import { sayArrived, useHatid } from '../hatid/share';
 import { m } from '../i18n';
 import { formatArrival, formatDistance, formatWalkTime } from '../i18n/format';
 import { applyModes } from '../modes/modes';
@@ -109,10 +109,10 @@ export function Live({ walk, alerts, feedback, say, end, finish }: {
     }
   }
   const { guide, routing, denied, route } = snapshot;
-  const { share, status: hatid } = useHatid();
+  const { sharing, ended } = useHatid();
   // Remember that this walk was shared, so the arrived screen can say sharing stopped (and not after a later walk).
   const [sharedThisWalk, setSharedThisWalk] = useState(false);
-  if (share && !sharedThisWalk) setSharedThisWalk(true);
+  if (sharing && !sharedThisWalk) setSharedThisWalk(true);
   // Problems people reported on this way that do not close it for this walker: said once, shown while near.
   const modes = useModes();
   const along = useMemo(
@@ -140,11 +140,10 @@ export function Live({ walk, alerts, feedback, say, end, finish }: {
     watch.observe(sheet);
     return () => watch.disconnect();
   }, [arrived, wide]);
-  // Arriving ends a Hatid share: contacts who turned on messages hear "has arrived", and the server deletes it.
+  // Arriving ends a Hatid share: people with the link see it, and the server deletes the walk.
   useEffect(() => {
-    if (!arrived || !share) return;
-    void import('../hatid/share').then((mod) => mod.stopShare('arrived')).catch(() => {});
-  }, [arrived, share]);
+    if (arrived && sharing) sayArrived();
+  }, [arrived, sharing]);
   const vertices = useMemo(() => alongLine(route.geometry), [route]);
   const parts = useMemo(() => legs(route), [route]);
 
@@ -176,7 +175,7 @@ export function Live({ walk, alerts, feedback, say, end, finish }: {
         to={walk.to}
         distanceM={snapshot.doneM + guide.progressM}
         pins={pins}
-        hatidStopped={sharedThisWalk && !share && hatid.ended === 'arrived'}
+        hatidStopped={sharedThisWalk && ended === 'arrived'}
         finish={finish}
       >
         <Suspense fallback={null}>
@@ -323,7 +322,7 @@ export function Live({ walk, alerts, feedback, say, end, finish }: {
           alerts={alerts}
           feedback={feedback}
           say={say}
-          sharing={!!share}
+          sharing={sharing}
           changed={() => setVoice(alerts.enabled)}
           close={() => setMore(false)}
           pocket={() => {
@@ -351,7 +350,7 @@ export function Live({ walk, alerts, feedback, say, end, finish }: {
             <div className="guide-tools">
               {first}
               {pinButton}
-              {!share && (
+              {!sharing && (
                 <Link to={pages.hatid} aria-label={m.guide_hatid_button()}>
                   <Icon name="share" />
                   {m.app_icon_share_aria()}
