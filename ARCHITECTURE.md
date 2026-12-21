@@ -71,7 +71,7 @@ Other: `WeatherNotice`, `ActivityLog`.
 | `RateLimits` | `[EnableRateLimiting(RateLimits.Write)]` on actions that store something |
 | `ServiceResult` | What a service returns. Forms call `ModelState.AddErrors(result, text)`, the API returns `this.ToProblem(result, text)` |
 
-Limits per minute are in `appsettings.json` under `RateLimits`. A form that is refused goes to `/account/wait`; the API answers 429.
+How many tries are allowed is in `appsettings.json` under `RateLimits`: sign-ins in 5 minutes, new accounts in 10, other writes in 1. A form that is refused goes to `/account/wait`; the API answers 429.
 `SecurityHeaders` sets the content policy for every page: no inline scripts or styles, and map data only from the addresses listed there. A new outside address must be added to it.
 
 ## Seed data
