@@ -70,7 +70,7 @@ To make the folder yourself, run `npm ci` in `client`, then `node scripts/cut-ma
 dotnet test
 ```
 
-The tests need SQL Server too. In Visual Studio they appear in Test Explorer.
+The tests need SQL Server too. In Visual Studio they appear in Test Explorer. [Testing](docs/TESTING.md) lists the test groups and the whole journeys, and says how to run one group and how to make the HTML report and the coverage.
 
 ## Where things are
 
