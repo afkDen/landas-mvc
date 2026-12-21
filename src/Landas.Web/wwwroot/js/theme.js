@@ -16,8 +16,39 @@
     else root.setAttribute(name, value);
   }
 
+  // Sunset in Manila, to within a minute or two (NOAA solar calculator). The map uses the same rule with its own place.
+  function isAfterDark() {
+    var now = Date.now();
+    var day = 86400000;
+    var midnight = Math.floor((now + 8 * 3600000) / day) * day - 8 * 3600000;
+    var year = new Date(now).getUTCFullYear();
+    var g = (2 * Math.PI / 365.25) * Math.floor((now - Date.UTC(year, 0, 1)) / day);
+    var clock = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) -
+      0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    var tilt = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) -
+      0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g);
+    var lat = 14.5826 * Math.PI / 180;
+    var half = 4 * 180 / Math.PI * Math.acos(Math.cos(90.833 * Math.PI / 180) / (Math.cos(lat) * Math.cos(tilt)) -
+      Math.tan(lat) * Math.tan(tilt));
+    var noon = 1200 - 4 * 120.9787 - clock;
+    var minute = (now - midnight) / 60000;
+    return minute < noon - half || minute > noon + half;
+  }
+
+  // "Automatic" shows the low-glare look after dark, on every page. A walker who switched night on or off on the map
+  // keeps that choice until the next sunrise or sunset.
+  function isNight() {
+    try {
+      var choice = (JSON.parse(localStorage.getItem('landas.modes.v1') || '{}') || {}).night;
+      if (choice && choice.until > Date.now()) return choice.on;
+    } catch (error) {
+      /* storage is off: the sun decides */
+    }
+    return isAfterDark();
+  }
+
   function apply(parts) {
-    var theme = parts[0];
+    var theme = parts[0] === 'auto' && isNight() ? 'night' : parts[0];
     root.setAttribute('data-theme', theme);
     set('data-text', parts[1], 'regular');
     set('data-contrast', parts[2], 'normal');

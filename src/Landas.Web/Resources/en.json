@@ -1140,7 +1140,7 @@
   "settings_theme_light": "Light",
   "settings_theme_dark": "Dark",
   "settings_theme_night": "Low glare",
-  "settings_theme_hint": "Automatic follows your device and uses low glare for night walks.",
+  "settings_theme_hint": "Automatic follows your device and uses low glare after dark.",
   "settings_contrast_label": "High contrast",
   "settings_contrast_hint": "Make street lines and labels stand out.",
   "settings_motion_label": "Moving pictures",
