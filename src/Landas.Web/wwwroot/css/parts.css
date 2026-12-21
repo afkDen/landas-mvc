@@ -173,6 +173,13 @@ button.ls-mapchip { cursor: pointer; }
 .ls-empty-obj { color: var(--tayum); --icon: 4.5rem; --icon-duo-alpha: .3; }
 .ls-empty .ls-empty-obj { --icon: 4rem; }
 
+/* two badges in a narrow list go under the words, the arrow stays at the edge */
+@container (max-width: 28rem) {
+  .ls-row:has(> .lead):has(> .end > .badge + .badge) { grid-template-columns: auto minmax(0, 1fr); row-gap: var(--s1); }
+  .ls-row > .lead + .text + .end:has(> .badge + .badge) { grid-column: 2; }
+  .ls-row > .end:has(> .badge + .badge) > .chev { margin-inline-start: auto; }
+}
+
 /* large text: a row's trailing action drops under its words instead of squeezing them */
 .ls-cq { container-type: inline-size; }
 @container (max-width: 20rem) {
