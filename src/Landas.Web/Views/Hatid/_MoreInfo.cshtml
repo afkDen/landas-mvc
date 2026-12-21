@@ -1,0 +1,17 @@
+<div class="ls-card topics">
+    <details>
+        <summary>@T["hatid_more_button"]</summary>
+        <div>
+            <p>@T["hatid_start_more_private"]</p>
+            <p>@T["hatid_start_more_kept"]</p>
+            <p>@T["hatid_start_more_checkin"]</p>
+            @if (User.Identity is { IsAuthenticated: true })
+            {
+                <p>@T["hatid_start_more_everywhere"]</p>
+                <form method="post" asp-action="StopAll">
+                    <button type="submit" class="btn btn-secondary">@T["hatid_stopall_button"]</button>
+                </form>
+            }
+        </div>
+    </details>
+</div>

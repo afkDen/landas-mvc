@@ -1,0 +1,167 @@
+@using System.Text.Json
+@{
+    ViewData["Title"] = T["route_hatid_new"].Value;
+    ViewData["HideNav"] = true;
+    var signedIn = User.Identity is { IsAuthenticated: true };
+    string[] keys =
+    [
+        "hatid_start_to", "hatid_start_arrive_option", "hatid_start_arrive_extra", "hatid_start_error", "hatid_active_body",
+        "hatid_active_paused", "hatid_active_finding", "hatid_active_location_off", "hatid_active_copied", "hatid_active_manual",
+        "hatid_active_share_text", "hatid_chip_signed_out", "hatid_ended_body", "hatid_ended_arrived_body", "share_hatid_start"
+    ];
+    var texts = keys.ToDictionary(key => key, key => T[key].Value);
+    // One sentence for each number of people. The script puts the real number in place of the 2.
+    foreach (var count in new[] { 0, 1, 2 })
+    {
+        texts[$"viewers_{count}"] = T["hatid_active_viewers", new { count }].Value;
+    }
+}
+@section Head { <link rel="stylesheet" href="~/css/hatid.css" asp-append-version="true" /> }
+<div class="ls-page-inner" data-hatid data-signed-in="@(signedIn ? "yes" : "no")" data-texts="@JsonSerializer.Serialize(texts)">
+    @if (signedIn)
+    {
+        @Html.AntiForgeryToken()
+    }
+
+    @* Before there is a walk to share. This is the page without JavaScript as well. *@
+    <div class="ls-col" data-view="intro">
+        <header class="ls-page-head">
+            <div>
+                <a class="ls-back" href="~/"><icon name="back" kind="bold" />@T["report_done_map"]</a>
+                <h1 tabindex="-1">@T[signedIn ? "hatid_plan_title" : "hatid_signin_title"]</h1>
+                <p>@T[signedIn ? "hatid_plan_body" : "hatid_signin_body"]</p>
+            </div>
+        </header>
+        <div class="ls-grid ls-grid-2">
+            <div class="ls-col">
+                <section class="ls-hero">
+                    <div>
+                        <h2 class="ls-hero-title">@T["hatid_start_note_title"]</h2>
+                        <p>@T["hatid_start_note_body"]</p>
+                        <div class="ls-actions">
+                            @if (signedIn)
+                            {
+                                <a class="btn btn-primary" href="~/plan">@T["hatid_plan_button"]</a>
+                            }
+                            else
+                            {
+                                <a class="btn btn-primary" href="@Url.Content("~/account/login")?returnUrl=@Url.Content("~/hatid")">@T["hatid_signin_button"]</a>
+                            }
+                        </div>
+                        <noscript><p>@T["hatid_start_no_script"]</p></noscript>
+                    </div>
+                    <img class="turtle turtle-lg" src="~/images/turtle/explaining.svg" alt="" width="132" height="132" />
+                </section>
+                <section class="ls-section" aria-labelledby="hatid-how">
+                    <h2 id="hatid-how">@T["share_hatid_how_title"]</h2>
+                    <ol class="ls-card ls-rows">
+                        <row-link icon="arrive" tone="ok" title="@T["share_hatid_how_plan"]" sub="@T["share_hatid_how_plan_body"]" />
+                        <row-link icon="share" tone="ok" title="@T["share_hatid_how_send"]" sub="@T["share_hatid_how_send_body"]" />
+                        <row-link icon="map" tone="ok" title="@T["share_hatid_how_follow"]" sub="@T["share_hatid_how_follow_body"]" />
+                        <row-link icon="state-ok" tone="ok" title="@T["share_hatid_how_end"]" sub="@T["share_hatid_how_end_body"]" />
+                    </ol>
+                </section>
+            </div>
+            <div class="ls-col">
+                <partial name="_TheySee" />
+                <partial name="_Limits" />
+                <partial name="_MoreInfo" />
+            </div>
+        </div>
+    </div>
+
+    <div class="ls-col" data-view="start" hidden>
+        <header class="ls-page-head">
+            <div>
+                <a class="ls-back" href="~/go"><icon name="back" kind="bold" />@T["hatid_active_back_button"]</a>
+                <h1 tabindex="-1">@T["hatid_start_title"]</h1>
+                <p data-to></p>
+            </div>
+        </header>
+        <div class="ls-grid ls-grid-2">
+            <form class="ls-card ls-card-pad hatid-form" data-start novalidate>
+                <div>
+                    <label class="form-label" for="hatid-name">@T["hatid_start_name_label"]</label>
+                    <p class="form-text" id="hatid-name-hint">@T["hatid_start_name_hint"]</p>
+                    <input class="form-control" id="hatid-name" name="name" maxlength="40" autocomplete="given-name" spellcheck="false"
+                           aria-describedby="hatid-name-hint hatid-name-error" />
+                    <p class="invalid-feedback" id="hatid-name-error" data-name-error hidden>@T["hatid_start_name_error"]</p>
+                </div>
+                <fieldset aria-describedby="hatid-arrive-hint">
+                    <legend class="form-label">@T["hatid_start_arrive_label"]</legend>
+                    <p class="form-text" id="hatid-arrive-hint">@T["hatid_start_arrive_hint"]</p>
+                    @for (var i = 0; i < 3; i++)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="arrive" id="hatid-arrive-@i" checked="@(i == 0)" />
+                            <label class="form-check-label" for="hatid-arrive-@i"></label>
+                        </div>
+                    }
+                </fieldset>
+                <p class="text-danger" role="alert" data-start-error hidden></p>
+                <button type="submit" class="btn btn-primary"><icon name="share" kind="bold" />@T["hatid_start_button"]</button>
+            </form>
+            <div class="ls-col">
+                <div class="ls-card hatid-picture" data-sketch></div>
+                <ul class="ls-card ls-rows">
+                    <row-link icon="share" tone="ok" title="@T["hatid_start_shared"]" />
+                    <row-link icon="arrive" tone="ok" title="@T["hatid_start_ends"]" />
+                </ul>
+                <partial name="_Limits" />
+                <partial name="_MoreInfo" />
+            </div>
+        </div>
+    </div>
+
+    <div class="ls-col" data-view="live" hidden>
+        <header class="ls-page-head">
+            <div>
+                <h1 tabindex="-1">@T["hatid_active_title"]</h1>
+                <p data-body></p>
+            </div>
+        </header>
+        <div class="ls-grid ls-grid-2">
+            <div class="ls-col">
+                <section class="ls-card ls-card-pad">
+                    <label class="form-label" for="hatid-link">@T["hatid_active_link_label"]</label>
+                    <input class="form-control" id="hatid-link" readonly translate="no" spellcheck="false" />
+                    <button type="button" class="btn btn-primary" data-send><icon name="share" kind="bold" />@T["hatid_active_send_button"]</button>
+                    <p class="ls-sub" role="status" data-sent></p>
+                </section>
+                <ul class="ls-card ls-rows" aria-live="polite">
+                    <li class="hatid-state" data-where><span class="hatid-dot" aria-hidden="true"></span><span></span></li>
+                    <li class="hatid-state" data-viewers><icon name="info" /><span></span></li>
+                </ul>
+                <div class="ls-actions">
+                    <button type="button" class="btn btn-secondary" data-arrived><icon name="arrive" kind="bold" />@T["hatid_active_arrived_button"]</button>
+                    <button type="button" class="btn btn-secondary" data-stop>@T["hatid_active_stop_button"]</button>
+                    <a class="btn btn-link" href="~/go">@T["hatid_active_back_button"]</a>
+                </div>
+                <p class="text-danger" role="alert" data-stop-error hidden>@T["hatid_stop_error"]</p>
+            </div>
+            <div class="ls-col">
+                <div class="ls-card hatid-picture" data-sketch hidden></div>
+                <partial name="_Limits" />
+                <partial name="_MoreInfo" />
+            </div>
+        </div>
+        <dialog class="hatid-dialog" aria-labelledby="hatid-stop" aria-describedby="hatid-stop-body">
+            <h2 id="hatid-stop">@T["hatid_stop_title"]</h2>
+            <p id="hatid-stop-body">@T["hatid_stop_body"]</p>
+            <div class="ls-actions">
+                <button type="button" class="btn btn-secondary" data-keep autofocus>@T["hatid_stop_keep_button"]</button>
+                <button type="button" class="btn btn-danger" data-stop-now>@T["hatid_active_stop_button"]</button>
+            </div>
+        </dialog>
+    </div>
+
+    <section class="ls-hero ok" data-view="ended" hidden>
+        <div>
+            <h1 tabindex="-1">@T["hatid_ended_title"]</h1>
+            <p data-ended></p>
+            <div class="ls-actions"><a class="btn btn-primary" href="~/">@T["report_done_map"]</a></div>
+        </div>
+        <img class="turtle turtle-lg" src="~/images/turtle/success.svg" alt="" width="132" height="132" />
+    </section>
+</div>
+@section Scripts { <script type="module" src="~/js/hatid/start.js" asp-append-version="true"></script> }

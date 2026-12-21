@@ -1,0 +1,29 @@
+@using System.Text.Json
+@{
+    Layout = null;
+    string[] keys =
+    [
+        "hatid_chip_text", "hatid_chip_paused", "hatid_chip_signed_out", "hatid_checkin_stop_title", "hatid_checkin_overdue_title",
+        "hatid_checkin_tell", "hatid_checkin_told"
+    ];
+    var texts = JsonSerializer.Serialize(keys.ToDictionary(key => key, key => T[key].Value));
+}
+<link rel="stylesheet" href="~/css/hatid.css" asp-append-version="true" />
+<div class="hatid-bar" data-hatid-bar data-texts="@texts">
+    @Html.AntiForgeryToken()
+    <aside data-line>
+        <a class="hatid-line" href="~/hatid">
+            <span class="hatid-dot" aria-hidden="true"></span>
+            <span data-line-text>@T["hatid_chip_text"]</span>
+            <span class="visually-hidden">@T["hatid_chip_aria"]</span>
+        </a>
+    </aside>
+    <section class="hatid-checkin" role="alertdialog" aria-modal="false" aria-labelledby="hatid-ask" aria-describedby="hatid-ask-when" data-checkin hidden>
+        <h2 id="hatid-ask" data-ask></h2>
+        <p id="hatid-ask-when" data-ask-when></p>
+        <button type="button" class="btn btn-primary" data-answer="ok"><icon name="state-ok" kind="bold" />@T["hatid_checkin_ok_button"]</button>
+        <button type="button" class="btn btn-secondary" data-answer="more">@T["hatid_checkin_more_button"]</button>
+        <button type="button" class="btn btn-secondary" data-answer="tell">@T["hatid_checkin_tell_button"]</button>
+        <p class="text-danger" role="alert" data-ask-error hidden>@T["app_error_offline"]</p>
+    </section>
+</div>

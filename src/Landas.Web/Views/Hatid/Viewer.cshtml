@@ -1,0 +1,73 @@
+@using System.Text.Json
+@model string
+@{
+    ViewData["Title"] = T["route_hatid_viewer"].Value;
+    ViewData["HideNav"] = true;
+    string[] keys =
+    [
+        "hatid_viewer_walking", "hatid_viewer_stop", "hatid_viewer_overdue", "hatid_viewer_arrive", "hatid_viewer_left",
+        "hatid_viewer_fresh_now", "hatid_viewer_fresh_minutes", "hatid_viewer_fresh_old", "hatid_viewer_waiting",
+        "hatid_viewer_ended_title", "hatid_viewer_ended_body", "hatid_viewer_arrived_title", "hatid_viewer_arrived_title_anon",
+        "hatid_viewer_arrived_body", "hatid_viewer_stopped_title", "hatid_viewer_stopped_title_anon", "hatid_viewer_stopped_body",
+        "hatid_viewer_expired_title", "hatid_viewer_expired_body", "hatid_viewer_broken_title", "hatid_viewer_broken_body",
+        "hatid_viewer_cannot", "hatid_viewer_map_aria", "share_hatid_start"
+    ];
+    var texts = JsonSerializer.Serialize(keys.ToDictionary(key => key, key => T[key].Value));
+}
+@section Head { <link rel="stylesheet" href="~/css/hatid.css" asp-append-version="true" /> }
+@* No turtle on this page: a contact may be reading it in a worrying moment. *@
+<div data-hatid-viewer="@Model" data-texts="@texts">
+    <div class="map-shell map-shell-page" data-sheet-step="half" data-view="live" hidden>
+        <section class="ls-panel map-panel" data-sheet="half" aria-label="@T["route_hatid_viewer"]">
+            <button type="button" class="ls-sheet-grab" aria-label="@T["shell_sheet_more"]" data-more="@T["shell_sheet_more"]" data-less="@T["shell_sheet_less"]"></button>
+            <div class="ls-panel-body">
+                <header class="hatid-head" data-head>
+                    <p class="ls-sub">@T["hatid_viewer_kicker"]</p>
+                    <h1 data-headline></h1>
+                </header>
+                <p class="hatid-late" data-offline hidden>@T["hatid_viewer_offline"]</p>
+                <ul class="ls-card ls-rows hatid-marks">
+                    <li class="ls-row" data-walker>
+                        <span class="hatid-mark" data-kind="you" aria-hidden="true"></span>
+                        <span class="text"><b data-name></b><span data-fresh></span></span>
+                    </li>
+                    <li class="ls-row">
+                        <span class="hatid-mark" data-kind="goal" aria-hidden="true"></span>
+                        <span class="text"><b data-place></b><span data-arrive></span><span data-left></span></span>
+                    </li>
+                </ul>
+                <p class="visually-hidden" role="status" data-announce></p>
+                <p class="ls-sub">@T["hatid_viewer_keep_open"]</p>
+                <div class="vstack gap-2">
+                    <p data-cannot></p>
+                    <p class="ls-sub">@T["hatid_viewer_aid"]</p>
+                </div>
+                <div class="ls-card topics">
+                    <details>
+                        <summary>@T["hatid_more_button"]</summary>
+                        <div><p>@T["hatid_viewer_more_private"]</p></div>
+                    </details>
+                </div>
+            </div>
+            <div class="ls-panel-foot">
+                <a class="btn btn-secondary flex-fill" href="tel:911" data-call><icon name="call" kind="bold" />@T["hatid_viewer_call_button"]</a>
+            </div>
+        </section>
+        <div class="map-shell-map hatid-picture" role="img" data-sketch></div>
+    </div>
+
+    <div class="ls-focus" data-view="message">
+        <section class="ls-focus-card" aria-labelledby="hatid-title">
+            <header class="hatid-head">
+                <p class="ls-sub">@T["hatid_viewer_kicker"]</p>
+                <h1 id="hatid-title" data-title>@T["route_hatid_viewer"]</h1>
+                <p role="status" data-text>@T["app_loading"]</p>
+                <noscript><p>@T["hatid_start_no_script"]</p></noscript>
+            </header>
+            <p data-cannot hidden></p>
+            <a class="btn btn-secondary" href="tel:911"><icon name="call" kind="bold" />@T["hatid_viewer_call_button"]</a>
+            <p class="ls-sub">@T["hatid_viewer_aid"]</p>
+        </section>
+    </div>
+</div>
+@section Scripts { <script type="module" src="~/js/hatid/viewer.js" asp-append-version="true"></script> }
