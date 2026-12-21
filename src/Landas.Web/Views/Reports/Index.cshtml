@@ -1,0 +1,114 @@
+@using Landas.Web.Services.Reports
+@model ReportListPage
+@{
+    ViewData["Title"] = T["ui_reported_problems"].Value;
+    var filter = Model.Filter;
+    var states = new[]
+    {
+        (Value: ReportFilterState.Active, Text: T["report_filter_active"]),
+        (Value: ReportFilterState.Unchecked, Text: T["report_filter_unchecked"]),
+        (Value: ReportFilterState.Confirmed, Text: T["report_filter_confirmed"]),
+        (Value: ReportFilterState.Ended, Text: T["report_filter_ended"])
+    };
+    string StateText(ReportRow report) => report.State switch
+    {
+        PublicReportState.Reported or PublicReportState.Checking => T["report_filter_unchecked"],
+        PublicReportState.Confirmed => T["report_filter_confirmed"],
+        _ => T["report_filter_ended"]
+    };
+    string BadgeTone(ReportRow report) => report.State switch
+    {
+        PublicReportState.Confirmed => "text-bg-info",
+        PublicReportState.Ended => "text-bg-light",
+        _ => "text-bg-warning"
+    };
+}
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" href="~/help"><icon name="back" kind="bold" />@T["shell_help_title"]</a>
+            <h1>@T["ui_reported_problems"]</h1>
+            <p>@T["report_list_lead"]</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Create"><icon name="report" kind="bold" />@T["offline_pin_title"]</a>
+    </header>
+    <div class="ls-grid ls-grid-2">
+        <div class="ls-col">
+            <nav class="ls-chips" aria-label="@T["report_filter_label"]">
+                @foreach (var state in states)
+                {
+                    var isOn = state.Value == filter.State;
+                    <a class="ls-chip @(isOn ? "is-on" : "")" aria-current="@(isOn ? "true" : null)" asp-action="Index"
+                       asp-route-state="@state.Value" asp-route-kind="@filter.Kind" asp-route-area="@filter.Area"
+                       asp-route-latitude="@filter.Latitude" asp-route-longitude="@filter.Longitude"><span>@state.Text</span></a>
+                }
+            </nav>
+            @if (filter.HasSpot)
+            {
+                <notice title="@T["report_filter_near"]" icon="place">
+                    <a class="ls-link" asp-action="Index" asp-route-state="@filter.State" asp-route-kind="@filter.Kind">@T["report_filter_everywhere"]</a>
+                </notice>
+            }
+            <div class="ls-card">
+                @if (Model.Reports.Count == 0)
+                {
+                    <empty-state title="@T["report_list_empty_title"]" object="report">
+                        <p>@T["report_list_empty_body"]</p>
+                        <a class="btn btn-link" asp-action="Create">@T["offline_pin_title"]</a>
+                    </empty-state>
+                }
+                else
+                {
+                    <ul class="ls-rows">
+                        @foreach (var report in Model.Reports)
+                        {
+                            <row-link href="@Url.Action("Details", new { id = report.Id })" icon="@report.Kind.Icon" tone="warn"
+                                      title="@report.Kind.Name()" sub="@(report.AreaName ?? T["report_area_unknown"])">
+                                @if (report.IsDemo)
+                                {
+                                    <span class="badge">@T["report_demo"]</span>
+                                }
+                                <span class="badge @BadgeTone(report)">@StateText(report)</span>
+                            </row-link>
+                        }
+                    </ul>
+                }
+            </div>
+            <partial name="_Pager" model="Model.Pager" />
+        </div>
+        <div class="ls-col">
+            <form method="get" asp-action="Index" class="ls-card ls-card-pad">
+                <input type="hidden" name="State" value="@filter.State" />
+                <div>
+                    <label class="form-label" for="kind">@T["report_filter_kind"]</label>
+                    <select class="form-select" id="kind" name="Kind">
+                        <option value="">@T["report_filter_kind_all"]</option>
+                        @foreach (var kind in Model.Kinds)
+                        {
+                            <option value="@kind.Code" selected="@(kind.Code == filter.Kind)">@kind.Name()</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="area">@T["report_filter_area"]</label>
+                    <select class="form-select" id="area" name="Area">
+                        <option value="">@T["report_filter_area_all"]</option>
+                        @foreach (var area in Model.Areas)
+                        {
+                            <option value="@area.Code" selected="@(area.Code == filter.Area)">@area.Name</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-secondary">@T["report_filter_apply"]</button>
+            </form>
+            <ul class="ls-card ls-rows">
+                <row-link href="@Url.Action("Mine")" icon="report-open" tone="jade" title="@T["route_my_reports"]" sub="@T["shell_sub_my_reports"]" />
+                @if (User.IsInRole("Moderator") || User.IsInRole("Admin"))
+                {
+                    <row-link href="~/moderation" icon="eye" tone="ok" title="@T["console_mod_title"]" sub="@T["console_mod_intro"]" />
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+@section Head { <link rel="stylesheet" href="~/css/reports.css" asp-append-version="true" /> }

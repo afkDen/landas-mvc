@@ -1,0 +1,36 @@
+@* The photo of a report. Its reporter reads whether it is checked. Everyone else can say that it should not be shown. *@
+@using Landas.Web.Models.Entities
+@model ReportDetails
+@{
+    var photo = Model.Photo!;
+}
+<figure class="ls-card rp-photo">
+    <img src="@Url.Action("Show", "ReportPhotos", new { id = photo.Id })" width="@photo.Width" height="@photo.Height"
+         alt="@(Model.IsReporter ? T["report_photo_yours_alt"] : T["report_view_photo_alt"])" />
+    <figcaption>
+        @if (Model.IsReporter)
+        {
+            @(photo.Status == PhotoStatus.Pending ? T["report_photo_state_review"] : T["report_photo_state_shown"])
+        }
+        else if (User.Identity?.IsAuthenticated == true)
+        {
+            <details class="rp-more">
+                <summary>@T["report_flag_button"]</summary>
+                <form method="post" asp-controller="ReportPhotos" asp-action="Flag" asp-route-id="@photo.Id" class="form-page">
+                    <input type="hidden" name="reportId" value="@Model.Id" />
+                    <fieldset>
+                        <legend class="rp-lead">@T["report_flag_question"]</legend>
+                        @foreach (var reason in Enum.GetValues<PhotoFlagReason>())
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="reason" value="@reason" id="reason-@reason" required />
+                                <label class="form-check-label" for="reason-@reason">@T[$"report_flag_{reason.ToString().ToLowerInvariant()}"]</label>
+                            </div>
+                        }
+                    </fieldset>
+                    <div><button type="submit" class="btn btn-secondary">@T["report_flag_send"]</button></div>
+                </form>
+            </details>
+        }
+    </figcaption>
+</figure>

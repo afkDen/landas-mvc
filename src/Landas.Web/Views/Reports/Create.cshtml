@@ -1,0 +1,29 @@
+@model ReportForm
+@{
+    ViewData["Title"] = T["share_report_title"].Value;
+}
+<div class="ls-page-inner">
+    <header class="ls-page-head">
+        <div>
+            <a class="ls-back" href="~/help"><icon name="back" kind="bold" />@T["shell_help_title"]</a>
+            <h1>@T["share_report_title"]</h1>
+            <p>@T["report_new_lead"]</p>
+        </div>
+    </header>
+    <div class="ls-grid ls-grid-2">
+        <form method="post" asp-action="Create" enctype="multipart/form-data" class="form-page">
+            <partial name="_Form" />
+            <input type="hidden" asp-for="SubmissionKey" />
+            <div>
+                <button type="submit" class="btn btn-primary"><icon name="report" kind="bold" />@T["report_send_button"]</button>
+            </div>
+        </form>
+        <partial name="_Steps" />
+    </div>
+</div>
+@section Head { <link rel="stylesheet" href="~/css/reports.css" asp-append-version="true" /> }
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/reports.js" asp-append-version="true"></script>
+    <script type="module" src="~/app/screens.js"></script>
+}
