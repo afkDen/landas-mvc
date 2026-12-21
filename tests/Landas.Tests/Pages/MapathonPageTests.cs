@@ -221,11 +221,13 @@ public class MapathonPageTests : MapathonTest
 
         using var saved = await browser.PostFormAsync($"/mapathons/{id}/edit", $"/mapathons/{id}/edit",
             ("Id", id.ToString()), ("RowVersion", System.Net.WebUtility.HtmlDecode(version)), ("Name", "Edited walk"), ("LastDay", LastDay));
+        var afterSave = await browser.GetStringAsync($"/mapathons/{id}");
         using var stale = await browser.PostFormAsync($"/mapathons/{id}/edit", $"/mapathons/{id}/edit",
             ("Id", id.ToString()), ("RowVersion", System.Net.WebUtility.HtmlDecode(version)), ("Name", "Edited again"), ("LastDay", LastDay));
 
         var html = await stale.Content.ReadAsStringAsync();
         Assert.That(saved.Headers.Location!.ToString(), Is.EqualTo($"/mapathons/{id}"));
+        Assert.That(afterSave, Does.Contain("Changes saved."), "one message after the redirect");
         Assert.That(stale.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(html, Does.Contain("Someone changed this a moment ago").And.Not.Contain("_error_"));
         Assert.That((await Db.Mapathons.AsNoTracking().SingleAsync(m => m.Id == id)).Name, Is.EqualTo("Edited walk"));
