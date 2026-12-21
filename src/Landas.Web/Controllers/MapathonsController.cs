@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.RateLimiting;
-using System.Text;
 using Microsoft.Extensions.Localization;
 
 namespace Landas.Web.Controllers;
@@ -23,7 +22,8 @@ public class MapathonsController(
     IMapathonService mapathons,
     IMapathonResultsService results,
     ICurrentUser currentUser,
-    IStringLocalizer text) : Controller
+    IStringLocalizer text,
+    TimeProvider time) : Controller
 {
     private const string Organizers = $"{nameof(StaffRole.Organizer)},{nameof(StaffRole.Admin)}";
 
@@ -49,7 +49,7 @@ public class MapathonsController(
 
     [Authorize(Roles = Organizers)]
     [HttpGet("create")]
-    public IActionResult Create() => View(new MapathonAboutForm { LastDay = PhilippineTime.DayOf(DateTimeOffset.UtcNow).AddDays(14) });
+    public IActionResult Create() => View(new MapathonAboutForm { LastDay = PhilippineTime.Today(time).AddDays(14) });
 
     /// <summary>Checks step 1 and shows step 2. With <c>back</c> it only shows step 1 again.</summary>
     [Authorize(Roles = Organizers)]
@@ -140,7 +140,7 @@ public class MapathonsController(
         var found = await ManagedAsync(id, cancellationToken);
         if (!found.Succeeded)
         {
-            return Refused(found);
+            return this.ToErrorPage(found);
         }
 
         var mapathon = found.Value;
@@ -180,7 +180,14 @@ public class MapathonsController(
 
         if (result.Error is ServiceError.NotFound or ServiceError.Forbidden)
         {
-            return Refused(result);
+            return this.ToErrorPage(result);
+        }
+
+        if (result.Error == ServiceError.Conflict)
+        {
+            // Someone else changed it first. The page shows what is stored now, with a new row version.
+            TempData["Error"] = result.MessageKey;
+            return RedirectToAction(nameof(Edit), new { id });
         }
 
         ModelState.AddErrors(result, text);
@@ -192,7 +199,7 @@ public class MapathonsController(
     public async Task<IActionResult> Close(Guid id, CancellationToken cancellationToken)
     {
         var found = await ManagedAsync(id, cancellationToken);
-        return found.Succeeded ? View(new MapathonRowForm { Id = id, RowVersion = found.Value.RowVersion }) : Refused(found);
+        return found.Succeeded ? View(new MapathonRowForm { Id = id, RowVersion = found.Value.RowVersion }) : this.ToErrorPage(found);
     }
 
     [Authorize]
@@ -210,7 +217,7 @@ public class MapathonsController(
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         var found = await ManagedAsync(id, cancellationToken);
-        return found.Succeeded ? View(found.Value) : Refused(found);
+        return found.Succeeded ? View(found.Value) : this.ToErrorPage(found);
     }
 
     [Authorize]
@@ -231,7 +238,7 @@ public class MapathonsController(
     {
         var shown = Enum.TryParse<StreetTaskStatus>(status, ignoreCase: true, out var parsed) ? parsed : (StreetTaskStatus?)null;
         var result = await results.GetAsync(currentUser.RequireId(), id, shown, page, cancellationToken);
-        return result.Succeeded ? View(result.Value) : Refused(result);
+        return result.Succeeded ? View(result.Value) : this.ToErrorPage(result);
     }
 
     [Authorize]
@@ -241,12 +248,10 @@ public class MapathonsController(
         var result = await results.ExportCsvAsync(currentUser.RequireId(), id, cancellationToken);
         if (!result.Succeeded)
         {
-            return Refused(result);
+            return this.ToErrorPage(result);
         }
 
-        // The byte order mark lets a spreadsheet read Filipino letters correctly.
-        var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(result.Value.Content)).ToArray();
-        return File(bytes, "text/csv; charset=utf-8", result.Value.FileName);
+        return File(result.Value.Content, "text/csv; charset=utf-8", result.Value.FileName);
     }
 
     // ---------- helpers ----------
@@ -274,14 +279,13 @@ public class MapathonsController(
     {
         if (result.Error is ServiceError.NotFound or ServiceError.Forbidden)
         {
-            return Refused(result);
+            return this.ToErrorPage(result);
         }
 
         TempData[result.Succeeded ? "Success" : "Error"] = result.MessageKey;
         return next;
     }
 
-    private IActionResult Refused(ServiceResult result) => result.Error == ServiceError.NotFound ? NotFound() : Forbid();
 
     /// <summary>Step 1 fields must still be right when a later step arrives.</summary>
     private bool StepOneIsValid() => !ModelState.Keys.Any(key =>

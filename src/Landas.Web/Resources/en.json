@@ -2964,7 +2964,7 @@
     "other": "{count} answers differ"
   },
   "mapathon_error_not_yours": "Only the organizer of this mapathon can do this.",
-  "mapathon_error_changed": "Someone changed this a moment ago. Open it again and try once more.",
+  "mapathon_error_changed": "Someone changed this a moment ago. Check it and try again.",
   "mapathon_error_ended": "This mapathon has ended, so it cannot be changed.",
   "mapathon_error_day": "Choose a last day between today and 89 days from now.",
   "mapathon_error_description": "Keep the words to 500 letters or fewer.",

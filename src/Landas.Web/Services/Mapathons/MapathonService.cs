@@ -36,7 +36,7 @@ public class MapathonService(
         var total = await query.CountAsync(cancellationToken);
         var page = PagedList<MapathonSummary>.Clamp(filter.Page, total);
         var items = await query
-            .OrderByDescending(m => m.CreatedAt)
+            .OrderByDescending(m => m.CreatedAt).ThenBy(m => m.Id)
             .Skip((page - 1) * PagedList<MapathonSummary>.PageSize)
             .Take(PagedList<MapathonSummary>.PageSize)
             .Select(m => new
@@ -103,7 +103,7 @@ public class MapathonService(
     public async Task<ServiceResult> CheckPlaceAsync(Guid userId, MapathonPlace place, CancellationToken cancellationToken = default)
     {
         var found = await ResolvePlaceAsync(userId, place, cancellationToken);
-        return found.Succeeded ? ServiceResult.Ok() : Failures.Forward(found);
+        return found.Succeeded ? ServiceResult.Ok() : found;
     }
 
     public async Task<ServiceResult<Guid>> CreateAsync(Guid userId, NewMapathon input, CancellationToken cancellationToken = default)
@@ -111,7 +111,7 @@ public class MapathonService(
         var words = CheckWords(input.Name, input.Description);
         if (!words.Succeeded)
         {
-            return Failures.Forward<Guid>(words);
+            return ServiceResult<Guid>.From(words);
         }
 
         var ends = EndOfDay(input.LastDay);
@@ -123,13 +123,13 @@ public class MapathonService(
         var place = await ResolvePlaceAsync(userId, input.Place, cancellationToken);
         if (!place.Succeeded)
         {
-            return Failures.Forward<Guid>(place);
+            return ServiceResult<Guid>.From(place);
         }
 
         var streets = StreetListReader.Read(input.StreetsJson, place.Value);
         if (!streets.Succeeded)
         {
-            return Failures.Forward<Guid>(streets);
+            return ServiceResult<Guid>.From(streets);
         }
 
         var now = time.GetUtcNow();
@@ -156,13 +156,13 @@ public class MapathonService(
         var found = await FindManagedAsync(userId, id, changes.RowVersion, cancellationToken);
         if (!found.Succeeded)
         {
-            return Failures.Forward(found);
+            return found;
         }
 
         var words = CheckWords(changes.Name, changes.Description);
         if (!words.Succeeded)
         {
-            return Failures.Forward(words);
+            return words;
         }
 
         var ends = EndOfDay(changes.LastDay);
@@ -189,7 +189,7 @@ public class MapathonService(
         var found = await FindManagedAsync(userId, id, rowVersion, cancellationToken);
         if (!found.Succeeded)
         {
-            return Failures.Forward(found);
+            return found;
         }
 
         var mapathon = found.Value;
@@ -210,7 +210,7 @@ public class MapathonService(
         var found = await FindManagedAsync(userId, id, rowVersion, cancellationToken);
         if (!found.Succeeded)
         {
-            return Failures.Forward(found);
+            return found;
         }
 
         var streets = await db.StreetTasks.CountAsync(t => t.MapathonId == id, cancellationToken);
@@ -307,7 +307,7 @@ public class MapathonService(
             return null;
         }
 
-        return PhilippineTime.StartOf(day.AddDays(1)).AddTicks(-1);
+        return PhilippineTime.EndOf(day);
     }
 
     private static bool IsEnded(DateTimeOffset? endsAt, DateTimeOffset now) => endsAt is not null && endsAt <= now;
