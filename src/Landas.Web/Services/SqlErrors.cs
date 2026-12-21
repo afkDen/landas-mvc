@@ -13,4 +13,8 @@ public static class SqlErrors
     /// <summary>Another table still points at the row.</summary>
     public static bool IsStillUsed(DbUpdateException error) =>
         error.InnerException is SqlException { Number: 547 };
+
+    /// <summary>Two transactions waited for each other and this one was stopped. EF Core may wrap the error.</summary>
+    public static bool IsDeadlock(Exception? error) =>
+        error is not null && (error is SqlException { Number: 1205 } || IsDeadlock(error.InnerException));
 }
