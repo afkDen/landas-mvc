@@ -14,4 +14,8 @@ public static class PhilippineFormats
     /// <summary>"December 21, 2026, 3:05 PM"</summary>
     public static string ToPhilippineDateTime(this DateTimeOffset time) =>
         time.ToOffset(PhilippineOffset).ToString("MMMM d, yyyy, h:mm tt", CultureInfo.CurrentCulture);
+
+    /// <summary>The calendar day in the Philippines.</summary>
+    public static DateOnly ToPhilippineDay(this DateTimeOffset time) =>
+        DateOnly.FromDateTime(time.ToOffset(PhilippineOffset).DateTime);
 }
