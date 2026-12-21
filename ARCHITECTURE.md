@@ -67,6 +67,10 @@ Other: `WeatherNotice`, `ActivityLog`.
 | `IRoleGrantService` | Give or remove a staff role |
 | `IActivityLog` | `Add(...)` before your own `SaveChangesAsync`, so the change and its record are saved together |
 | `MapCell` | Read `cell=` ids; the map asks for an 11 km square and never sends a position |
+| `IAreaFinder` | The city a spot is in, from the area boundaries |
+| `ReportRules` | Every limit for answers, expiry, trust and flags, without a database |
+| `ReportStatusChanger` | Give a report a new state: dates, the reporter's trust and the "Updated" mark. Then save |
+| `WhereLive(now)` | Reports that are on the map now |
 | `GeoShapes` | Points, boxes and areas in the form SQL Server accepts |
 | `RateLimits` | `[EnableRateLimiting(RateLimits.Write)]` on actions that store something |
 
@@ -88,9 +92,14 @@ The demo area, its reports and the demo accounts are made in Development only. T
 - **Sign-in is username and password, with optional passkeys.** No email is collected.
 - **Branches:** work goes through a branch and a pull request. See `CONTRIBUTING.md`.
 
+- **An uploaded photo is drawn again before it is stored.** That removes the place and time a phone writes into it, and a file that only claims to be a picture fails. A photo is public only after a moderator approves it, and two people who flag it hide it again.
+- **Temporary reports leave every list the moment they expire.** `ReportExpiryJob` closes them every five minutes, tells the reporter and deletes a photo nobody checked.
+- **A report's note is for its reporter and for staff.** Public pages and the API also round the place and never say who sent a report or when.
+
 ## Dependencies
 
 - `Microsoft.EntityFrameworkCore.SqlServer`, `.Design`, `.Tools`, `.SqlServer.NetTopologySuite`: data and maps in SQL Server.
 - `Microsoft.AspNetCore.Identity.EntityFrameworkCore`: accounts. The pages are our own, so `Identity.UI` is not used.
 - `Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore`: migration help page in development.
+- `SkiaSharp` (MIT licence): reads, turns, shrinks and writes photos. Linux also needs `SkiaSharp.NativeAssets.Linux.NoDependencies`, which has no system packages to install. `Directory.Build.targets` keeps its large debug files out of the build output.
 - `NUnit`, `NUnit3TestAdapter`, `Microsoft.NET.Test.Sdk`, `Microsoft.AspNetCore.Mvc.Testing`: tests.
