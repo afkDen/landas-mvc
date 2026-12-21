@@ -1,18 +1,16 @@
-# ARCHITECTURE — landas-mvc
-
-> Decision of record for **how** it is built.
+# How LANDAS is built
 
 ## Stack
 
 | Part | Choice | Why |
 |---|---|---|
-| Framework | ASP.NET Core MVC, .NET 10 (LTS), C# | Required by the course; supported until 2028 |
-| Data | EF Core 10 Code-First, SQL Server (LocalDB in development) | Required by the course; LocalDB is the same engine in a small install |
+| Framework | ASP.NET Core MVC, .NET 10 (LTS), C# | Long-term support until November 2028 |
+| Data | EF Core 10 Code-First, SQL Server (LocalDB in development) | Tables come from C# classes and migrations; LocalDB is the same engine in a small install |
 | Places on the map | `geography` columns through NetTopologySuite | Distance and "inside this area" queries run in the database |
-| Accounts | ASP.NET Core Identity with roles, recovery codes and passkeys | Built in, maintained, tested |
-| Interface | Razor views, Tag Helpers, Bootstrap 5 with the LANDAS theme | Required by the course; the theme keeps the finished design |
-| Map, route finder, guidance | The finished LANDAS TypeScript modules, built once into `wwwroot/app` | They run on the phone, so a walker's route never reaches the server |
-| Tests | NUnit in `tests/Landas.Tests` | Required by the course |
+| Accounts | ASP.NET Core Identity with roles, recovery codes and passkeys | Password hashing, lockout and roles come with the framework |
+| Interface | Razor views, Tag Helpers, Bootstrap 5 with the LANDAS theme | Server-rendered forms that work without a script; the theme sets our colors, type and spacing |
+| Map, route finder, guidance | TypeScript in `client/`, built into `wwwroot/app` | Routes are worked out on the phone, so the server never learns where someone is walking |
+| Tests | NUnit in `tests/Landas.Tests` | Runs in Test Explorer and with `dotnet test` |
 
 ## Layout
 
@@ -56,15 +54,15 @@ Other: `WeatherNotice`, `ActivityLog`.
 ## Interfaces
 
 - Pages: see the routes in `SPEC.md`. Friendly lowercase routes.
-- JSON under `/api` keeps the shapes the map screens already use: `GET /api/reports?cell=`, `GET /api/reports/{id}`, `POST /api/reports/{id}/votes`, `GET /api/weather?cell=`, `GET /api/stations/{slug}/status`, `GET /api/mapathons/{id}`, and the Hatid endpoints (`/api/hatid…`). Writes need the antiforgery header `RequestVerificationToken`. Errors are RFC 9457 problem details.
+- JSON under `/api` is for the map screens: `GET /api/reports?cell=`, `GET /api/reports/{id}`, `POST /api/reports/{id}/votes`, `GET /api/weather?cell=`, `GET /api/stations/{slug}/status`, `GET /api/mapathons/{id}`, and the Hatid endpoints (`/api/hatid…`). Writes need the antiforgery header `RequestVerificationToken`. Errors are RFC 9457 problem details.
 - Page to map screen: `<script type="application/json" id="landas-context">` holds the user, language, theme, active walking needs, saved places and antiforgery token. Map screens mount on `<div data-landas-screen="home|plan|go|pick|area|view" data-props='{…}'>`.
 
 ## Decisions
 
-- **Route finding stays in the browser.** It is finished, tested and private. The server owns accounts, reports, repairs, mapathons and sharing.
+- **Route finding runs in the browser.** It keeps a walker's trip private and works without a signal. The server owns accounts, reports, repairs, mapathons and sharing.
 - **No repository layer over EF Core.** `DbContext` already is one; services keep the rules testable.
 - **Sign-in is username and password, with optional passkeys.** No email is collected.
-- **Branches:** `main` is protected by checks. Each feature has its own `feature/*` branch and pull request.
+- **Branches:** work goes through a branch and a pull request. See `CONTRIBUTING.md`.
 
 ## Dependencies
 
