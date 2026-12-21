@@ -55,14 +55,15 @@ export function PartMap({ center, zoom, label, onMap, onFail, children }: {
   );
 }
 
-/** Shown in the map's place when this device cannot draw it. */
-export function NoMap({ children }: { children: ReactNode }) {
+/** Shown in the map's place when it could not be loaded or drawn. */
+export function NoMap({ onRetry, children }: { onRetry: () => void; children: ReactNode }) {
   return (
     <div className="ls-notice" role="status">
       <Icon name="map" />
       <div>
         <b>{m.part_nomap_title()}</b>
         <p>{children}</p>
+        <button type="button" className="ls-btn ls-btn-secondary part-retry" onClick={onRetry}>{m.map_load_error_button()}</button>
       </div>
     </div>
   );

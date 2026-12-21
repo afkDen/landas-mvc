@@ -39,4 +39,5 @@
 .part-corners li { display: flex; align-items: center; }
 .part-corners .ls-chip { min-height: var(--tap); }
 [data-map-id].is-on { background: var(--tayum-soft); }
+.part-retry { margin-top: var(--s3); }
 .part-zoom span { font-size: 1.5rem; font-weight: 700; line-height: 1; }
