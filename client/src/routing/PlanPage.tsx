@@ -1,11 +1,13 @@
+import { usePageTitle } from '../app/page-title';
 import { useCallback, useId, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, redirect, useNavigate, type LoaderFunctionArgs } from 'react-router';
 import { activeProfileName, activeProfile } from '../app/active-profile';
 import { pages } from '../app/nav';
 import { readyAlerts } from '../guidance/ready';
 import { m } from '../i18n';
 import { formatClock, formatDayMonth, formatWalkTime } from '../i18n/format';
 import { WalkModeNote } from '../modes/WalkModeNote';
+import { placeFromQuery } from '../places/links';
 import { recordRecentTrip } from '../places/saved-places';
 import { profileIcon } from '../profiles/icons';
 import { Icon } from '../ui/Icon';
@@ -28,6 +30,16 @@ import { usePlan, type Plan } from './use-plan';
 import './walk.css';
 
 type View = 'plan' | 'why' | keyof Places;
+
+/** `/plan?to=…` plans a walk to the place in the link. The address is then plain again, so a reload keeps later changes. */
+export function loader({ request }: LoaderFunctionArgs) {
+  const query = new URL(request.url).searchParams;
+  const place = placeFromQuery(query.get('to') ?? '', query);
+  if (!place?.id) return null;
+  trip.places = { from: trip.places.from, to: { ...place, area: place.area ?? '', fromDevice: false, approx: false } };
+  delete trip.walk;
+  return redirect('/plan');
+}
 
 export function Component() {
   const profile = activeProfile();
@@ -90,6 +102,7 @@ function Planner({ profile }: { profile: Profile }) {
   };
 
   const title = m.walk_to({ place: to?.name ?? '' });
+  usePageTitle(to && title);
   const body = editing ? (
     <StopEditor key={editing} side={editing} plan={plan} done={() => show('plan')} picking={picking} setPicking={pick} spot={spot} noMap={noMap} />
   ) : view === 'why' && route ? (

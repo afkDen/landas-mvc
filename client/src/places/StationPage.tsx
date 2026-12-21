@@ -4,6 +4,7 @@ import { ApiError, api } from '../app/api';
 import { pageContext } from '../app/context';
 import { pages } from '../app/nav';
 import { Disclosure } from '../ui/Disclosure';
+import { usePageTitle } from '../app/page-title';
 import { useDisplay } from '../app/display';
 import { m } from '../i18n';
 import { formatClock, formatDayMonth, formatLongDate, formatMonthYear } from '../i18n/format';
@@ -154,6 +155,7 @@ export function Component() {
     if (station) drawMarks(map, { at: station, glyph: 'station', station }, { theme: resolved, highContrast });
   }, clearMarks, [station, resolved, highContrast]);
 
+  usePageTitle(station?.name);
   useTitleFocus(!!station, 'plc-title');
 
   if (!station) {

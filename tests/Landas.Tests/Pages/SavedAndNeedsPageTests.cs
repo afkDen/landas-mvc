@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Landas.Tests.Support;
 using Landas.Web.Models.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -240,5 +241,31 @@ public class SavedAndNeedsPageTests : DatabaseTest
 
         // Assert
         Assert.That(codes, Is.All.EqualTo(HttpStatusCode.NotFound));
+    }
+
+    [Test]
+    public async Task The_map_starts_with_the_walkers_own_places_and_needs()
+    {
+        // Arrange
+        var (browser, _) = await SignInAsync();
+        using var signedIn = browser;
+        using var saved = await browser.PostFormAsync("/saved/create", "/saved/create",
+            ("Name", "Bahay </script>"), ("Latitude", "14.5764"), ("Longitude", "120.9840"), ("Kind", "pin"), ("UseAs", "home"));
+        using var chosen = await browser.PostFormAsync("/needs", "/needs/ready/Wheelchair");
+
+        // Act
+        var html = await browser.GetStringAsync("/");
+        var block = html.Split("id=\"landas-context\">")[1].Split("</script>")[0];
+        var context = JsonSerializer.Deserialize<JsonElement>(block);
+
+        // Assert
+        var home = context.GetProperty("savedPlaces")[0];
+        Assert.Multiple(() =>
+        {
+            Assert.That(home.GetProperty("name").GetString(), Is.EqualTo("Bahay </script>"));
+            Assert.That(home.GetProperty("shortcut").GetString(), Is.EqualTo("home"));
+            Assert.That(context.GetProperty("needs").GetProperty("base").GetString(), Is.EqualTo("wheelchair"));
+            Assert.That(context.GetProperty("needs").GetProperty("own").ValueKind, Is.EqualTo(JsonValueKind.Null));
+        });
     }
 }

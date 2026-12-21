@@ -48,7 +48,7 @@ export function WalkOptions({ alerts, feedback, say, sharing, pocket, close, cha
       <div className="guide-more-body">
         <header>
           <h2 className="ls-section-title" id="guide-more-title">{m.walk_more_title()}</h2>
-          <button type="button" className="btn-icon-quiet" aria-label={m.app_icon_close_aria()} onClick={close}>
+          <button type="button" className="btn btn-icon-quiet" aria-label={m.app_icon_close_aria()} onClick={close}>
             <Icon name="close" />
           </button>
         </header>

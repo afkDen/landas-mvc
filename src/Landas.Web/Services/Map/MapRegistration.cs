@@ -6,12 +6,11 @@ namespace Landas.Web.Services.Map;
 public static class MapRegistration
 {
     /// <summary>
-    /// Services behind the map screens. Register an <see cref="IWalkerChoices"/> or <see cref="IAreaNoticeSource"/>
-    /// before this call to replace the empty one.
+    /// Services behind the map screens. Register an <see cref="IAreaNoticeSource"/> before this call to
+    /// replace the empty one.
     /// </summary>
     public static IServiceCollection AddLandasMap(this IServiceCollection services)
     {
-        services.TryAddScoped<IWalkerChoices, NoWalkerChoices>();
         services.TryAddScoped<IAreaNoticeSource, NoAreaNotices>();
         services.AddScoped<IMapContextBuilder, MapContextBuilder>();
         services.AddMemoryCache();

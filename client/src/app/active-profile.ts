@@ -23,7 +23,8 @@ function onDevice(): { id: string; saved: Saved[] } | null {
 
 function find(): { profile: Profile; name?: string } {
   const account = pageContext().needs;
-  if (isSaved(account)) return { profile: buildProfile(account), name: account.name };
+  if (isSaved(account?.own)) return { profile: buildProfile(account.own), name: account.own.name };
+  if (isBase(account?.base)) return { profile: BASE_PROFILES[account.base] };
   const kept = onDevice();
   const own = kept?.saved.find((s) => s.id === kept.id);
   if (own) return { profile: buildProfile(own), name: own.name };

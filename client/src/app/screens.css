@@ -1,5 +1,7 @@
 /* What the map screens need beyond the shared layout: its colours, parts and frame come from wwwroot/css. */
 
+:is([data-landas-screen='home'], [data-landas-screen='plan'], [data-landas-screen='go']) { height: 100%; }
+
 /* Before the screen has arrived: plain land, and on a first visit the picture of the map's first view. */
 .map-first { position: absolute; inset: 0; background: var(--map-land); }
 html.first-view .map-first { background: var(--first-view) 50% / 480px 480px no-repeat, var(--map-land); }

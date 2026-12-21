@@ -52,7 +52,7 @@ export function MapOptions({ id, choice, sky, modes, profile, night, lamps, fitS
     }}>
       <div className="card-head">
         <h2 id={`${id}-t`} ref={heading} tabIndex={-1}>{m.find_layers_title()}</h2>
-        <button type="button" className="btn-icon-quiet" aria-label={m.find_layers_close()} onClick={onClose}><Icon name="close" /></button>
+        <button type="button" className="btn btn-icon-quiet" aria-label={m.find_layers_close()} onClick={onClose}><Icon name="close" /></button>
       </div>
       <fieldset className="layers-group">
         <legend>{m.find_layers_show()}</legend>

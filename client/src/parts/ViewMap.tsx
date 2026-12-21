@@ -1,12 +1,10 @@
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../app/api';
-import { useDisplay } from '../app/display';
 import { m } from '../i18n';
-import { useMapLayers } from '../map/layers';
 import { prefersReducedMotion } from '../map/motion';
 import { START } from '../map/start';
-import { boundsOf, clearMarks, drawMarks, markLayers } from './marks';
+import { boundsOf, markLayers, useMarks } from './marks';
 import { NoMap, PartMap } from './PartMap';
 import type { PartProps } from './part';
 
@@ -39,7 +37,6 @@ export default function ViewMap({ props }: PartProps) {
   const [chosen, setChosen] = useState<string | null>(null);
   const [map, setMap] = useState<MapLibreMap | null>(null);
   const [noMap, setNoMap] = useState(false);
-  const { resolved, highContrast } = useDisplay();
   const url = typeof props.url === 'string' ? props.url : null;
 
   useEffect(() => {
@@ -62,7 +59,7 @@ export default function ViewMap({ props }: PartProps) {
       geometry: item.geometry ?? { type: 'Point', coordinates: [item.lng!, item.lat!] },
     })),
   }), [items, chosen]);
-  useMapLayers(LAYER, (live, before) => drawMarks(live, LAYER, data, before), (live) => clearMarks(live, LAYER), [data, resolved, highContrast]);
+  useMarks(map, LAYER, data);
 
   const show = useCallback((id?: string, animate = !prefersReducedMotion()) => {
     const bounds = boundsOf({ type: 'FeatureCollection', features: data.features.filter((f) => !id || f.properties?.id === id) });

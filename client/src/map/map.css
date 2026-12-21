@@ -41,12 +41,12 @@
 .home-map[data-waiting] .maplibregl-control-container { visibility: hidden; }
 
 /* map credit: the one data-source name on walker screens, required by the ODbL */
-.home .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib {
+:is(.home, .part-map) .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib {
   margin: 0; padding: 0 var(--s2); border-radius: var(--r-sm) 0 0 0; background: var(--panel); color: var(--ink-2);
   font: 400 var(--fs-cap)/1.35 var(--font-ui);
 }
-.home .maplibregl-ctrl-attrib a { display: inline-flex; align-items: center; min-height: 32px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 0.2em; }
-.home .maplibregl-ctrl-attrib-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s1); }
+:is(.home, .part-map) .maplibregl-ctrl-attrib a { display: inline-flex; align-items: center; min-height: 32px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 0.2em; }
+:is(.home, .part-map) .maplibregl-ctrl-attrib-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s1); }
 @media (max-width: 1023.98px) {
   /* The map (and the country preview) end at the sheet's top edge, tucked under its rounded corners: the map's centre,
      a shared link's place and a flight's end all land where the walker can see them. MapLibre resizes once per rest

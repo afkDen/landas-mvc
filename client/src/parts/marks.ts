@@ -1,16 +1,14 @@
 /** Points, lines and areas drawn over the street map, in the colours of the page's theme. */
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
+import { useEffect, useRef } from 'react';
+import { firstLabelLayer } from '../map/layers';
 import { normaliseColor } from '../map/palette';
 
 const token = (name: string) => normaliseColor(getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim());
 
 /** `tone` of a feature: `plain` (blue), `warn` (amber) or `ok` (green). `on` marks the chosen one. */
-export function drawMarks(map: MapLibreMap, id: string, data: GeoJSON.FeatureCollection, before?: string): void {
-  const source = map.getSource<GeoJSONSource>(id);
-  if (source) {
-    source.setData(data);
-    return;
-  }
+function drawMarks(map: MapLibreMap, id: string, data: GeoJSON.FeatureCollection): void {
+  const before = firstLabelLayer(map);
   const tone = ['match', ['get', 'tone'], 'warn', token('luyang'), 'ok', token('jade'), token('tayum')] as ExpressionSpecification;
   const on = (yes: number, no: number) => ['case', ['boolean', ['get', 'on'], false], yes, no] as ExpressionSpecification;
   const round = { 'line-cap': 'round', 'line-join': 'round' } as const;
@@ -27,11 +25,6 @@ export function drawMarks(map: MapLibreMap, id: string, data: GeoJSON.FeatureCol
 /** Everything that can be tapped, points first. */
 export const markLayers = (id: string) => [`${id}-point`, `${id}-line`, `${id}-fill`];
 
-export function clearMarks(map: MapLibreMap, id: string): void {
-  for (const layer of [`${id}-edge`, ...markLayers(id)]) if (map.getLayer(layer)) map.removeLayer(layer);
-  if (map.getSource(id)) map.removeSource(id);
-}
-
 /** The box around every coordinate, or null when there are none. */
 export function boundsOf(data: GeoJSON.FeatureCollection): [[number, number], [number, number]] | null {
   let [west, south, east, north] = [Infinity, Infinity, -Infinity, -Infinity];
@@ -44,4 +37,26 @@ export function boundsOf(data: GeoJSON.FeatureCollection): [[number, number], [n
   };
   for (const { geometry } of data.features) if ('coordinates' in geometry) visit(geometry.coordinates);
   return west === Infinity ? null : [[west, south], [east, north]];
+}
+
+/**
+ * Keeps marks on one map. Every part draws on its own map, so a page may hold several. A change of theme replaces the
+ * map's style and drops the marks, so they are put back once the map rests.
+ */
+export function useMarks(map: MapLibreMap | null, id: string, data: GeoJSON.FeatureCollection | null): void {
+  const latest = useRef(data);
+  useEffect(() => {
+    latest.current = data;
+    const source = map?.getSource<GeoJSONSource>(id);
+    if (source && data) source.setData(data);
+  }, [map, id, data]);
+  useEffect(() => {
+    if (!map) return;
+    const put = () => {
+      if (latest.current && !map.getSource(id)) drawMarks(map, id, latest.current);
+    };
+    if (map.isStyleLoaded()) put();
+    map.on('idle', put);
+    return () => void map.off('idle', put);
+  }, [map, id]);
 }

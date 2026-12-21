@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { activeProfile } from '../app/active-profile';
+import { usePageTitle } from '../app/page-title';
 import { getDisplay } from '../app/display';
 import { m, useLocale } from '../i18n';
 import { trip } from '../routing/trip';
@@ -32,6 +33,7 @@ export function Component() {
 function Guided({ walk }: { walk: Walk }) {
   const navigate = useNavigate();
   const locale = useLocale();
+  usePageTitle(m.walk_to({ place: walk.to.name }));
   // Directions use recorded clips in English and none in Filipino, until the walker tests a voice.
   const [feedback, say] = useState(() =>
     !getDisplay().voice ? '' : locale === 'fil' ? m.guide_fil_no_voice() : m.guide_clips());

@@ -19,6 +19,16 @@ import { localized } from './i18n/reactive';
 import { onModes } from './modes/store';
 import type { PartProps } from './parts/part';
 
+/** Planning and walking have their own Back button, so the phone's bottom bar makes room, as `HideNav` does in Razor. */
+function Frame() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const shell = document.querySelector<HTMLElement>('.shell');
+    if (shell) shell.dataset.nav = isMapRoute(pathname) ? 'shown' : 'hidden';
+  }, [pathname]);
+  return <Outlet />;
+}
+
 /** Any address that is not a map screen belongs to the server. */
 function ToServer() {
   const { pathname, search, hash } = useLocation();
@@ -28,7 +38,7 @@ function ToServer() {
 
 const routes: RouteObject[] = [
   {
-    element: <Outlet />,
+    element: <Frame />,
     errorElement: <ErrorPage />,
     HydrateFallback: LoadingFallback,
     children: [

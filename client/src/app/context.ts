@@ -14,8 +14,8 @@ export interface PageContext {
   user: { name: string } | null;
   language: 'en' | 'fil' | null;
   theme: 'auto' | 'light' | 'dark' | 'night' | null;
-  /** The walking needs in use on this account, or null when none are saved. active-profile.ts checks them. */
-  needs: unknown;
+  /** The walking needs in use on this account: a ready-made set, or `own` limits. active-profile.ts checks them. */
+  needs: { base: unknown; own: unknown } | null;
   savedPlaces: ServerPlace[];
   /** Sent back with every write, so the server knows the request came from this page. */
   antiforgeryToken: string;

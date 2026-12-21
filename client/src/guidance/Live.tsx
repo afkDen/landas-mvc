@@ -268,7 +268,7 @@ export function Live({ walk, alerts, feedback, say, end, finish }: {
       {quietFeedback && (
         <div className="guide-note">
           <p role="status">{feedback}</p>
-          <button type="button" className="btn-icon-quiet" aria-label={m.app_icon_close_aria()} onClick={() => say('')}>
+          <button type="button" className="btn btn-icon-quiet" aria-label={m.app_icon_close_aria()} onClick={() => say('')}>
             <Icon name="close" />
           </button>
         </div>

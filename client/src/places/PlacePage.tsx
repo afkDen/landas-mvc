@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { Disclosure } from '../ui/Disclosure';
+import { usePageTitle } from '../app/page-title';
 import { useDisplay } from '../app/display';
 import { m } from '../i18n';
 import { formatLongDate } from '../i18n/format';
@@ -105,6 +106,7 @@ export function Component() {
   const from = useMemo(() => (lon !== undefined && lat !== undefined ? { lon, lat } : null), [lon, lat]);
   const times = useWalkTimes(doors, from);
 
+  usePageTitle(place?.name);
   useTitleFocus(!!place && !station, 'plc-title');
 
   if (station) return <Navigate to={`/station/${station}`} replace />;

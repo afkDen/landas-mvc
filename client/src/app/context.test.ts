@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest';
 import { readContext } from './context';
 
-const needs = {
+const own = {
   id: 'custom:1', name: 'My chair', base: 'wheelchair', missingData: 'cautious',
   limits: { maxInclinePermille: 60, minWidthCm: 90, maxKerbMm: 20, stairsAllowed: false, speedMps: 0.9 },
 };
+const needs = { base: 'wheelchair', own };
 
 test('reads what the page says about this visit', () => {
   const context = readContext(JSON.stringify({ user: { name: 'ana' }, language: 'fil', theme: 'dark', needs, savedPlaces: [], antiforgeryToken: 'abc' }));

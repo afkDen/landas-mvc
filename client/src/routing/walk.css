@@ -1,7 +1,4 @@
-/* Planning and walking: the map screens after home. Both fill the window under the
-   offline line and the sharing line, whatever height those take, so nothing pinned to an edge is ever covered. */
-.shell:has(.walk-shell) { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-.shell:has(.walk-shell) .app-main { flex: 1; min-height: 0; }
+/* Planning and walking: the map screens after home. */
 .walk-shell.map-shell { height: 100%; }
 .walk-shell .ls-panel { height: auto; }
 .walk-map-live { position: absolute; inset: 0; }

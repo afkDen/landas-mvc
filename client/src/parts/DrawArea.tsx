@@ -1,13 +1,11 @@
 import type { LngLat, Map as MapLibreMap, MapLayerMouseEvent, MapLayerTouchEvent, MapMouseEvent } from 'maplibre-gl';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
-import { useDisplay } from '../app/display';
 import { m } from '../i18n';
-import { useMapLayers } from '../map/layers';
 import { prefersReducedMotion } from '../map/motion';
 import { START } from '../map/start';
 import { Icon } from '../ui/Icon';
 import { ARROWS } from './keys';
-import { boundsOf, clearMarks, drawMarks } from './marks';
+import { boundsOf, useMarks } from './marks';
 import { NoMap, PartMap } from './PartMap';
 import { field, fill, spotProp, type PartProps } from './part';
 import { box, MAX_CORNERS, problemWith, readArea, squareKm, writeArea, type Corner } from './shape';
@@ -32,7 +30,6 @@ export default function DrawArea({ props, host }: PartProps) {
   const [said, setSaid] = useState('');
   const [map, setMap] = useState<MapLibreMap | null>(null);
   const [noMap, setNoMap] = useState(false);
-  const { resolved, highContrast } = useDisplay();
   const listId = useId();
   const corners = steps.at(-1)!;
   const problem = problemWith(corners, typeof props.maxKm2 === 'number' ? props.maxKm2 : 100);
@@ -61,10 +58,9 @@ export default function DrawArea({ props, host }: PartProps) {
       ],
     };
   }, [corners, chosen, problem]);
-  useMapLayers(OUTLINE, (live, before) => {
-    if (outline) drawMarks(live, OUTLINE, collection(outline, { tone: 'ok' }), before);
-  }, (live) => clearMarks(live, OUTLINE), [resolved, highContrast]);
-  useMapLayers(LAYER, (live, before) => drawMarks(live, LAYER, drawing, before), (live) => clearMarks(live, LAYER), [drawing, resolved, highContrast]);
+  const around = useMemo(() => (outline ? collection(outline, { tone: 'ok' }) : null), [outline]);
+  useMarks(map, OUTLINE, around);
+  useMarks(map, LAYER, drawing);
 
   // The saved area, or the one the page names, is in view from the start.
   useEffect(() => {
@@ -168,7 +164,7 @@ export default function DrawArea({ props, host }: PartProps) {
                 <button type="button" className={index === chosen ? 'ls-chip is-on' : 'ls-chip'} aria-pressed={index === chosen} onClick={() => choose(index)} onKeyDown={(e) => nudge(index, e)}>
                   {m.part_area_corner({ number: index + 1 })}
                 </button>
-                <button type="button" className="btn-icon-quiet" aria-label={m.part_area_remove({ number: index + 1 })} onClick={() => remove(index)}><Icon name="close" /></button>
+                <button type="button" className="btn btn-icon-quiet" aria-label={m.part_area_remove({ number: index + 1 })} onClick={() => remove(index)}><Icon name="close" /></button>
               </li>
             ))}
           </ul>
