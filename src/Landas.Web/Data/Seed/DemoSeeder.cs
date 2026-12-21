@@ -134,12 +134,24 @@ public class DemoSeeder(
             Passing("light_out", ReportStatus.Unconfirmed, 120.9835, 14.5746, "dark corner")
         ];
         reports.ForEach(r => r.ReporterId = reporterId);
+        noRamp.Votes = await DemoAnswersAsync(cancellationToken);
         db.Reports.AddRange(reports);
         db.Repairs.AddRange(
             DemoRepair(noRamp, RepairStatus.Registered, officerId),
             DemoRepair(broken, RepairStatus.Scheduled, officerId),
             DemoRepair(repaired, RepairStatus.Resolved, officerId));
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Four people who say a problem is still there. With its reporter that is enough for a busy area.</summary>
+    private async Task<List<ReportVote>> DemoAnswersAsync(CancellationToken cancellationToken)
+    {
+        string[] names = ["demo_helper", "demo_moderator", "demo_venue", "demo_organizer"];
+        var people = await db.Users.Where(u => names.Contains(u.UserName)).Select(u => u.Id).ToListAsync(cancellationToken);
+        return [.. people.Select(id => new ReportVote
+        {
+            UserId = id, Kind = VoteKind.StillThere, Weight = 1, CreatedAt = time.GetUtcNow().AddDays(-15)
+        })];
     }
 
     /// <summary>A permanent problem, first seen some days ago.</summary>
