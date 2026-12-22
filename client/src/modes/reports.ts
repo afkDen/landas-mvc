@@ -173,7 +173,7 @@ function vertexBefore(flat: number[], along: number): number {
   let acc = 0;
   for (let i = 0; i + 3 < flat.length; i += 2) {
     const seg = distE7(flat[i] as number, flat[i + 1] as number, flat[i + 2] as number, flat[i + 3] as number);
-    if (acc + seg >= along) return i / 2;
+    if (acc + seg > along) return i / 2;
     acc += seg;
   }
   return Math.max(0, flat.length / 2 - 1);

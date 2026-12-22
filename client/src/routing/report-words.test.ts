@@ -90,4 +90,27 @@ describe('routeReportWarnings', () => {
     expect(routeReportWarnings(route, curbReport, BASE_PROFILES.standard)).toEqual([]);
     expect(routeReportWarnings(route, curbReport, BASE_PROFILES.wheelchair)).toHaveLength(1);
   });
+
+  test('attributes boundary, start, end, and duplicate-vertex reports to the right street', () => {
+    const atBoundary = routeReportWarnings(route, [report('r-edge', 'blocked_sidewalk', 120.9815, 14.5800)], BASE_PROFILES.standard);
+    expect(atBoundary[0]).toContain('Pedro Gil Street');
+
+    const atStart = routeReportWarnings(route, [report('r-start', 'blocked_sidewalk', 120.9800, 14.5800)], BASE_PROFILES.standard);
+    expect(atStart[0]).toContain('Taft Avenue');
+
+    const atEnd = routeReportWarnings(route, [report('r-end', 'blocked_sidewalk', 120.9820, 14.5800)], BASE_PROFILES.standard);
+    expect(atEnd[0]).toContain('Pedro Gil Street');
+
+    const withDup = {
+      geometry: [
+        [120.9800, 14.5800] as [number, number],
+        [120.9800, 14.5800] as [number, number],
+        [120.9805, 14.5800] as [number, number],
+        [120.9810, 14.5800] as [number, number],
+      ],
+      steps: [step('Taft Avenue', 0), step('Pedro Gil Street', 2)],
+    };
+    const dupBoundary = routeReportWarnings(withDup, [report('r-dup', 'blocked_sidewalk', 120.9805, 14.5800)], BASE_PROFILES.standard);
+    expect(dupBoundary[0]).toContain('Pedro Gil Street');
+  });
 });
