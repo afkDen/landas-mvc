@@ -16,7 +16,20 @@ public class MapathonShapeTests
         Assert.That(result.Value.EnvelopeInternal.Width, Is.EqualTo(0.004).Within(1e-9));
     }
 
+    [TestCase(120.99, 14.57, 121.01, 14.58)]
+    [TestCase(120.98, 14.57, 120.9804, 14.5705)]
+    public void A_box_exactly_at_either_size_limit_is_allowed(double west, double south, double east, double north)
+    {
+        // Act
+        var result = MapathonShape.FromBox(west, south, east, north);
+
+        // Assert
+        Assert.That(result.Succeeded, Is.True);
+    }
+
     [TestCase(120.0, 14.0, 120.05, 14.05, "mapathon_error_shape_wide")]
+    [TestCase(120.99, 14.57, 121.010001, 14.58, "mapathon_error_shape_wide")]
+    [TestCase(120.98, 14.57, 120.9804, 14.570499, "mapathon_error_shape_small")]
     [TestCase(120.98, 14.57, 120.9802, 14.5702, "mapathon_error_shape_small")]
     [TestCase(0.0, 0.0, 0.01, 0.01, "mapathon_error_shape_place")]
     [TestCase(120.98, 14.57, 120.98, 14.58, "mapathon_error_shape_crossed")]
