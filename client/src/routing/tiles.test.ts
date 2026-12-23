@@ -1,5 +1,8 @@
-import { describe, expect, test } from 'vitest';
-import { findTile, parseTileIndex, tileOf } from './tiles';
+import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+import { describe, expect, test, vi } from 'vitest';
+import { FileTileSource } from './testing/file-source';
+import { findTile, parseTileIndex, TileStore, tileOf } from './tiles';
 
 describe('graph tile lookup', () => {
   test('reads a base tile without treating its byte and feature counts as part of the key', () => {
@@ -29,5 +32,42 @@ describe('graph tile lookup', () => {
   test('rejects an unrelated index or a missing tile list', () => {
     expect(() => parseTileIndex({ format: 'other', tiles: [] })).toThrow(/tile index/);
     expect(() => parseTileIndex({ format: 'landas-graph' })).toThrow(/tile index/);
+  });
+});
+
+const cebu = fileURLToPath(new URL('../../tests/fixtures/routing/cebu', import.meta.url));
+const north = '12/3457/1929';
+const south = '12/3457/1930';
+
+describe('graph tile loading', () => {
+  test('shares one download and one decoded tile between simultaneous requests', async () => {
+    const source = new FileTileSource(cebu);
+    const read = vi.spyOn(source, 'tile');
+    const store = new TileStore(source);
+    const [first, second] = await Promise.all([store.get(north), store.get(north)]);
+
+    expect(second).toBe(first);
+    expect(await store.get(north)).toBe(first);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(store.stats.fetched).toBe(1);
+  });
+
+  test('also loads a tile when the server already removed the gzip layer', async () => {
+    const source = new FileTileSource(cebu);
+    const body = gunzipSync(await source.tile(12, 3457, 1929));
+    vi.spyOn(source, 'tile').mockResolvedValueOnce(body);
+    const { g } = await new TileStore(source).get(north);
+    expect([g.z, g.x, g.y]).toEqual([12, 3457, 1929]);
+    expect(g.edgeFrom).toHaveLength(1);
+  });
+
+  test('leaves a failed tile out of the cache so the next request can retry', async () => {
+    const source = new FileTileSource(cebu);
+    const read = vi.spyOn(source, 'tile').mockRejectedValueOnce(new Error('offline'));
+    const store = new TileStore(source);
+    await expect(store.get(south)).rejects.toThrow('offline');
+    expect(store.size).toBe(0);
+    expect((await store.get(south)).key).toBe(south);
+    expect(read).toHaveBeenCalledTimes(2);
   });
 });
