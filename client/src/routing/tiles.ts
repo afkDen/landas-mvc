@@ -165,7 +165,10 @@ export class TileStore {
   ) {}
 
   index(): Promise<TileIndex> {
-    this.indexP ??= this.source.index().then(parseTileIndex);
+    this.indexP ??= this.source.index().then(parseTileIndex).catch((error) => {
+      this.indexP = null;
+      throw error;
+    });
     return this.indexP;
   }
 

@@ -40,6 +40,26 @@ const north = '12/3457/1929';
 const south = '12/3457/1930';
 
 describe('graph tile loading', () => {
+  test('retries a failed index download and shares the successful result across lookups', async () => {
+    const source = new FileTileSource(cebu);
+    const read = vi.spyOn(source, 'index').mockRejectedValueOnce(new Error('offline'));
+    const store = new TileStore(source);
+
+    await expect(store.has(north)).rejects.toThrow('offline');
+    const lookups = await Promise.all([store.has(north), store.tileKeyAt(123.9, 10.3)]);
+    expect(lookups).toEqual([true, south]);
+    expect(await store.has(south)).toBe(true);
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  test('does not cache an index that failed to parse', async () => {
+    const source = new FileTileSource(cebu);
+    vi.spyOn(source, 'index').mockResolvedValueOnce({});
+    const store = new TileStore(source);
+    await expect(store.index()).rejects.toThrow(/tile index/);
+    expect(await store.has(north)).toBe(true);
+  });
+
   test('shares one download and one decoded tile between simultaneous requests', async () => {
     const source = new FileTileSource(cebu);
     const read = vi.spyOn(source, 'tile');
