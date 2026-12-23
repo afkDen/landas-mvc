@@ -34,8 +34,7 @@ def kind_of(tags) -> str | None:
     if amenity == "taxi" and ("tricycle" in (g("taxi") or "").lower() or "tricycle" in (g("name") or "").lower()):
         return "terminal"
     if highway == "bus_stop" or amenity == "jeepney_stop" or (
-            pt == "platform" and not railway and g("train") is None and g("subway") is None
-            and g("light_rail") is None):
+            pt == "platform" and not railway and not any(_yes(g(m)) for m in RAIL)):
         name = (g("name") or "").lower()
         if amenity == "jeepney_stop" or _yes(g("share_taxi")) or _yes(g("jeepney")) or "jeep" in name \
                 or " uv" in f" {name}" or _yes(g("minibus")):

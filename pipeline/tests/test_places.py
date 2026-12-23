@@ -46,6 +46,12 @@ def test_kinds_are_plain_and_never_guessed():
     assert covered({"shelter": "yes"}, "bus_stop") is True
 
 
+def test_platforms_use_the_rail_tag_value_when_classifying_bus_stops():
+    assert kind_of({"public_transport": "platform", "monorail": "yes"}) is None
+    assert kind_of({"public_transport": "platform", "tram": "yes"}) is None
+    assert kind_of({"public_transport": "platform", "bus": "yes", "train": "no"}) == "bus_stop"
+
+
 def test_build_writes_a_small_columnar_file():
     OUT.mkdir(parents=True, exist_ok=True)
     opl = OUT / "fixture.opl"
