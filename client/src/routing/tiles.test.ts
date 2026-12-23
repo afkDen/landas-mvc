@@ -91,3 +91,30 @@ describe('graph tile loading', () => {
     expect(read).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('graph tile eviction', () => {
+  test('keeps both sides of a crossing available until the search releases them', async () => {
+    const store = new TileStore(new FileTileSource(cebu), 1);
+    const first = await store.get(north);
+    const second = await store.get(south);
+    expect(store.bySlotId(first.slot)).toBe(first);
+    expect(store.bySlotId(second.slot)).toBe(second);
+
+    store.unpinAll();
+    expect(store.size).toBe(1);
+    expect(store.peek(north)).toBeUndefined();
+    expect(() => store.bySlotId(first.slot)).toThrow(/not loaded/);
+    expect(store.peek(south)).toBe(second);
+  });
+
+  test('keeps the most recently used tile even when it was loaded first', async () => {
+    const store = new TileStore(new FileTileSource(cebu), 1);
+    const first = await store.get(north);
+    await store.get(south);
+    await store.get(north);
+    store.unpinAll();
+
+    expect(store.peek(north)).toBe(first);
+    expect(store.peek(south)).toBeUndefined();
+  });
+});

@@ -202,9 +202,7 @@ export class TileStore {
       p = this.load(key, signal).finally(() => this.loading.delete(key));
       this.loading.set(key, p);
     }
-    const t = await p;
-    this.pinned.add(key);
-    return t;
+    return p;
   }
 
   /** True when the index lists the tile (never fetch tiles that are not listed). */
@@ -233,6 +231,8 @@ export class TileStore {
     this.stats.decodeMs += performance.now() - t0;
     this.loaded.set(key, t);
     this.bySlot.set(slot, t);
+    // The search needs this tile even when every older tile is pinned.
+    this.pinned.add(key);
     this.evict();
     return t;
   }
