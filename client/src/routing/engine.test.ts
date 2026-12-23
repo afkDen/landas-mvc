@@ -265,6 +265,22 @@ describe('golden cases: stairs', () => {
     });
 });
 
+test('can repeat a walk across the Cebu tile boundary after one tile was evicted', async () => {
+  const store = new TileStore(new FileTileSource(`${FIXTURES}cebu`), 1);
+  const router = new RoutingEngine(store);
+  // Don Mariano Cui Street crosses the boundary before it meets the sidewalk.
+  const request = {
+    from: { lon: 123.8897968, lat: 10.3158062 },
+    to: { lon: 123.8910872, lat: 10.3107737 },
+    profile: BASE_PROFILES.standard,
+  };
+  const first = await router.route(request);
+  expect(first.routes.length).toBeGreaterThan(0);
+  expect(store.size).toBe(1);
+  const again = await router.route(request);
+  expect(again.routes[0]?.geometry).toEqual(first.routes[0]!.geometry);
+});
+
 describe('no route', () => {
   test.each([['Malate–Ermita', CASES.malateOnlyStairs], ['Cebu', CASES.cebuOnlyStairs]])(
     '%s: only stairs connect the two places: names the stairs and the closest reachable point', async (_n, c) => {

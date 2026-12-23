@@ -165,7 +165,10 @@ export class TileStore {
   ) {}
 
   index(): Promise<TileIndex> {
-    this.indexP ??= this.source.index().then(parseTileIndex);
+    this.indexP ??= this.source.index().then(parseTileIndex).catch((error) => {
+      this.indexP = null;
+      throw error;
+    });
     return this.indexP;
   }
 
@@ -173,10 +176,10 @@ export class TileStore {
     return findTile(await this.index(), lon, lat);
   }
 
-  /** Synchronous access for the search loop; undefined if not loaded yet. */
-  peek(key: string): LoadedTile | undefined {
-    const t = this.loaded.get(key);
-    if (t) this.pinned.add(key);
+  /** Pin a tile by key or by a previously resolved node's slot, if still loaded. */
+  peek(keyOrSlot: string | number): LoadedTile | undefined {
+    const t = typeof keyOrSlot === 'number' ? this.bySlot.get(keyOrSlot) : this.loaded.get(keyOrSlot);
+    if (t) this.pinned.add(t.key);
     return t;
   }
 
@@ -199,9 +202,7 @@ export class TileStore {
       p = this.load(key, signal).finally(() => this.loading.delete(key));
       this.loading.set(key, p);
     }
-    const t = await p;
-    this.pinned.add(key);
-    return t;
+    return p;
   }
 
   /** True when the index lists the tile (never fetch tiles that are not listed). */
@@ -230,6 +231,8 @@ export class TileStore {
     this.stats.decodeMs += performance.now() - t0;
     this.loaded.set(key, t);
     this.bySlot.set(slot, t);
+    // The search needs this tile even when every older tile is pinned.
+    this.pinned.add(key);
     this.evict();
     return t;
   }
