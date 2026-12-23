@@ -160,13 +160,11 @@ def _ambiguous_unitless(v: str) -> str:
 
 
 def kerb_mm_ok(v: str) -> str:
-    return all_of(f"!{_ambiguous_unitless(v)}",
-                  any_of(let(raw_cm(v), "cm", "cm > 0.0 && cm <= 10000.0 && int(cm + 0.5) * 10 <= 2000"),
-                         f"({v}.trim() in [\"0\", \"0.0\", \"0 cm\", \"0cm\"])"))
+    return all_of(f"!{_ambiguous_unitless(v)}", let(raw_cm(v), "cm", "cm >= 0.0 && cm <= 200.0"))
 
 
 def kerb_mm(v: str) -> str:
-    return ternary((length_ok(v), f"{length_cm(v)} * 10"), default="0")
+    return let(raw_cm(v), "cm", "int(cm * 10.0 + 0.5)")
 
 
 RE_PCT = r"^\s*[+-]?[0-9]+(?:[.,][0-9]+)?\s*%\s*$"

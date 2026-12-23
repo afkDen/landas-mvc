@@ -197,18 +197,18 @@ _SCALE = {None: 100.0, "m": 100.0, "metre": 100.0, "metres": 100.0, "meter": 100
           "cm": 1.0, "mm": 0.1}
 
 
-def parse_length_cm(value: str | None) -> int | None:
-    """OSM length (default unit metres; also cm, mm, feet/inches, comma decimals, ranges -> lower bound) in cm."""
+def _raw_cm(value: str | None) -> float | None:
+    """Unrounded centimetres. Widths and kerb heights are stored at different precisions."""
     if not value:
         return None
     value = value.strip()
     m = _FT_IN.match(value)
     if m:
         inches = float(m.group(1)) * 12 + (float(m.group(2)) if m.group(2) else 0.0)
-        return round(inches * 2.54)
+        return inches * 2.54
     m = _INCH.match(value)
     if m:
-        return round(float(m.group(1)) * 2.54)
+        return float(m.group(1)) * 2.54
     m = _METRIC.match(value)
     if m:
         cm = float(m.group(1).replace(",", ".")) * _SCALE[(m.group(2) or "").lower() or None]
@@ -218,9 +218,13 @@ def parse_length_cm(value: str | None) -> int | None:
             return None
         lo = min(float(m.group(1).replace(",", ".")), float(m.group(2).replace(",", ".")))
         cm = lo * _SCALE[(m.group(3) or "").lower() or None]
-    if cm <= 0 or cm > 10000:  # > 100 m is not a path width; treat as a tagging error
-        return None
-    return round(cm)
+    return cm
+
+
+def parse_length_cm(value: str | None) -> int | None:
+    """OSM length (default unit metres; also cm, mm, feet/inches, comma decimals, ranges -> lower bound) in cm."""
+    cm = _raw_cm(value)
+    return round(cm) if cm is not None and 0 < cm <= 10000 else None
 
 
 def parse_kerb_height_mm(value: str | None) -> int | None:
@@ -230,13 +234,8 @@ def parse_kerb_height_mm(value: str | None) -> int | None:
     m = _METRIC.match(value.strip())
     if m and m.group(2) is None and float(m.group(1).replace(",", ".")) > 1:
         return None
-    cm = parse_length_cm(value)
-    if cm is None and value.strip() in ("0", "0.0", "0 cm", "0cm"):
-        return 0
-    if cm is None:
-        return None
-    mm = cm * 10
-    return mm if mm <= 2000 else None
+    cm = _raw_cm(value)
+    return int(cm * 10 + 0.5) if cm is not None and 0 <= cm <= 200 else None
 
 
 _PCT = re.compile(r"^\s*([+-]?\d+(?:[.,]\d+)?)\s*%\s*$")
