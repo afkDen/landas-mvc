@@ -17,7 +17,7 @@ from graph.text import search_key
 
 from .psgc import Area
 
-_NUMBERED = re.compile(r"^(barangay|brgy\.?|bgy\.?|zone|purok|district)\s*[0-9ivx]|^[0-9]|\bzone\s*[0-9]", re.I)
+_NUMBERED = re.compile(r"^(barangay|brgy\.?|bgy\.?|zone|purok|district)\s*(?:[0-9]|[ivx]+\b)|^[0-9]|\bzone\s*[0-9]", re.I)
 
 NEAR_CITY_DEG = 0.12  # ~13 km: a barangay matched by name must be this close to its city when no polygon exists
 NEAR_PROVINCE_DEG = 1.2

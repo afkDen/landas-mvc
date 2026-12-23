@@ -42,6 +42,9 @@ n20 v1 x120.9930 y14.5600
 n21 v1 x120.9935 y14.5650
 n22 v1 x120.9940 y14.5700
 n23 v1 x120.9945 y14.5750
+n24 v1 x120.9830 y14.4450 Tplace=village,name=Barangay%20%Ilaya
+n25 v1 x120.9840 y14.4450 Tplace=village,name=Barangay%20%IV
+n26 v1 x120.9841 y14.4450 Tamenity=clinic,name=Ilaya%20%Clinic
 n30 v1 x120.9880 y14.5960
 n31 v1 x120.9890 y14.5960
 n32 v1 x120.9890 y14.5970
@@ -200,6 +203,8 @@ def test_shards_hold_places_with_plain_area_labels(built):
     assert find(rs, "San Andres Market")["alt"] == ["Palengke ng San Andres"]
     assert find(rs, "Quiapo Public Market")["kind"] == "market"  # a closed way, as an area
     assert find(rs, "Barangay 649 Hall")["kind"] == "barangay_hall"
+    # A nearby numbered barangay is skipped, but the I in Ilaya is part of its name.
+    assert find(rs, "Ilaya Clinic")["area"] == "Barangay Ilaya, Las Piñas"
     # two platform points of one stop become one result
     assert len([r for r in rs if r["name"] == "Quiapo Church" and r["kind"] == "stop"]) == 1
     # PSGC barangays without a mapped boundary or place sit at their town, flagged approximate
