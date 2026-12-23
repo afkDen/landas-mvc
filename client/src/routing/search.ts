@@ -134,7 +134,11 @@ export async function globalNode(store: TileStore, t: LoadedTile, local: number)
   if (local < t.g.internalCount) return t.slot * NODE_STRIDE + local;
   const gi = local - t.g.internalCount;
   const cached = t.ghostGlobal[gi] as number;
-  if (!Number.isNaN(cached)) return cached < 0 ? null : cached;
+  if (!Number.isNaN(cached)) {
+    if (cached < 0) return null;
+    // The home tile may have been evicted between walks. Reloading it gives it a new slot.
+    if (store.peek(Math.floor(cached / NODE_STRIDE))) return cached;
+  }
   const h = ghostHome(t, local);
   if (!h || !(await store.has(h.key))) {
     t.ghostGlobal[gi] = -1;

@@ -117,4 +117,16 @@ describe('graph tile eviction', () => {
     expect(store.peek(north)).toBe(first);
     expect(store.peek(south)).toBeUndefined();
   });
+
+  test('pins a cached slot again when a later search uses it', async () => {
+    const store = new TileStore(new FileTileSource(cebu), 1);
+    const first = await store.get(north);
+    store.unpinAll();
+
+    expect(store.peek(first.slot)).toBe(first);
+    await store.get(south);
+    expect(store.bySlotId(first.slot)).toBe(first);
+    store.unpinAll();
+    expect(store.peek(first.slot)).toBeUndefined();
+  });
 });

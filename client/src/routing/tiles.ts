@@ -176,10 +176,10 @@ export class TileStore {
     return findTile(await this.index(), lon, lat);
   }
 
-  /** Synchronous access for the search loop; undefined if not loaded yet. */
-  peek(key: string): LoadedTile | undefined {
-    const t = this.loaded.get(key);
-    if (t) this.pinned.add(key);
+  /** Pin a tile by key or by a previously resolved node's slot, if still loaded. */
+  peek(keyOrSlot: string | number): LoadedTile | undefined {
+    const t = typeof keyOrSlot === 'number' ? this.bySlot.get(keyOrSlot) : this.loaded.get(keyOrSlot);
+    if (t) this.pinned.add(t.key);
     return t;
   }
 
