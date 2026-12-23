@@ -32,7 +32,11 @@ public class CoverageService(
         }
 
         var index = await LoadAsync(cancellationToken);
-        cache.Set(CacheKey, index, index is null ? RetryAfter : KeepFor);
+        if (index is not null || !cancellationToken.IsCancellationRequested)
+        {
+            cache.Set(CacheKey, index, index is null ? RetryAfter : KeepFor);
+        }
+
         return index;
     }
 

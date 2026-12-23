@@ -92,6 +92,11 @@ public class CoverageTests
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return Task.FromCanceled<HttpResponseMessage>(cancellationToken);
+            }
+
             Asked.Add(request.RequestUri!.ToString());
             var (status, body) = answer(request.RequestUri);
             return Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body) });
@@ -136,6 +141,24 @@ public class CoverageTests
         // Assert
         Assert.That(index, Is.Not.Null);
         Assert.That(server.Asked.Last(), Is.EqualTo("https://data.test/landas/coverage.json"));
+    }
+
+    [Test]
+    public async Task A_cancelled_request_does_not_hide_coverage_from_the_next_visitor()
+    {
+        // Arrange
+        var server = new FakeServer(uri => uri.AbsolutePath.EndsWith("latest.json") ? (HttpStatusCode.NotFound, "") : (HttpStatusCode.OK, File));
+        var service = ServiceFor(server);
+        using var request = new CancellationTokenSource();
+        request.Cancel();
+
+        // Act
+        var first = await service.GetAsync(request.Token);
+        var second = await service.GetAsync();
+
+        // Assert
+        Assert.That(first, Is.Null);
+        Assert.That(second, Is.Not.Null);
     }
 
     [TestCase(HttpStatusCode.InternalServerError, "")]
