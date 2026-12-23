@@ -271,7 +271,7 @@ public class MapathonService(
         if (shape is null)
         {
             // Nothing was drawn: the chosen place itself, when it is small enough to walk.
-            return area.Boundary is { } outline && Math.Max(outline.EnvelopeInternal.Width, outline.EnvelopeInternal.Height) <= MapathonShape.MaxSpanDegrees
+            return area.Boundary is { } outline && MapathonShape.SpanDegrees(outline) <= MapathonShape.MaxSpanDegrees
                 ? ServiceResult<MultiPolygon>.Ok(outline)
                 : ServiceResult<MultiPolygon>.Invalid("Shape", "mapathon_error_shape_draw");
         }

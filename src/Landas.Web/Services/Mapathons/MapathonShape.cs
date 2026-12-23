@@ -54,6 +54,13 @@ public static class MapathonShape
         }).ToArray()
     };
 
+    internal static double SpanDegrees(MultiPolygon shape)
+    {
+        var box = shape.EnvelopeInternal;
+        // Subtracting longitudes can turn a span of 0.02 into 0.02000000000001.
+        return Math.Round(Math.Max(box.Width, box.Height), 12);
+    }
+
     private static ServiceResult<MultiPolygon> Build(List<double[]> points)
     {
         if (points.Any(p => p.Length < 2 || !double.IsFinite(p[0]) || !double.IsFinite(p[1]) || !MapCell.IsInPhilippines(p[1], p[0])))
@@ -78,13 +85,13 @@ public static class MapathonShape
             return ServiceResult<MultiPolygon>.Invalid("Shape", "mapathon_error_shape_crossed");
         }
 
-        var box = shape.EnvelopeInternal;
-        if (Math.Max(box.Width, box.Height) > MaxSpanDegrees)
+        var span = SpanDegrees(shape);
+        if (span > MaxSpanDegrees)
         {
             return ServiceResult<MultiPolygon>.Invalid("Shape", "mapathon_error_shape_wide");
         }
 
-        return Math.Max(box.Width, box.Height) < MinSpanDegrees
+        return span < MinSpanDegrees
             ? ServiceResult<MultiPolygon>.Invalid("Shape", "mapathon_error_shape_small")
             : ServiceResult<MultiPolygon>.Ok(shape);
     }
