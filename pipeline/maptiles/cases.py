@@ -63,6 +63,7 @@ WAYS = [
     ("incline down", {"highway": "footway", "incline": "down"}),
     ("incline nonsense", {"highway": "footway", "incline": "steep"}),
     ("kerb lowered with height", {"highway": "footway", "kerb": "lowered", "kerb:height": "0.02"}),
+    ("kerb height in millimetres", {"highway": "footway", "kerb:height": "19 mm"}),
     ("kerb raised height cm", {"highway": "footway", "kerb": "raised", "kerb:height": "15 cm"}),
     ("kerb height ambiguous", {"highway": "footway", "kerb:height": "3"}),
     ("kerb height zero", {"highway": "footway", "kerb:height": "0"}),

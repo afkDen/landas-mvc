@@ -6,14 +6,15 @@ from graph import attrs as A
 @pytest.mark.parametrize("value,cm", [
     ("1.5", 150), ("1.5 m", 150), ("1.5m", 150), ("1,5", 150), ("150 cm", 150), ("1500 mm", 150),
     ("5'", 152), ("5 ft", 152), ("5'6\"", 168), ("3 feet", 91), ("36\"", 91), ("1-2", 100), ("1.2 - 1.8 m", 120),
-    ("narrow", None), ("", None), (None, None), ("0", None), ("500", None),
+    ("narrow", None), ("", None), (None, None), ("0", None), ("500", None), ("0 ft", None), ("400 ft", None),
 ])
 def test_parse_length_cm(value, cm):
     assert A.parse_length_cm(value) == cm
 
 
 @pytest.mark.parametrize("value,mm", [("0.02", 20), ("2 cm", 20), ("15 cm", 150), ("20 mm", 20), ("0", 0),
-                                      ("3", None), ("high", None)])
+                                      ("19 mm", 19), ("0.019", 19), ("1,9 cm", 19), ("1 in", 25), ("0 mm", 0),
+                                      ("2000 mm", 2000), ("2001 mm", None), ("3", None), ("high", None)])
 def test_parse_kerb_height(value, mm):
     assert A.parse_kerb_height_mm(value) == mm
 

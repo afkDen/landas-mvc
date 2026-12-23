@@ -896,6 +896,22 @@ examples:
       kerb: lowered
       kerb_state: ok
       kerb_mm: 20
+- name: 'way: kerb height in millimetres'
+  input:
+    source: osm
+    geometry: line
+    tags:
+      highway: footway
+      kerb:height: 19 mm
+  output:
+  - layer: ways
+    geometry: line
+    min_zoom: 14
+    at_zoom: 16
+    allow_extra_tags: false
+    tags:
+      kind: footway
+      kerb_mm: 19
 - name: 'way: kerb raised height cm'
   input:
     source: osm
